@@ -58,12 +58,12 @@ const toneMap = value => 1 - Math.exp(-Math.max(0, value));
 const lightAmount = (rig, x, y, normal) => toneMap(irradiance(rig, x, y, normal) * rig.exposure);
 
 function buildRig(settings, theme, sheet) {
-  const source = settings.source === 'theme' ? theme.light.source : settings.source;
+  const source = (settings.source === 'carriage' || settings.source === 'moonlight') ? settings.source : 'desk-lamp';
   const {width, height} = sheet;
   const halfAngle = Math.acos(spreadToCosine(settings.spread));
   const cosOuter = Math.cos(halfAngle);
   const cosInner = Math.cos(halfAngle * (1 - .85 * settings.softness));
-  const position = settings.source === 'theme' ? theme.light.position : settings.position;
+  const position = settings.position;
   const base = {
     source,
     position: [0, 0, 1],
@@ -78,22 +78,31 @@ function buildRig(settings, theme, sheet) {
   let referenceIrradiance;
 
   if (source === 'carriage') {
-    const lamp = [sheet.headX, sheet.railY, 12 + .02 * height];
-    const throwLength = .6 * settings.reach * height;
-    const aim = [sheet.headX + Math.tan(swivel) * throwLength, sheet.railY - throwLength, 0];
-    rig = {...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]])};
-    const referenceLength = .5 * settings.reach * height;
-    const reference = [sheet.headX + Math.tan(swivel) * referenceLength, sheet.railY - referenceLength];
-    referenceIrradiance = irradiance(rig, reference[0], reference[1]);
+    if (sheet.pointerFocus) {
+      const zHeight = clamp(height * .26, 150, 300);
+      const lamp = [sheet.headX, sheet.railY, zHeight];
+      rig = {...base, position: lamp, direction: [0, 0, -1]};
+      // 归一化中心参考照度系数（0.36），使阅读视图聚焦光斑峰值与编辑视图一致
+      referenceIrradiance = irradiance(rig, sheet.headX, sheet.railY) * 0.36;
+    } else {
+      const lamp = [sheet.headX, sheet.railY, 12 + .02 * height];
+      const throwLength = .6 * settings.reach * height;
+      const aim = [sheet.headX + Math.tan(swivel) * throwLength, sheet.railY - throwLength, 0];
+      rig = {...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]])};
+      const referenceLength = .5 * settings.reach * height;
+      const reference = [sheet.headX + Math.tan(swivel) * referenceLength, sheet.railY - referenceLength];
+      referenceIrradiance = irradiance(rig, reference[0], reference[1]);
+    }
   } else if (source === 'desk-lamp') {
     const lamp = [position.x * width, position.y * height, (.3 + .4 * settings.reach) * height];
-    const dx = width * .5 - lamp[0];
-    const dy = height * .55 - lamp[1];
+    const target = settings.target || { x: .5, y: .55 };
+    const dx = width * target.x - lamp[0];
+    const dy = height * target.y - lamp[1];
     const cos = Math.cos(swivel);
     const sin = Math.sin(swivel);
     const aim = [lamp[0] + dx * cos - dy * sin, lamp[1] + dx * sin + dy * cos, 0];
     rig = {...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]])};
-    referenceIrradiance = irradiance(rig, aim[0], aim[1]);
+    referenceIrradiance = irradiance(rig, aim[0], aim[1]) * 0.58;
   } else {
     const azimuth = Math.atan2(.5 - position.y, .5 - position.x) + swivel;
     const elevation = 40 * Math.PI / 180;
@@ -118,7 +127,7 @@ function buildRig(settings, theme, sheet) {
         skew: Math.tan(clamp(frame.slant, -35, 35) * Math.PI / 180)
       }
     };
-    referenceIrradiance = Math.max(0, -direction[2]);
+    referenceIrradiance = Math.max(0, -direction[2]) * 0.62;
   }
 
   return {...rig, exposure: referenceIrradiance > 0 ? settings.intensity / referenceIrradiance : 0};

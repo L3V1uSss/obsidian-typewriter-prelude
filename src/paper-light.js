@@ -90,7 +90,7 @@ uniform vec2 uSize; uniform vec2 uPaperSize; uniform vec4 uPaperRect; uniform fl
 uniform vec3 uLightPos; uniform vec3 uLightDir; uniform vec2 uCone; uniform float uExposure;
 uniform vec4 uWindow; uniform vec4 uPanes; uniform vec3 uTint; uniform float uLamp;
 uniform float uAmbient; uniform vec3 uAmbientTint; uniform float uRelief; uniform float uCrinkle;
-uniform float uGrain; uniform float uTime; uniform float uSoft;
+uniform float uGrain; uniform float uTime; uniform float uSoft; uniform float uPaperTop; uniform float uScrollY;
 out vec4 outColor;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float between(float offset, float cell, float bar, float soft) {
@@ -118,7 +118,13 @@ float irradiance(vec3 P, vec3 n) {
 void main() {
   vec2 screen = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale;
   vec2 p = screen - uPaperRect.xy;
-  ivec2 texel = ivec2(gl_FragCoord.xy);
+  ivec2 texSize = textureSize(uAlbedo, 0);
+  int periodY = max(1, texSize.y - 1);
+  int rawY = int(floor(gl_FragCoord.y - uScrollY * uScale));
+  int spanY = 2 * periodY;
+  int modY = ((rawY % spanY) + spanY) % spanY;
+  int sampleY = modY <= periodY ? modY : (spanY - modY);
+  ivec2 texel = ivec2(clamp(int(gl_FragCoord.x), 0, texSize.x - 1), clamp(sampleY, 0, periodY));
   vec3 albedo = texelFetch(uAlbedo, texel, 0).rgb;
   vec2 nxy = texelFetch(uNormal, texel, 0).xy * 2.0 - 1.0;
   float lit = (1.0 - exp(-irradiance(vec3(p, 0.0), vec3(0.0, 0.0, 1.0)) * uExposure)) * uLamp;
@@ -131,13 +137,23 @@ void main() {
   irr *= clamp(1.0 + (-nxy.x * 0.35 - nxy.y * 0.55) * (0.6 + 2.2 * uCrinkle) * relief, 1.0 - bound, 1.0 + bound);
   irr *= mix(0.9, 1.0, smoothstep(0.0, 28.0, min(uv.x, 1.0 - uv.x) * uPaperSize.x));
   float g = hash12(gl_FragCoord.xy + fract(uTime * 7.31) * 113.0) - 0.5;
-  float inside = step(uPaperRect.x, screen.x) * step(uPaperRect.y, screen.y) *
-    step(screen.x, uPaperRect.x + uPaperRect.z) * step(screen.y, uPaperRect.y + uPaperRect.w);
-  outColor = vec4(clamp(albedo * irr + g * (uGrain * 0.045 + 1.5 / 255.0), 0.0, 1.0), inside);
+  float xMask = step(uPaperRect.x, screen.x) * step(screen.x, uPaperRect.x + uPaperRect.z);
+  float bottomMask = step(screen.y, uPaperRect.y + uPaperRect.w);
+  float topEdge = max(uPaperRect.y, uPaperTop);
+  float hasTopEdge = step(0.5, uPaperTop);
+  float distFromTop = screen.y - topEdge;
+  float topMask = mix(step(topEdge, screen.y), smoothstep(-0.75, 0.75, distFromTop), hasTopEdge);
+  vec3 paperRgb = clamp(albedo * irr + g * (uGrain * 0.045 + 1.5 / 255.0), 0.0, 1.0);
+  float edgeBevel = hasTopEdge * exp(-pow(max(0.0, distFromTop - 0.5) / 1.2, 2.0)) * 0.14 * (0.45 + 0.55 * lit);
+  paperRgb = clamp(paperRgb + edgeBevel, 0.0, 1.0);
+  float topShadow = hasTopEdge * (1.0 - smoothstep(0.0, 18.0, max(0.0, -distFromTop))) * 0.44;
+  float outA = topMask + (1.0 - topMask) * topShadow;
+  vec3 outRgb = outA > 0.0001 ? (paperRgb * topMask) / outA : vec3(0.0);
+  outColor = vec4(outRgb, outA * xMask * bottomMask);
 }`;
 
 const SURFACE_UNIFORMS = ['uSize', 'uPaperSize', 'uPaperOrigin', 'uScale', 'uSeed', 'uFold', 'uFelt', 'uAge', 'uMottle', 'uCrinkle', 'uLaid', 'uLinen'];
-const LIGHT_UNIFORMS = ['uAlbedo', 'uNormal', 'uSize', 'uPaperSize', 'uPaperRect', 'uScale', 'uSource', 'uLightPos', 'uLightDir', 'uCone', 'uExposure', 'uWindow', 'uPanes', 'uTint', 'uLamp', 'uAmbient', 'uAmbientTint', 'uRelief', 'uCrinkle', 'uGrain', 'uTime', 'uSoft'];
+const LIGHT_UNIFORMS = ['uAlbedo', 'uNormal', 'uSize', 'uPaperSize', 'uPaperRect', 'uScale', 'uSource', 'uLightPos', 'uLightDir', 'uCone', 'uExposure', 'uWindow', 'uPanes', 'uTint', 'uLamp', 'uAmbient', 'uAmbientTint', 'uRelief', 'uCrinkle', 'uGrain', 'uTime', 'uSoft', 'uPaperTop', 'uScrollY'];
 const SOURCE_INDEX = {carriage: 0, 'desk-lamp': 1, moonlight: 2};
 
 function compileProgram(gl, fragmentSource) {
@@ -375,6 +391,8 @@ class PaperLight {
     gl.uniform1f(u.uCrinkle, spec.paper.surface.crinkle * spec.texture);
     gl.uniform1f(u.uGrain, frame.grain);
     gl.uniform1f(u.uTime, frame.time);
+    if (u.uPaperTop) gl.uniform1f(u.uPaperTop, Number.isFinite(frame.paperTop) ? frame.paperTop : 0);
+    if (u.uScrollY) gl.uniform1f(u.uScrollY, Number.isFinite(frame.scrollY) ? frame.scrollY : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

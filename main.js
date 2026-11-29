@@ -25,6 +25,7 @@ var require_machine_bundle = __commonJS({
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
     var entry_exports = {};
     __export(entry_exports, {
+      createBraunMachine: () => createBraunMachine2,
       createMachine: () => createMachine2
     });
     module2.exports = __toCommonJS(entry_exports);
@@ -22098,6 +22099,64 @@ var require_machine_bundle = __commonJS({
       ]
     ];
     var _controlInterpolantsResultBuffer = new Float32Array(1);
+    var Raycaster = class {
+      constructor(origin, direction, near = 0, far = Infinity) {
+        this.ray = new Ray(origin, direction);
+        this.near = near;
+        this.far = far;
+        this.camera = null;
+        this.layers = new Layers();
+        this.params = {
+          Mesh: {},
+          Line: { threshold: 1 },
+          LOD: {},
+          Points: { threshold: 1 },
+          Sprite: {}
+        };
+      }
+      set(origin, direction) {
+        this.ray.set(origin, direction);
+      }
+      setFromCamera(coords, camera) {
+        if (camera.isPerspectiveCamera) {
+          this.ray.origin.setFromMatrixPosition(camera.matrixWorld);
+          this.ray.direction.set(coords.x, coords.y, 0.5).unproject(camera).sub(this.ray.origin).normalize();
+          this.camera = camera;
+        } else if (camera.isOrthographicCamera) {
+          this.ray.origin.set(coords.x, coords.y, (camera.near + camera.far) / (camera.near - camera.far)).unproject(camera);
+          this.ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
+          this.camera = camera;
+        } else {
+          console.error("THREE.Raycaster: Unsupported camera type: " + camera.type);
+        }
+      }
+      intersectObject(object, recursive = true, intersects2 = []) {
+        intersectObject(object, this, intersects2, recursive);
+        intersects2.sort(ascSort);
+        return intersects2;
+      }
+      intersectObjects(objects, recursive = true, intersects2 = []) {
+        for (let i = 0, l = objects.length; i < l; i++) {
+          intersectObject(objects[i], this, intersects2, recursive);
+        }
+        intersects2.sort(ascSort);
+        return intersects2;
+      }
+    };
+    function ascSort(a, b) {
+      return a.distance - b.distance;
+    }
+    function intersectObject(object, raycaster, intersects2, recursive) {
+      if (object.layers.test(raycaster.layers)) {
+        object.raycast(raycaster, intersects2);
+      }
+      if (recursive === true) {
+        const children = object.children;
+        for (let i = 0, l = children.length; i < l; i++) {
+          intersectObject(children[i], raycaster, intersects2, true);
+        }
+      }
+    }
     if (typeof __THREE_DEVTOOLS__ !== "undefined") {
       __THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("register", { detail: {
         revision: REVISION
@@ -22437,6 +22496,8 @@ var require_machine_bundle = __commonJS({
       const pmrem = new PMREMGenerator(renderer);
       const environment = studyEnvironment(pmrem);
       const shared = { knurl: knurlTexture(60), grain: grainTexture(6, 40), halo: haloTexture() };
+      const raycaster = new Raycaster();
+      const hitInvisible = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
       let scene = null;
       let camera = null;
       let parts = {};
@@ -22461,12 +22522,16 @@ var require_machine_bundle = __commonJS({
         return {
           chrome: new MeshStandardMaterial({ color: 15790322, metalness: 1, roughness: 0.1, envMapIntensity: 1.7 }),
           steel: new MeshStandardMaterial({ color: 12041411, metalness: 1, roughness: 0.32, envMapIntensity: 1.2 }),
-          brass: new MeshStandardMaterial({
-            color: new Color(spec.theme.trim),
-            metalness: 1,
-            roughness: 0.22,
-            envMapIntensity: 1.4
-          }),
+          brass: (() => {
+            const mBrass = new MeshStandardMaterial({
+              color: new Color(spec.theme.trim),
+              metalness: 1,
+              roughness: 0.22,
+              envMapIntensity: 1.4
+            });
+            parts.trimMat = mBrass;
+            return mBrass;
+          })(),
           enamel: new MeshPhysicalMaterial({
             color: 657672,
             roughness: 0.4,
@@ -22649,6 +22714,7 @@ var require_machine_bundle = __commonJS({
         grip.position.copy(leverCurve.getPoint(1));
         grip.position.x -= 10;
         scene.add(part(new TubeGeometry(leverCurve, 48, 3.2, 12), mat.chrome), grip);
+        parts.hitTargets = [];
       }
       function buildBail(m, mat) {
         const { sheet, bailY, platenY, platenR } = m;
@@ -22872,10 +22938,14 @@ var require_machine_bundle = __commonJS({
         vibrator.add(part(forkGeometry, mat.chrome), ribbonTop, ribbonBottom);
         parts.vibrator = vibrator;
         parts.vibratorY = vibrator.position.y;
+        const probeGroup = new Group();
         const needle = part(new CylinderGeometry(0.7, 0.7, holderH * 0.55, 12), mat.brass);
         needle.position.set(0, -(headTop + holderH * 0.28), 15.5);
         const tip = part(new ConeGeometry(2.6, 7, 16), mat.brass);
         tip.position.set(0, -(headTop - 4), 15.5);
+        probeGroup.add(needle, tip);
+        parts.probeGroup = probeGroup;
+        parts.probeBaseY = 0;
         const wire = new CatmullRomCurve3([
           new Vector3(-cw * 0.55, -(bailY + 8), 4),
           new Vector3(-cw * 0.55, -(bailY - 6), 2.4),
@@ -22883,7 +22953,7 @@ var require_machine_bundle = __commonJS({
           new Vector3(cw * 0.55, -(bailY - 6), 2.4),
           new Vector3(cw * 0.55, -(bailY + 8), 4)
         ]);
-        strikeGroup.add(vibrator, needle, tip, part(new TubeGeometry(wire, 40, 0.9, 8), mat.chrome));
+        strikeGroup.add(vibrator, probeGroup, part(new TubeGeometry(wire, 40, 0.9, 8), mat.chrome));
         const light = new Color(spec.theme.light);
         const bulb = part(new SphereGeometry(3.4, 24, 16), mat.bulb, { cast: false, receive: false });
         bulb.position.set(0, -(headTop + 2), 22);
@@ -23012,12 +23082,56 @@ var require_machine_bundle = __commonJS({
           slot.rotation.z = side * 0.6;
           group.add(screw, slot);
         }
+        const slotCenterY = -(holderBottom - (windowBottom + windowTop) / 2);
+        const slotBacking = part(
+          new BoxGeometry(windowHalf * 2.1, Math.max(6, windowTop - windowBottom + windowHalf * 1.8), 1),
+          mat.enamelDeep,
+          { cast: false }
+        );
+        slotBacking.position.set(0, slotCenterY, 15);
+        group.add(slotBacking);
+        const btnHalfW = 1.65;
+        const btnHalfSpan = Math.max(1.8, (windowTop - windowBottom) * 0.42);
+        const btnShape = new Shape();
+        btnShape.moveTo(-btnHalfW, -btnHalfSpan);
+        btnShape.absarc(0, -btnHalfSpan, btnHalfW, Math.PI, 0, false);
+        btnShape.lineTo(btnHalfW, btnHalfSpan);
+        btnShape.absarc(0, btnHalfSpan, btnHalfW, 0, Math.PI, false);
+        btnShape.closePath();
+        const btnGeo = new ExtrudeGeometry(btnShape, {
+          depth: 2.2,
+          bevelEnabled: true,
+          bevelThickness: 0.85,
+          bevelSize: 0.55,
+          bevelSegments: 4,
+          curveSegments: 16
+        });
+        const btnMat = mat.gold.clone();
+        btnMat.emissive = new Color(16758861);
+        btnMat.emissiveIntensity = 0.18;
+        parts.headBtnMat = btnMat;
+        const headLightBtn = part(btnGeo, btnMat);
+        const headBtnBaseZ = 16.05;
+        headLightBtn.position.set(0, slotCenterY, headBtnBaseZ);
+        group.add(headLightBtn);
+        parts.headLightBtn = headLightBtn;
+        parts.headBtnBaseZ = headBtnBaseZ;
+        const btnHit = new Mesh(
+          new BoxGeometry(22, Math.max(22, holderH * 0.46), 18),
+          hitInvisible
+        );
+        btnHit.position.set(0, slotCenterY, 18.2);
+        btnHit.userData.controlId = "classic-light-lever";
+        group.add(btnHit);
+        parts.hitTargets = [btnHit];
       }
       function buildLights(m, spec) {
         const { W, H } = m;
         const { theme } = spec;
         const sky = new Color(theme.room).lerp(new Color(16777215), 0.35);
-        scene.add(new HemisphereLight(sky, 328707, theme.source === "carriage" ? 0.55 : 0.4));
+        const hemi = new HemisphereLight(sky, 328707, theme.source === "carriage" ? 0.55 : 0.4);
+        scene.add(hemi);
+        parts.hemi = hemi;
         const key = new DirectionalLight(16773856, 2.4);
         let direction = [-0.35, 0.8, 0.75];
         if (theme.source === "desk-lamp") {
@@ -23045,6 +23159,8 @@ var require_machine_bundle = __commonJS({
         key.shadow.blurSamples = 20;
         scene.add(key, key.target);
         parts.key = key;
+        parts.stageW = W;
+        parts.stageH = H;
         const rim = new DirectionalLight(16777215, 1.1);
         rim.position.set(W / 2, 400, -900);
         const fill = new DirectionalLight(theme.source === "carriage" ? 14213375 : 10134728, 0.45);
@@ -23107,9 +23223,12 @@ var require_machine_bundle = __commonJS({
           if (current !== generation || !scene) {
             return;
           }
+          const gl = renderer.getContext();
           const compiling = compiled.some((material) => {
             const program = renderer.properties.get(material).currentProgram;
-            return program && !program.isReady();
+            if (!program || !program.program) return false;
+            if (gl && typeof gl.isProgram === "function" && !gl.isProgram(program.program)) return false;
+            return typeof program.isReady === "function" && !program.isReady();
           });
           if (compiling) {
             setTimeout(poll, 32);
@@ -23157,14 +23276,68 @@ var require_machine_bundle = __commonJS({
           band.geometry.dispose();
           band.geometry = ribbonBand(curve, i === 0 ? 1.8 : -1.8, 3.6, 160);
         });
-        const lampOn = state.lamp && parts.source === "carriage";
+        const activeSource = state.lightSource || parts.source || "carriage";
+        parts.source = activeSource;
+        const lampHex = state.lightColor || "#ffd29a";
+        const roomHex = state.roomColor || "#241a14";
+        if (state.trimColor && parts.trimMat) {
+          parts.trimMat.color.set(state.trimColor);
+        }
+        if (parts.hemi) {
+          parts.hemi.color.set(roomHex).lerp(new Color(16777215), 0.35);
+          parts.hemi.intensity = activeSource === "carriage" ? 0.55 : 0.4;
+        }
+        if (parts.key) {
+          const W = parts.stageW || 800;
+          const H = parts.stageH || 600;
+          let dir = [-0.35, 0.8, 0.75];
+          if (activeSource === "desk-lamp") {
+            dir = [0.55, 0.75, 0.6];
+            parts.key.color.set(lampHex).lerp(new Color(16777215), 0.35);
+          } else if (activeSource === "moonlight") {
+            dir = [-0.6, 0.7, 0.55];
+            parts.key.color.set(lampHex);
+          } else {
+            parts.key.color.setHex(16773856);
+          }
+          parts.key.position.set(W / 2 + dir[0] * 1500, -H * 0.7 + dir[1] * 1500, dir[2] * 1500);
+        }
+        if (parts.lamp) parts.lamp.color.set(lampHex);
+        if (parts.bulb && parts.bulb.material) parts.bulb.material.emissive.set(lampHex);
+        if (parts.halo && parts.halo.material) parts.halo.material.color.set(lampHex);
+        const lampOn = state.lamp && activeSource === "carriage";
         parts.lamp.intensity = lampOn ? 26e3 * state.intensity : 0;
         parts.bulb.visible = lampOn;
         parts.halo.visible = lampOn;
         parts.halo.material.opacity = 0.55 * Math.min(1.5, state.intensity);
-        parts.key.intensity = (parts.source === "carriage" ? 3 : 2.2) * (state.lamp ? 1 : 0.6);
+        const kick = clamp22(Number(state.leverKick || 0), 0, 1);
+        if (parts.headLightBtn) {
+          parts.headLightBtn.position.z = (parts.headBtnBaseZ ?? 16.05) - kick * 1.55;
+        }
+        if (parts.probeGroup) {
+          parts.probeGroup.position.y = (parts.probeBaseY ?? 0) - kick * 3.6;
+        }
+        if (parts.headBtnMat) {
+          const isLit = !!(state.lighting || state.lamp);
+          parts.headBtnMat.emissive.set(isLit ? lampHex : "#3a2d1c");
+          parts.headBtnMat.emissiveIntensity = isLit ? 0.35 + kick * 0.5 : 0.06;
+        }
+        const intensityNorm = clamp22(Number(state.intensity ?? 0.8), 0, 1.2);
+        const levelScale = state.lighting ? 0.55 + 0.55 * intensityNorm : 0.55;
+        if (parts.hemi) {
+          parts.hemi.intensity = (activeSource === "carriage" ? 0.55 : 0.4) * (state.lighting ? 0.75 + 0.35 * intensityNorm : 0.7);
+        }
+        parts.key.intensity = (activeSource === "carriage" ? 2.8 : 2.2) * levelScale;
         renderer.render(scene, camera);
         return true;
+      }
+      function hitTest(x, y) {
+        if (!scene || !camera || lost || !ready || !parts.hitTargets || !parts.hitTargets.length || !lastSpec) return null;
+        const { width, height } = lastSpec.layout;
+        const ndc = new Vector2(x / width * 2 - 1, -(y / height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(parts.hitTargets, false);
+        return hits.length ? hits[0].object.userData.controlId || null : null;
       }
       const onLost = (event) => {
         event.preventDefault();
@@ -23179,6 +23352,7 @@ var require_machine_bundle = __commonJS({
       canvas.addEventListener("webglcontextlost", onLost);
       canvas.addEventListener("webglcontextrestored", onRestored);
       function dispose() {
+        hitInvisible.dispose();
         canvas.removeEventListener("webglcontextlost", onLost);
         canvas.removeEventListener("webglcontextrestored", onRestored);
         disposeScene();
@@ -23187,7 +23361,1606 @@ var require_machine_bundle = __commonJS({
         pmrem.dispose();
         renderer.dispose();
       }
-      return { build, render, dispose };
+      return { build, render, hitTest, dispose };
+    }
+    var clamp3 = (value, min, max) => Math.min(max, Math.max(min, value));
+    function normalizePrintheadId(id) {
+      return id === "standard-block" ? "standard-block" : "precision-needle";
+    }
+    function buildVibrator(cw, yPos, mat, part) {
+      const vibrator = new Group();
+      vibrator.position.set(0, yPos, 11.8);
+      const ribbonTop = part(
+        new BoxGeometry(cw * 0.72, 3.4, 1),
+        mat.ribbonBlack
+      );
+      ribbonTop.position.set(0, 1.8, 0);
+      const ribbonBottom = part(
+        new BoxGeometry(cw * 0.72, 3.2, 1),
+        mat.ribbonOrange
+      );
+      ribbonBottom.position.set(0, -1.7, 0);
+      vibrator.add(ribbonTop, ribbonBottom);
+      return vibrator;
+    }
+    function buildLightUnit({
+      cw,
+      lightBarY,
+      lightBarZ,
+      headTop,
+      spec,
+      mat,
+      shared,
+      part,
+      barWidthRatio = 0.52,
+      barHeight = 2.4
+    }) {
+      const light = new Color(spec.theme.light);
+      const lightBar = part(
+        new RoundedBoxGeometry(cw * barWidthRatio, barHeight, 2.2, 2, 0.75),
+        mat.lightBar,
+        { cast: false, receive: false }
+      );
+      lightBar.position.set(0, lightBarY, lightBarZ);
+      const lamp = new PointLight(light, 0, 0, 2);
+      lamp.position.set(0, -(headTop - 1.5), 18.5);
+      const haloMaterial = new SpriteMaterial({
+        map: shared.upwardHalo,
+        color: light,
+        blending: AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      });
+      const halo = new Sprite(haloMaterial);
+      halo.scale.set(96, 62, 1);
+      halo.position.set(0, -(headTop - 1.5), 22.5);
+      halo.renderOrder = 4;
+      return { lightBar, lamp, halo, ownedMaterials: [haloMaterial] };
+    }
+    function buildClassicBlock({ m, mat, spec, shared, part }) {
+      const { bailY, platenY, platenR } = m;
+      const root = new Group();
+      const strikeGroup = new Group();
+      root.add(strikeGroup);
+      const cw = clamp3(m.machineH * 0.22, 48, 66);
+      const headTop = bailY + 12;
+      const holderBottom = platenY + platenR;
+      const holderH = holderBottom - headTop;
+      const railY = platenY + platenR * 1.35;
+      const railZ = 22;
+      const moduleH = holderH * 0.62;
+      const moduleCenterY = -(holderBottom - moduleH / 2);
+      const baseBlock = part(
+        new RoundedBoxGeometry(cw, moduleH, 6.5, 2, 1.2),
+        mat.chassis
+      );
+      baseBlock.position.set(0, moduleCenterY, 14.5);
+      strikeGroup.add(baseBlock);
+      const capPlate = part(
+        new RoundedBoxGeometry(cw + 2, 3.2, 7.6, 2, 0.8),
+        mat.aluminum
+      );
+      capPlate.position.set(0, -(holderBottom - moduleH) + 1.4, 14.8);
+      strikeGroup.add(capPlate);
+      const lightBaffle = part(
+        new BoxGeometry(cw * 0.56, 1.2, 3.2),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      lightBaffle.position.set(0, -(holderBottom - moduleH) + 2.8, 17.5);
+      strikeGroup.add(lightBaffle);
+      const sightW = cw * 0.44;
+      const sightH = holderH * 0.46;
+      const sightY = -(headTop + sightH / 2 - 2);
+      const sightGlass = part(
+        new RoundedBoxGeometry(sightW, sightH, 1.6, 2, 0.5),
+        mat.clearAcrylic,
+        { cast: false, receive: false }
+      );
+      sightGlass.position.set(0, sightY, 15.8);
+      sightGlass.renderOrder = 3;
+      strikeGroup.add(sightGlass);
+      for (const side of [-1, 1]) {
+        const cheek = part(
+          new BoxGeometry(2.6, sightH + 1, 2.8),
+          mat.aluminum
+        );
+        cheek.position.set(side * (sightW / 2 + 1.3), sightY, 15.8);
+        strikeGroup.add(cheek);
+      }
+      const crosshair = part(
+        new BoxGeometry(1.1, sightH * 0.88, 1),
+        mat.orange,
+        { cast: false }
+      );
+      crosshair.position.set(0, sightY, 16.5);
+      strikeGroup.add(crosshair);
+      const vibrator = buildVibrator(
+        cw,
+        -(holderBottom - moduleH * 0.55),
+        mat,
+        part
+      );
+      strikeGroup.add(vibrator);
+      const { lightBar, lamp, halo, ownedMaterials } = buildLightUnit({
+        cw,
+        lightBarY: -(holderBottom - moduleH) + 3.8,
+        lightBarZ: 17.6,
+        headTop,
+        spec,
+        mat,
+        shared,
+        part
+      });
+      strikeGroup.add(lightBar, lamp, halo);
+      const blockTop = holderBottom - 4;
+      const blockBottom = railY + 7.5;
+      const blockY = -(blockTop + blockBottom) / 2;
+      const block = part(
+        new RoundedBoxGeometry(cw * 1.08, blockBottom - blockTop, 13.5, 2, 1.4),
+        mat.chassis
+      );
+      block.position.set(0, blockY, railZ - 4.5);
+      const baseSkirt = part(
+        new RoundedBoxGeometry(cw * 1.02, 2.6, 12.5, 2, 0.8),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      baseSkirt.position.set(0, -(blockBottom + 0.5), railZ - 4.5);
+      root.add(block, baseSkirt);
+      return {
+        root,
+        strikeGroup,
+        vibrator,
+        vibratorY: vibrator.position.y,
+        bulb: lightBar,
+        lamp,
+        halo,
+        needlePin: null,
+        needlePinBaseY: 0,
+        ownedMaterials
+      };
+    }
+    function buildPrecisionNeedle({ m, mat, spec, shared, part }) {
+      const { bailY, platenY, platenR } = m;
+      const root = new Group();
+      const strikeGroup = new Group();
+      root.add(strikeGroup);
+      const cw = clamp3(m.machineH * 0.22, 48, 66);
+      const headTop = bailY + 12;
+      const holderBottom = platenY + platenR;
+      const holderH = Math.max(24, holderBottom - headTop);
+      const railY = platenY + platenR * 1.35;
+      const railZ = 22;
+      const sledBottom = railY + 7.4;
+      const sledTop = holderBottom + 1.5;
+      const sledH = Math.max(11, sledBottom - sledTop);
+      const sledBotW = cw * 1.12;
+      const sledTopW = cw * 0.82;
+      const sledDepth = 11.6;
+      const sledShape = new Shape();
+      sledShape.moveTo(-sledBotW / 2, 0);
+      sledShape.lineTo(sledBotW / 2, 0);
+      sledShape.lineTo(sledTopW / 2, sledH);
+      sledShape.lineTo(-sledTopW / 2, sledH);
+      sledShape.closePath();
+      const sledGeo = new ExtrudeGeometry(sledShape, {
+        depth: sledDepth,
+        bevelEnabled: true,
+        bevelThickness: 0.9,
+        bevelSize: 0.85,
+        bevelSegments: 2
+      });
+      sledGeo.translate(0, 0, -sledDepth / 2);
+      const sled = part(sledGeo, mat.chassis);
+      sled.position.set(0, -sledBottom, railZ - 4.6);
+      root.add(sled);
+      const baseSkirt = part(
+        new RoundedBoxGeometry(sledBotW * 0.96, 2.5, 12.2, 2, 0.7),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      baseSkirt.position.set(0, -(sledBottom + 0.4), railZ - 4.6);
+      const topBridge = part(
+        new RoundedBoxGeometry(sledTopW * 0.94, 2, 8.8, 2, 0.5),
+        mat.aluminum
+      );
+      topBridge.position.set(0, -sledTop + 0.8, railZ - 4.8);
+      const slotBed = part(
+        new RoundedBoxGeometry(cw * 0.34, 2.2, 6.2, 2, 0.4),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      slotBed.position.set(0, -sledTop + 1.6, 16);
+      root.add(baseSkirt, topBridge, slotBed);
+      for (const side of [-1, 1]) {
+        const groove = part(
+          new BoxGeometry(cw * 0.16, 1.1, 0.9),
+          mat.darkAnodized,
+          { cast: false }
+        );
+        groove.position.set(
+          side * cw * 0.28,
+          -(sledTop + sledH * 0.48),
+          railZ + 1.8
+        );
+        root.add(groove);
+      }
+      const forkSpanX = cw * 0.29;
+      const forkBottomY = -sledTop + 1.2;
+      const forkTopY = -(headTop + holderH * 0.14);
+      const forkH = Math.max(16, forkTopY - forkBottomY);
+      const forkMidY = (forkBottomY + forkTopY) / 2;
+      for (const side of [-1, 1]) {
+        const fx = side * forkSpanX;
+        const blade = part(
+          new RoundedBoxGeometry(3, forkH, 3.8, 2, 0.65),
+          mat.brushedSteel
+        );
+        blade.position.set(fx, forkMidY, 15.6);
+        const innerLip = part(
+          new BoxGeometry(1.3, forkH * 0.72, 2.6),
+          mat.darkAnodized,
+          { cast: false }
+        );
+        innerLip.position.set(fx - side * 1.4, forkMidY - forkH * 0.06, 14.4);
+        const bolt = part(
+          new CylinderGeometry(1.45, 1.45, 1.2, 12).rotateX(Math.PI / 2),
+          mat.darkAnodized,
+          { cast: false }
+        );
+        bolt.position.set(fx + side * 0.4, forkBottomY + 2.4, 17.6);
+        const ear = part(
+          new RoundedBoxGeometry(4.2, 2.2, 2.6, 2, 0.4),
+          mat.aluminum
+        );
+        ear.position.set(fx + side * 0.9, forkTopY - 0.8, 16);
+        ear.rotation.z = -side * 0.22;
+        strikeGroup.add(blade, innerLip, bolt, ear);
+      }
+      const collarBaseY = forkBottomY + 1.2;
+      const collarBase = part(
+        new CylinderGeometry(4.6, 5.2, 3, 24),
+        mat.darkAnodized
+      );
+      collarBase.position.set(0, collarBaseY + 1.5, 16.1);
+      const collarNeck = part(
+        new CylinderGeometry(3.2, 3.8, 3.6, 24),
+        mat.brushedSteel
+      );
+      collarNeck.position.set(0, collarBaseY + 4.4, 16.1);
+      strikeGroup.add(collarBase, collarNeck);
+      const springStartY = collarBaseY + 6.6;
+      const coilCount = 5;
+      const coilStep = 1.55;
+      for (let i = 0; i < coilCount; i++) {
+        const coil = part(
+          new TorusGeometry(2.35, 0.38, 8, 20),
+          mat.brushedSteel,
+          { cast: false }
+        );
+        coil.rotation.x = Math.PI / 2;
+        coil.rotation.y = 0.08;
+        coil.position.set(0, springStartY + i * coilStep, 16.1);
+        strikeGroup.add(coil);
+      }
+      const needlePin = new Group();
+      const needleBottomY = collarBaseY + 3;
+      const needleTipY = -(headTop + 1.2);
+      const tipConeH = 7.4;
+      const shaftTopY = needleTipY - tipConeH;
+      const shaftH = Math.max(10, shaftTopY - needleBottomY);
+      const shaft = part(
+        new CylinderGeometry(1.1, 1.32, shaftH, 18),
+        mat.brushedSteel
+      );
+      shaft.position.set(0, needleBottomY + shaftH / 2, 16.1);
+      const tipCone = part(
+        new ConeGeometry(1.12, tipConeH, 18),
+        mat.aluminum
+      );
+      tipCone.position.set(0, shaftTopY + tipConeH / 2, 16.1);
+      const guideRing = part(
+        new CylinderGeometry(2, 2, 1.6, 16),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      guideRing.position.set(0, springStartY + coilCount * coilStep + 0.6, 16.1);
+      needlePin.add(shaft, tipCone, guideRing);
+      strikeGroup.add(needlePin);
+      const visorW = forkSpanX * 1.92;
+      const visorBotW = forkSpanX * 1.56;
+      const visorH = Math.max(9.5, holderH * 0.28);
+      const visorTopY = -(headTop - 1.5);
+      const visorBotY = visorTopY - visorH;
+      const visorShape = new Shape();
+      visorShape.moveTo(-visorBotW / 2, 0);
+      visorShape.lineTo(visorBotW / 2, 0);
+      visorShape.lineTo(visorW / 2, visorH);
+      visorShape.lineTo(3.6, visorH);
+      visorShape.lineTo(0, visorH - 3.6);
+      visorShape.lineTo(-3.6, visorH);
+      visorShape.lineTo(-visorW / 2, visorH);
+      visorShape.closePath();
+      const visorGeo = new ExtrudeGeometry(visorShape, {
+        depth: 1.2,
+        bevelEnabled: true,
+        bevelThickness: 0.25,
+        bevelSize: 0.2,
+        bevelSegments: 1
+      });
+      visorGeo.translate(0, 0, -0.6);
+      const visor = part(visorGeo, mat.clearAcrylic, {
+        cast: false,
+        receive: false
+      });
+      visor.position.set(0, visorBotY, 16.8);
+      visor.renderOrder = 3;
+      strikeGroup.add(visor);
+      const visorTrim = part(
+        new BoxGeometry(visorBotW * 0.96, 1, 1.8),
+        mat.aluminum,
+        { cast: false }
+      );
+      visorTrim.position.set(0, visorBotY, 16.8);
+      strikeGroup.add(visorTrim);
+      const hairline = part(
+        new BoxGeometry(0.95, visorH * 0.64, 0.9),
+        mat.orange,
+        { cast: false }
+      );
+      hairline.position.set(0, visorBotY + visorH * 0.36, 17.55);
+      strikeGroup.add(hairline);
+      const vibrator = buildVibrator(cw, forkBottomY + forkH * 0.42, mat, part);
+      strikeGroup.add(vibrator);
+      const lightBaffle = part(
+        new BoxGeometry(cw * 0.48, 1, 2.4),
+        mat.darkAnodized,
+        { cast: false }
+      );
+      lightBaffle.position.set(0, -sledTop + 2.2, 18);
+      strikeGroup.add(lightBaffle);
+      const { lightBar, lamp, halo, ownedMaterials } = buildLightUnit({
+        cw,
+        lightBarY: -sledTop + 3.1,
+        lightBarZ: 18.1,
+        headTop,
+        spec,
+        mat,
+        shared,
+        part,
+        barWidthRatio: 0.44,
+        barHeight: 1.8
+      });
+      strikeGroup.add(lightBar, lamp, halo);
+      return {
+        root,
+        strikeGroup,
+        vibrator,
+        vibratorY: vibrator.position.y,
+        bulb: lightBar,
+        lamp,
+        halo,
+        needlePin,
+        needlePinBaseY: needlePin.position.y,
+        ownedMaterials
+      };
+    }
+    var PRINTHEAD_BUILDERS = {
+      "standard-block": buildClassicBlock,
+      "precision-needle": buildPrecisionNeedle
+    };
+    function buildPrintheadAssembly(styleId, ctx) {
+      const id = normalizePrintheadId(styleId);
+      const builder = PRINTHEAD_BUILDERS[id] || buildPrecisionNeedle;
+      const built = builder(ctx);
+      built.id = id;
+      return built;
+    }
+    var clamp4 = (value, min, max) => Math.min(max, Math.max(min, value));
+    var cylX2 = (radius, length, segments = 64) => {
+      const geometry = new CylinderGeometry(radius, radius, length, segments, 1);
+      return geometry.rotateZ(Math.PI / 2);
+    };
+    function studioEnvironment(pmrem) {
+      const room = new Scene();
+      const wallMaterial = new MeshBasicMaterial({ color: 1711136, side: BackSide });
+      room.add(new Mesh(new BoxGeometry(22, 14, 22), wallMaterial));
+      const panel = (w, h, color, strength, position) => {
+        const material = new MeshBasicMaterial({ side: DoubleSide });
+        material.color = new Color(color).multiplyScalar(strength);
+        const plane = new Mesh(new PlaneGeometry(w, h), material);
+        plane.position.set(position[0], position[1], position[2]);
+        plane.lookAt(0, position[1] < 0 ? 10 : 0, 0);
+        room.add(plane);
+      };
+      panel(14, 4.5, 16513783, 3, [0, 6.6, 2]);
+      panel(5, 8, 15660026, 1.8, [-10.5, 1.5, 2]);
+      panel(5, 8, 16250094, 1.6, [10.5, 1.5, 2]);
+      panel(14, 4, 16777215, 1.25, [0, 2, 10.5]);
+      panel(12, 6, 2895668, 0.75, [0, -6.6, 0]);
+      const target = pmrem.fromScene(room, 0.03);
+      room.traverse((object) => {
+        if (object.geometry) {
+          object.geometry.dispose();
+          object.material.dispose();
+        }
+      });
+      return target;
+    }
+    function upwardHaloTexture() {
+      const size = 128;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const cx = size / 2;
+      const cy = size * 0.56;
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.48);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+      grad.addColorStop(0.22, "rgba(255, 255, 255, 0.42)");
+      grad.addColorStop(0.6, "rgba(255, 255, 255, 0.08)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      ctx.globalCompositeOperation = "destination-in";
+      const mask = ctx.createLinearGradient(0, cy - 10, 0, cy + 4);
+      mask.addColorStop(0, "rgba(255, 255, 255, 1)");
+      mask.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, size, size);
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
+    }
+    function ledGlowTexture() {
+      const size = 64;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, "rgba(255, 230, 190, 1)");
+      grad.addColorStop(0.22, "rgba(255, 115, 36, 0.78)");
+      grad.addColorStop(0.55, "rgba(235, 78, 22, 0.22)");
+      grad.addColorStop(1, "rgba(235, 78, 22, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      return texture;
+    }
+    function tunerDialTexture({ width, height, cols, cell, offset, maxAniso }) {
+      const k = Math.min(8, Math.floor(4096 / Math.max(width, height, 1)));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * k));
+      canvas.height = Math.max(1, Math.round(height * k));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(k, k);
+      ctx.fillStyle = "#15171b";
+      ctx.fillRect(0, 0, width, height);
+      const topShadow = ctx.createLinearGradient(0, 0, 0, height * 0.32);
+      topShadow.addColorStop(0, "rgba(0, 0, 0, 0.72)");
+      topShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = topShadow;
+      ctx.fillRect(0, 0, width, height * 0.32);
+      const botShadow = ctx.createLinearGradient(0, height, 0, height * 0.75);
+      botShadow.addColorStop(0, "rgba(0, 0, 0, 0.54)");
+      botShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = botShadow;
+      ctx.fillRect(0, height * 0.75, width, height * 0.25);
+      const leftShadow = ctx.createLinearGradient(0, 0, 12, 0);
+      leftShadow.addColorStop(0, "rgba(0, 0, 0, 0.6)");
+      leftShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = leftShadow;
+      ctx.fillRect(0, 0, 12, height);
+      const rightShadow = ctx.createLinearGradient(width, 0, width - 12, 0);
+      rightShadow.addColorStop(0, "rgba(0, 0, 0, 0.6)");
+      rightShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = rightShadow;
+      ctx.fillRect(width - 12, 0, 12, height);
+      const white = "rgba(238, 240, 243, 0.94)";
+      const muted = "rgba(232, 235, 238, 0.34)";
+      const orange = "rgba(238, 96, 38, 0.96)";
+      const mid = height * 0.54;
+      const sans = '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillRect(offset - 1, mid - 0.3, cols * cell + 2, 0.6);
+      for (let col = 0; col <= cols; col++) {
+        const x = offset + col * cell;
+        const major = col % 10 === 0;
+        const half = col % 5 === 0;
+        const len = major ? height * 0.22 : half ? height * 0.15 : height * 0.08;
+        ctx.fillStyle = major ? white : half ? orange : muted;
+        ctx.fillRect(x - 0.32, mid - len, 0.64, len);
+        if (half) {
+          ctx.fillStyle = major ? muted : orange;
+          ctx.fillRect(x - 0.3, mid + 0.6, 0.6, height * 0.09);
+        }
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = `600 ${(height * 0.27).toFixed(2)}px ${sans}`;
+      ctx.fillStyle = white;
+      for (let col = 10; col <= cols; col += 10) {
+        ctx.fillText(String(col), offset + col * cell, mid - height * 0.26);
+      }
+      ctx.font = `600 ${(height * 0.21).toFixed(2)}px ${sans}`;
+      ctx.fillStyle = orange;
+      for (let col = 5; col <= cols; col += 10) {
+        ctx.fillText(String(col), offset + col * cell, height * 0.91);
+      }
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = maxAniso || 16;
+      texture.minFilter = LinearMipmapLinearFilter;
+      texture.magFilter = LinearFilter;
+      return texture;
+    }
+    function tunerDialEmissiveTexture({ width, height, cols, cell, offset, maxAniso }) {
+      const k = Math.min(8, Math.floor(4096 / Math.max(width, height, 1)));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * k));
+      canvas.height = Math.max(1, Math.round(height * k));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(k, k);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, width, height);
+      const centerWash = ctx.createLinearGradient(0, 0, 0, height);
+      centerWash.addColorStop(0, "rgba(255, 255, 255, 0)");
+      centerWash.addColorStop(0.28, "rgba(255, 255, 255, 0.025)");
+      centerWash.addColorStop(0.54, "rgba(255, 255, 255, 0.065)");
+      centerWash.addColorStop(0.8, "rgba(255, 255, 255, 0.02)");
+      centerWash.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = centerWash;
+      ctx.fillRect(10, 0, Math.max(1, width - 20), height);
+      const mid = height * 0.54;
+      const sans = '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.fillRect(offset - 1, mid - 0.3, cols * cell + 2, 0.6);
+      for (let col = 0; col <= cols; col++) {
+        const x = offset + col * cell;
+        const major = col % 10 === 0;
+        const half = col % 5 === 0;
+        const len = major ? height * 0.22 : half ? height * 0.15 : height * 0.08;
+        ctx.fillStyle = major ? "rgba(255,255,255,0.96)" : half ? "rgba(255,255,255,0.74)" : "rgba(255,255,255,0.34)";
+        ctx.fillRect(x - 0.32, mid - len, 0.64, len);
+        if (half) {
+          ctx.fillStyle = "rgba(255,255,255,0.62)";
+          ctx.fillRect(x - 0.3, mid + 0.6, 0.6, height * 0.09);
+        }
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = `600 ${(height * 0.27).toFixed(2)}px ${sans}`;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
+      for (let col = 10; col <= cols; col += 10) {
+        ctx.fillText(String(col), offset + col * cell, mid - height * 0.26);
+      }
+      ctx.font = `600 ${(height * 0.21).toFixed(2)}px ${sans}`;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      for (let col = 5; col <= cols; col += 10) {
+        ctx.fillText(String(col), offset + col * cell, height * 0.91);
+      }
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = maxAniso || 16;
+      texture.minFilter = LinearMipmapLinearFilter;
+      texture.magFilter = LinearFilter;
+      return texture;
+    }
+    function acrylicRulerTexture({ width, height, cols, cell, offset }) {
+      const k = 4;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * k));
+      canvas.height = Math.max(1, Math.round(height * k));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(k, k);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(0, 0, width, 0.8);
+      ctx.fillStyle = "rgba(30, 34, 40, 0.22)";
+      ctx.fillRect(0, height - 0.8, width, 0.8);
+      for (let col = 0; col <= cols; col++) {
+        const x = offset + col * cell;
+        const major = col % 10 === 0;
+        const half = col % 5 === 0;
+        const len = major ? height * 0.45 : half ? height * 0.3 : height * 0.18;
+        ctx.fillStyle = half && !major ? "rgba(224, 83, 31, 0.72)" : "rgba(28, 32, 38, 0.48)";
+        ctx.fillRect(x - 0.28, height - len - 0.8, 0.56, len);
+      }
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = 8;
+      return texture;
+    }
+    function braunBrandTexture({ width, height }) {
+      const k = 8;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * k));
+      canvas.height = Math.max(1, Math.round(height * k));
+      const ctx = canvas.getContext("2d");
+      ctx.scale(k, k);
+      const sans = '"Helvetica Neue", "Inter", "Segoe UI", Arial, sans-serif';
+      const cy = height * 0.54;
+      const mainSize = height * 0.52;
+      const subSize = height * 0.36;
+      const title = "PRELUDE";
+      const model = "T1";
+      const spacing = mainSize * 0.18;
+      ctx.font = `600 ${mainSize}px ${sans}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#25282d";
+      let x = 2;
+      for (const ch of title) {
+        ctx.fillText(ch, x, cy);
+        x += ctx.measureText(ch).width + spacing;
+      }
+      x += mainSize * 0.42;
+      ctx.font = `500 ${subSize}px ${sans}`;
+      ctx.fillStyle = "#6c717a";
+      ctx.fillText(model, x, cy + mainSize * 0.04);
+      const texture = new CanvasTexture(canvas);
+      texture.colorSpace = SRGBColorSpace;
+      texture.anisotropy = 16;
+      return texture;
+    }
+    function ribbonBand2(curve, offset, width, segments) {
+      const positions = [];
+      const normals = [];
+      const index = [];
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        const point = curve.getPoint(u);
+        const tangent = curve.getTangent(u);
+        const side = new Vector3(-tangent.y, tangent.x, 0).normalize();
+        const centre = point.clone().addScaledVector(side, offset);
+        const a = centre.clone().addScaledVector(side, width / 2);
+        const b = centre.clone().addScaledVector(side, -width / 2);
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        normals.push(side.x * 0.3, side.y * 0.3, 0.95, -side.x * 0.3, -side.y * 0.3, 0.95);
+      }
+      for (let i = 0; i < segments; i++) {
+        const k = i * 2;
+        index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      geometry.setIndex(index);
+      return geometry;
+    }
+    function createBraunMachine2(canvas, onReady) {
+      let renderer;
+      try {
+        renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+      } catch (error) {
+        console.warn("Braun typewriter model disabled: WebGL is not available.", error);
+        return null;
+      }
+      renderer.setClearColor(0, 0);
+      renderer.outputColorSpace = SRGBColorSpace;
+      renderer.toneMapping = ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+      const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 16;
+      const pmrem = new PMREMGenerator(renderer);
+      const environment = studioEnvironment(pmrem);
+      const shared = {
+        knurl: knurlTexture(76),
+        grain: grainTexture(8, 20),
+        upwardHalo: upwardHaloTexture(),
+        ledGlow: ledGlowTexture()
+      };
+      const raycaster = new Raycaster();
+      let scene = null;
+      let camera = null;
+      let parts = {};
+      let owned = [];
+      let lastSpec = null;
+      let lost = false;
+      let ready = false;
+      let generation = 0;
+      let breathSpeed = 30;
+      let breathRaf = 0;
+      let lastBreathRender = 0;
+      const own = (texture) => {
+        owned.push(texture);
+        return texture;
+      };
+      function part(geometry, material, { cast = true, receive = true } = {}) {
+        const object = new Mesh(geometry, material);
+        object.castShadow = cast;
+        object.receiveShadow = receive;
+        return object;
+      }
+      function applyBreathingLed(nowMs) {
+        if (!parts.pilotLed || !parts.ledGlow) return;
+        let pulse = 1;
+        if (breathSpeed > 0) {
+          const freq = 0.22 + breathSpeed / 100 * 1.38;
+          const wave = 0.5 - 0.5 * Math.cos(nowMs * 1e-3 * freq * Math.PI * 2);
+          pulse = 0.18 + 0.82 * wave;
+        }
+        parts.pilotLed.material.emissiveIntensity = 0.55 + 2.65 * pulse;
+        parts.ledGlow.material.opacity = 0.18 + 0.72 * pulse;
+        const s = 10 + 7.5 * pulse;
+        parts.ledGlow.scale.set(s, s, 1);
+      }
+      function stopBreathLoop() {
+        if (breathRaf) {
+          cancelAnimationFrame(breathRaf);
+          breathRaf = 0;
+        }
+      }
+      function ensureBreathLoop() {
+        if (breathSpeed <= 0 || lost || !ready || !scene) {
+          stopBreathLoop();
+          return;
+        }
+        if (breathRaf) return;
+        const tick = (nowMs) => {
+          breathRaf = 0;
+          if (breathSpeed <= 0 || lost || !ready || !scene) return;
+          if (nowMs - lastBreathRender >= 32) {
+            lastBreathRender = nowMs;
+            applyBreathingLed(nowMs);
+            renderer.render(scene, camera);
+          }
+          breathRaf = requestAnimationFrame(tick);
+        };
+        breathRaf = requestAnimationFrame(tick);
+      }
+      function materials(spec) {
+        const env = spec.theme.environment;
+        const { knurl, grain } = shared;
+        return {
+          chassis: new MeshPhysicalMaterial({
+            color: 15263456,
+            roughness: 0.64,
+            metalness: 0.03,
+            clearcoat: 0.06,
+            clearcoatRoughness: 0.5,
+            envMapIntensity: 0.5,
+            roughnessMap: grain
+          }),
+          chassisDeck: new MeshStandardMaterial({
+            color: 14473939,
+            roughness: 0.62,
+            metalness: 0.04,
+            envMapIntensity: 0.52,
+            roughnessMap: grain
+          }),
+          platenWhite: new MeshStandardMaterial({
+            color: 15000284,
+            roughness: 0.78,
+            metalness: 0.02,
+            envMapIntensity: 0.45,
+            bumpMap: grain,
+            bumpScale: 0.22
+          }),
+          recess: new MeshStandardMaterial({
+            color: 1711136,
+            roughness: 0.88,
+            metalness: 0.05,
+            envMapIntensity: env * 0.25
+          }),
+          deepWell: new MeshStandardMaterial({
+            color: 789776,
+            roughness: 0.92,
+            metalness: 0.02,
+            envMapIntensity: 0.1
+          }),
+          seam: new MeshStandardMaterial({
+            color: 10263962,
+            roughness: 0.8,
+            metalness: 0.1
+          }),
+          aluminum: new MeshStandardMaterial({
+            color: 14014942,
+            metalness: 0.82,
+            roughness: 0.34,
+            envMapIntensity: 1
+          }),
+          brushedSteel: new MeshStandardMaterial({
+            color: 12896720,
+            metalness: 0.88,
+            roughness: 0.28,
+            envMapIntensity: 1.08
+          }),
+          darkAnodized: new MeshStandardMaterial({
+            color: 3093305,
+            metalness: 0.68,
+            roughness: 0.42,
+            envMapIntensity: 0.75
+          }),
+          keyLightGrey: new MeshStandardMaterial({
+            color: 12172472,
+            roughness: 0.52,
+            metalness: 0.05,
+            envMapIntensity: 0.55
+          }),
+          keyCobaltBlue: new MeshStandardMaterial({
+            color: 2847712,
+            roughness: 0.42,
+            metalness: 0.06,
+            envMapIntensity: 0.62
+          }),
+          rubber: new MeshStandardMaterial({
+            color: 2237480,
+            roughness: 0.84,
+            envMapIntensity: env * 0.38,
+            bumpMap: grain,
+            bumpScale: 0.28
+          }),
+          knurledGraphite: new MeshStandardMaterial({
+            color: 2895668,
+            roughness: 0.62,
+            metalness: 0.14,
+            envMapIntensity: 0.55,
+            normalMap: knurl
+          }),
+          orange: new MeshStandardMaterial({
+            color: 14701343,
+            roughness: 0.36,
+            metalness: 0.04,
+            envMapIntensity: 0.65
+          }),
+          pilotLed: new MeshStandardMaterial({
+            color: 16754258,
+            emissive: new Color(16739098),
+            emissiveIntensity: 2.6,
+            roughness: 0.2
+          }),
+          clearAcrylic: new MeshPhysicalMaterial({
+            color: 16054267,
+            roughness: 0.08,
+            metalness: 0,
+            transparent: true,
+            opacity: 0.28,
+            clearcoat: 1,
+            clearcoatRoughness: 0.05,
+            envMapIntensity: 1.4,
+            depthWrite: false
+          }),
+          dialGlass: new MeshPhysicalMaterial({
+            color: 16777215,
+            roughness: 0.08,
+            metalness: 0,
+            transparent: true,
+            opacity: 0.04,
+            clearcoat: 0.6,
+            clearcoatRoughness: 0.08,
+            envMapIntensity: 0.7,
+            depthWrite: false
+          }),
+          ribbonBlack: new MeshStandardMaterial({ color: 1579549, roughness: 0.9, side: DoubleSide }),
+          ribbonOrange: new MeshStandardMaterial({ color: 14241311, roughness: 0.82, side: DoubleSide }),
+          paper: new MeshStandardMaterial({
+            map: own(paperTexture(spec.paper.color)),
+            roughness: 0.92,
+            envMapIntensity: env * 0.35
+          }),
+          lightBar: new MeshStandardMaterial({
+            color: 16775920,
+            emissive: new Color(spec.theme.light),
+            emissiveIntensity: 2.4,
+            roughness: 0.3
+          }),
+          hitInvisible: new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        };
+      }
+      function measures(spec) {
+        const { layout, grid } = spec;
+        const sheet = layout.sheet;
+        const gridLeft = grid.left;
+        const gridRight = Number.isFinite(grid.right) ? grid.right : grid.left + grid.cols * grid.cellWidth;
+        const margin = layout.margin;
+        const platenLeft = layout.platen.left;
+        const platenRight = layout.platen.right;
+        return {
+          W: layout.width,
+          H: layout.height,
+          sheet,
+          margin,
+          platenY: layout.platenY,
+          platenR: layout.platenRadius,
+          bailY: layout.bailY,
+          machineH: layout.machineHeight,
+          gridLeft,
+          gridRight,
+          cols: grid.cols,
+          cellW: grid.cellWidth,
+          platenLeft,
+          platenRight,
+          platenLen: platenRight - platenLeft,
+          platenCx: (platenLeft + platenRight) / 2,
+          earW: clamp4(margin * 0.16, 14, 24),
+          knobW: clamp4(margin * 0.22, 18, 34)
+        };
+      }
+      function buildPaperPlane(m, mat, spec) {
+        const { sheet } = m;
+        const centre = [sheet.x + sheet.width / 2, -(sheet.y + sheet.height / 2)];
+        const occluder = new Mesh(
+          new PlaneGeometry(sheet.width, sheet.height),
+          new MeshBasicMaterial({ colorWrite: false })
+        );
+        occluder.position.set(centre[0], centre[1], 0);
+        occluder.renderOrder = -1;
+        const catchTop = Math.max(sheet.y, m.bailY - 160);
+        const catchHeight = sheet.y + sheet.height - catchTop;
+        const shadow = new ShadowMaterial({
+          opacity: spec.paper.appearance === "light" ? 0.24 : 0.44,
+          color: 1447964
+        });
+        const catcher = new Mesh(new PlaneGeometry(sheet.width, catchHeight), shadow);
+        catcher.position.set(centre[0], -(catchTop + catchHeight / 2), 0.2);
+        catcher.receiveShadow = true;
+        scene.add(occluder, catcher);
+        const curlGeometry = new CylinderGeometry(
+          m.platenR + 1.2,
+          m.platenR + 1.2,
+          sheet.width,
+          64,
+          1,
+          true,
+          -Math.PI * 0.02,
+          Math.PI * 0.62
+        );
+        const curl = part(curlGeometry.rotateZ(Math.PI / 2), mat.paper, { cast: false });
+        curl.position.set(sheet.x + sheet.width / 2, -m.platenY, -m.platenR);
+        curl.rotation.x = Math.PI;
+        scene.add(curl);
+      }
+      function buildPlaten(m, mat) {
+        const { platenR, platenY, earW, knobW } = m;
+        const platen = part(cylX2(platenR, m.platenLen, 96), mat.platenWhite);
+        platen.position.set(m.platenCx, -platenY, -platenR);
+        const shaft = part(cylX2(4.2, m.platenLen + 124, 24), mat.aluminum);
+        shaft.position.copy(platen.position);
+        scene.add(platen, shaft);
+        parts.platen = platen;
+        for (const side of [-1, 1]) {
+          const endX = side < 0 ? m.platenLeft : m.platenRight;
+          const collar = part(cylX2(platenR * 0.88, 3.5, 48), mat.aluminum);
+          collar.position.set(endX + side * 1.8, -platenY, -platenR);
+          const ear = part(new RoundedBoxGeometry(earW, platenR * 2.9, platenR * 2.35, 2, 1.8), mat.chassis);
+          ear.position.set(endX + side * (earW / 2 + 3.5), -(platenY + platenR * 0.1), -platenR * 0.88);
+          const knobX = endX + side * (earW + 7 + knobW / 2);
+          const knob = part(cylX2(platenR * 0.94, knobW, 72), mat.knurledGraphite);
+          knob.position.set(knobX, -platenY, -platenR);
+          const endCap = part(cylX2(platenR * 0.78, 2, 48), mat.aluminum);
+          endCap.position.set(knobX + side * (knobW / 2 + 1), -platenY, -platenR);
+          scene.add(collar, ear, knob, endCap);
+        }
+        const leverReach = clamp4(m.margin * 0.42, 20, 62);
+        const baseX = m.platenLeft - earW * 0.55;
+        const baseY = -(platenY - platenR * 0.45);
+        const topY = -(platenY - platenR * 2.15);
+        const riserH = Math.abs(topY - baseY);
+        const bladeGroup = new Group();
+        const riser = part(new RoundedBoxGeometry(5.2, riserH, 2.6, 2, 0.6), mat.brushedSteel);
+        riser.position.set(baseX - 3, (baseY + topY) / 2, 14);
+        riser.rotation.z = 0.24;
+        riser.rotation.x = -0.35;
+        const arm = part(new RoundedBoxGeometry(leverReach * 0.88, 5.2, 2.6, 2, 0.6), mat.brushedSteel);
+        arm.position.set(baseX - leverReach * 0.46, topY, 21);
+        const grip = part(new RoundedBoxGeometry(22, 8.2, 6.2, 2, 1.4), mat.orange);
+        grip.position.set(baseX - leverReach * 0.92 - 9, topY, 21);
+        bladeGroup.add(riser, arm, grip);
+        scene.add(bladeGroup);
+      }
+      function buildBail(m, mat) {
+        const { sheet, bailY, platenY, platenR } = m;
+        const bailLeft = m.platenLeft - 4;
+        const bailRight = m.platenRight + 4;
+        const rulerW = bailRight - bailLeft;
+        const rulerH = 11.5;
+        const ruler = part(new RoundedBoxGeometry(rulerW, rulerH, 2.2, 2, 0.6), mat.clearAcrylic, { cast: false, receive: false });
+        ruler.position.set(m.platenCx, -bailY, 9.6);
+        ruler.renderOrder = 2;
+        scene.add(ruler);
+        const rulerCols = Math.max(10, Math.floor((rulerW - 24) / m.cellW));
+        const rulerOffset = (rulerW - rulerCols * m.cellW) / 2;
+        const tickTex = own(acrylicRulerTexture({
+          width: rulerW,
+          height: rulerH,
+          cols: rulerCols,
+          cell: m.cellW,
+          offset: rulerOffset
+        }));
+        const tickPlate = part(
+          new PlaneGeometry(rulerW, rulerH),
+          new MeshBasicMaterial({ map: tickTex, transparent: true, depthWrite: false }),
+          { cast: false, receive: false }
+        );
+        tickPlate.position.set(m.platenCx, -bailY, 10.85);
+        tickPlate.renderOrder = 3;
+        scene.add(tickPlate);
+        const bailChromeMat = new MeshStandardMaterial({
+          color: 15265266,
+          metalness: 0.96,
+          roughness: 0.14,
+          envMapIntensity: 1.5
+        });
+        const stiffener = part(cylX2(1.35, rulerW, 24), bailChromeMat);
+        stiffener.position.set(m.platenCx, -(bailY - rulerH / 2 + 0.8), 10.2);
+        scene.add(stiffener);
+        for (const x of [bailLeft, bailRight]) {
+          const out = x < m.platenCx ? -1 : 1;
+          const clampBlock = part(new RoundedBoxGeometry(5.5, rulerH + 1.5, 4.2, 2, 0.6), mat.aluminum);
+          clampBlock.position.set(x + out * 1.5, -bailY, 9.6);
+          const strutLen = Math.hypot(platenY - bailY, platenR * 0.4 + 9.6);
+          const strut = part(new BoxGeometry(2.6, strutLen * 0.68, 3), mat.aluminum);
+          strut.position.set(x + out * 3.5, -(bailY + platenY) / 2, 2);
+          strut.rotation.x = 0.45;
+          scene.add(clampBlock, strut);
+        }
+        const wheelW = 8;
+        const wheelR = clamp4(m.machineH * 0.036, 7, 10.5);
+        for (const f of [0.16, 0.84]) {
+          const x = sheet.x + sheet.width * f;
+          const wheel = part(cylX2(wheelR, wheelW, 36), mat.rubber);
+          wheel.position.set(x, -bailY, 6.2);
+          scene.add(wheel);
+        }
+      }
+      function buildBody(m, mat) {
+        const { H, platenY, platenR, machineH } = m;
+        const tilt = 0.34;
+        const deckVisible = machineH * 0.16;
+        const deckDepth = deckVisible / Math.sin(tilt);
+        const frontScreen = H - (platenY + platenR * 1.05 + deckVisible);
+        const bodyHeight = (frontScreen + 44) / Math.cos(tilt);
+        const bodyW = m.platenLen + 2 * (m.earW + m.knobW * 0.52);
+        const body = new Group();
+        body.position.set(m.platenCx, -(platenY + platenR * 1.05 + deckVisible), 30);
+        body.rotation.x = tilt;
+        scene.add(body);
+        const chamfer = Math.min(7, deckDepth * 0.12);
+        const profile = new Shape();
+        profile.moveTo(deckDepth, 0);
+        profile.lineTo(chamfer, 0);
+        profile.lineTo(0, -chamfer);
+        profile.lineTo(0, -bodyHeight);
+        profile.lineTo(deckDepth, -bodyHeight);
+        profile.closePath();
+        const shellGeometry = new ExtrudeGeometry(profile, {
+          depth: bodyW,
+          bevelEnabled: true,
+          bevelThickness: 1.8,
+          bevelSize: 1.8,
+          bevelSegments: 2,
+          curveSegments: 6
+        });
+        shellGeometry.rotateY(Math.PI / 2);
+        shellGeometry.translate(-bodyW / 2, -1.8, -1.8);
+        body.add(part(shellGeometry, mat.chassis));
+        const trimBack = part(new BoxGeometry(bodyW - 12, 2, 2.8), mat.aluminum);
+        trimBack.position.set(0, 0.8, -deckDepth + 4.5);
+        body.add(trimBack);
+        parts.body = body;
+        const innerSpan = buildSeamlessShoulders(m, mat, body, deckDepth, bodyW, chamfer);
+        const channelW = Math.max(120, innerSpan + 6);
+        const channel = part(new RoundedBoxGeometry(channelW, 7.5, deckDepth * 0.68, 2, 1), mat.recess, { cast: false });
+        channel.position.set(0, -2.8, -deckDepth * 0.5);
+        body.add(channel);
+        buildFrontPanel(m, mat, body, { tilt, chamfer, frontScreen, bodyW });
+        return { innerSpan, bodyW };
+      }
+      function buildSeamlessShoulders(m, mat, body, deckDepth, bodyW, chamfer) {
+        const hoodH = 10.5;
+        const hoodDepth = Math.max(18, deckDepth - chamfer * 0.65);
+        const slopeW = clamp4(bodyW * 0.056, 26, 48);
+        const halfBody = bodyW / 2;
+        const baseInnerAbs = Math.max(80, halfBody - slopeW);
+        parts.spools = [];
+        parts.ribbonExits = [];
+        for (const side of [-1, 1]) {
+          const outerX = side * halfBody;
+          const baseInnerX = side * baseInnerAbs;
+          const shape = new Shape();
+          if (side < 0) {
+            shape.moveTo(outerX, -4);
+            shape.lineTo(baseInnerX, -4);
+            shape.lineTo(baseInnerX, 0);
+            shape.lineTo(outerX, hoodH);
+          } else {
+            shape.moveTo(baseInnerX, -4);
+            shape.lineTo(outerX, -4);
+            shape.lineTo(outerX, hoodH);
+            shape.lineTo(baseInnerX, 0);
+          }
+          shape.closePath();
+          const shoulderGeo = new ExtrudeGeometry(shape, {
+            depth: hoodDepth,
+            bevelEnabled: true,
+            bevelThickness: 0.5,
+            bevelSize: 0.4,
+            bevelSegments: 2
+          });
+          const shoulder = part(shoulderGeo, mat.chassis);
+          shoulder.position.set(0, 0, -deckDepth + 1.2);
+          body.add(shoulder);
+          const exitX = (outerX + baseInnerX) * 0.5;
+          const exitY = hoodH * 0.46;
+          const exitZ = -deckDepth * 0.38;
+          const slit = part(new BoxGeometry(2, 4, 6), mat.darkAnodized, { cast: false });
+          slit.position.set(exitX, exitY, exitZ);
+          slit.rotation.z = side * Math.atan2(hoodH, slopeW);
+          body.add(slit);
+          parts.ribbonExits.push(new Vector3(exitX - side * 1.4, exitY, exitZ));
+        }
+        return baseInnerAbs * 2;
+      }
+      function buildFrontPanel(m, mat, body, { tilt, chamfer, frontScreen, bodyW }) {
+        const cosT = Math.cos(tilt);
+        const toLocal = (below) => -below / cosT;
+        const barTop = chamfer * cosT + clamp4(frontScreen * 0.08, 6, 12);
+        const barH = clamp4(frontScreen * 0.25, 21, 30);
+        const scaleW = clamp4(bodyW * 0.74, 180, m.platenLen * 0.8);
+        const scaleY = toLocal(barTop + barH / 2);
+        const dialGroup = new Group();
+        dialGroup.position.set(0, scaleY, 0.2);
+        body.add(dialGroup);
+        const bezelFrame = part(new RoundedBoxGeometry(scaleW + 4, barH + 3.6, 1.1, 2, 0.7), mat.darkAnodized, { cast: false });
+        bezelFrame.position.z = 0.05;
+        dialGroup.add(bezelFrame);
+        const dialCols = Math.max(20, Math.min(80, Math.round(m.cols / 5) * 5));
+        const innerSpan = Math.max(80, scaleW - 28);
+        const dialCell = innerSpan / dialCols;
+        const dialOffset = (scaleW - innerSpan) / 2;
+        const dialTex = own(tunerDialTexture({
+          width: scaleW,
+          height: barH,
+          cols: dialCols,
+          cell: dialCell,
+          offset: dialOffset,
+          maxAniso
+        }));
+        const dialEmissive = own(tunerDialEmissiveTexture({
+          width: scaleW,
+          height: barH,
+          cols: dialCols,
+          cell: dialCell,
+          offset: dialOffset,
+          maxAniso
+        }));
+        const dialMat = new MeshStandardMaterial({
+          map: dialTex,
+          emissive: new Color(16751160),
+          emissiveMap: dialEmissive,
+          emissiveIntensity: 1.25,
+          roughness: 0.5,
+          metalness: 0.04
+        });
+        const dialFace = part(new PlaneGeometry(scaleW, barH), dialMat, { cast: false });
+        dialFace.position.z = 0.65;
+        dialGroup.add(dialFace);
+        parts.dialMat = dialMat;
+        parts.dialInnerSpan = innerSpan;
+        const needleH = barH * 0.9;
+        const needleGroup = new Group();
+        const needleStem = part(new BoxGeometry(1.6, needleH, 0.8), mat.orange, { cast: false });
+        const needleCap = part(new BoxGeometry(4.6, 2.4, 1.2), mat.orange, { cast: false });
+        needleCap.position.y = needleH / 2 + 0.9;
+        needleGroup.add(needleStem, needleCap);
+        needleGroup.position.set(0, scaleY, 1.15);
+        body.add(needleGroup);
+        parts.pointer = needleGroup;
+        const glassPane = part(new PlaneGeometry(scaleW + 0.5, barH + 0.5), mat.dialGlass, { cast: false, receive: false });
+        glassPane.position.z = 1.38;
+        glassPane.renderOrder = 3;
+        dialGroup.add(glassPane);
+        const seamY = toLocal(barTop + barH + clamp4(frontScreen * 0.08, 6, 11));
+        const seam = part(new BoxGeometry(bodyW - 12, 0.9, 0.4), mat.seam, { cast: false });
+        seam.position.set(0, seamY, 0.15);
+        body.add(seam);
+        const lowerTop = barTop + barH + clamp4(frontScreen * 0.1, 8, 13);
+        const lowerSpace = Math.max(20, frontScreen - lowerTop);
+        const rowY = toLocal(lowerTop + lowerSpace * 0.48);
+        const leftEdge = -scaleW / 2;
+        const rightEdge = scaleW / 2;
+        const cols = 10;
+        const rows = 3;
+        const pitch = clamp4(lowerSpace * 0.17, 3.8, 5.4);
+        const dotR = pitch * 0.27;
+        const dotGeo = new CylinderGeometry(dotR, dotR, 0.6, 12).rotateX(Math.PI / 2);
+        const dots = new InstancedMesh(dotGeo, mat.recess, cols * rows);
+        const mtx = new Matrix4();
+        const gridW = (cols - 1) * pitch;
+        const gridH = (rows - 1) * pitch;
+        const gridStartX = leftEdge + 2;
+        let dIdx = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            mtx.makeTranslation(gridStartX + c * pitch, rowY + gridH / 2 - r * pitch, 0.12);
+            dots.setMatrixAt(dIdx++, mtx);
+          }
+        }
+        body.add(dots);
+        const brandH = clamp4(lowerSpace * 0.36, 13, 21);
+        const brandW = brandH * 6.8;
+        const brandX = gridStartX + gridW + 18;
+        const brandTex = own(braunBrandTexture({ width: brandW, height: brandH }));
+        const brandMesh = part(
+          new PlaneGeometry(brandW, brandH),
+          new MeshStandardMaterial({ map: brandTex, transparent: true, roughness: 0.72, metalness: 0.02 }),
+          { cast: false }
+        );
+        brandMesh.position.set(brandX + brandW / 2, rowY, 0.25);
+        body.add(brandMesh);
+        const ledX = brandX - 8;
+        const ledBezel = part(new CylinderGeometry(2.7, 2.7, 0.8, 16).rotateX(Math.PI / 2), mat.darkAnodized, { cast: false });
+        ledBezel.position.set(ledX, rowY, 0.25);
+        const ledCore = part(new CylinderGeometry(1.85, 1.85, 1.2, 16).rotateX(Math.PI / 2), mat.pilotLed, { cast: false });
+        ledCore.position.set(ledX, rowY, 0.5);
+        const ledGlowMat = new SpriteMaterial({
+          map: shared.ledGlow,
+          color: 16743209,
+          blending: AdditiveBlending,
+          transparent: true,
+          opacity: 0.78,
+          depthWrite: false
+        });
+        const ledGlow = new Sprite(ledGlowMat);
+        ledGlow.scale.set(16, 16, 1);
+        ledGlow.position.set(ledX, rowY, 1.4);
+        ledGlow.renderOrder = 4;
+        body.add(ledBezel, ledCore, ledGlow);
+        parts.pilotLed = ledCore;
+        parts.ledGlow = ledGlow;
+        parts.hitTargets = [];
+        parts.roomKeys = {};
+        const keySize = clamp4(lowerSpace * 0.31, 10.5, 15.5);
+        const keyGap = keySize + 9;
+        const dialR = clamp4(lowerSpace * 0.22, 7.5, 11.5);
+        const dialOuterR = dialR + 1.8;
+        const dialX = rightEdge - dialOuterR;
+        const dialBase = part(new CylinderGeometry(dialR + 1.8, dialR + 1.8, 1, 32).rotateX(Math.PI / 2), mat.recess, { cast: false });
+        dialBase.position.set(dialX, rowY, 0.2);
+        body.add(dialBase);
+        const dialKnob = new Group();
+        dialKnob.position.set(dialX, rowY, 2.2);
+        const dialBody = part(new CylinderGeometry(dialR, dialR, 4.4, 36).rotateX(Math.PI / 2), mat.chassis, { cast: false });
+        const dialIndex = part(new BoxGeometry(1.6, dialR * 0.58, 0.9), mat.orange, { cast: false });
+        dialIndex.position.set(0, dialR * 0.28, 2.3);
+        dialKnob.add(dialBody, dialIndex);
+        body.add(dialKnob);
+        parts.dialKnob = dialKnob;
+        const dialHit = new Mesh(new BoxGeometry(dialR * 2.8, dialR * 2.8, 8), mat.hitInvisible);
+        dialHit.position.set(dialX, rowY, 3);
+        dialHit.userData.controlId = "dial-backlight";
+        body.add(dialHit);
+        parts.hitTargets.push(dialHit);
+        const keyConfigs = [
+          { slot: 0, material: mat.keyCobaltBlue },
+          { slot: 1, material: mat.keyLightGrey },
+          { slot: 2, material: mat.orange }
+        ];
+        const keysStartX = dialX - dialR - 25 - keyGap * 2;
+        keyConfigs.forEach(({ slot, material }) => {
+          const kx = keysStartX + slot * keyGap;
+          const well = part(new RoundedBoxGeometry(keySize + 3.4, keySize + 3.4, 1.4, 2, 1.6), mat.deepWell, { cast: false });
+          well.position.set(kx, rowY, 0.15);
+          const cap = part(new RoundedBoxGeometry(keySize, keySize, 4.2, 2, 1.6), material, { cast: false });
+          cap.position.set(kx, rowY, 2.3);
+          body.add(well, cap);
+          parts.roomKeys[slot] = cap;
+          const keyHit = new Mesh(new BoxGeometry(keySize + 5, keySize + 7, 9), mat.hitInvisible);
+          keyHit.position.set(kx, rowY, 3.2);
+          keyHit.userData.controlId = "braun-key:" + slot;
+          body.add(keyHit);
+          parts.hitTargets.push(keyHit);
+        });
+      }
+      function disposePrintheadMount() {
+        if (!parts.printheadGroup) return;
+        if (parts.carrier) parts.carrier.remove(parts.printheadGroup);
+        parts.printheadGroup.traverse((object) => {
+          if (object.geometry) object.geometry.dispose();
+        });
+        if (Array.isArray(parts.printheadOwnedMaterials)) {
+          parts.printheadOwnedMaterials.forEach((m) => m && m.dispose && m.dispose());
+        }
+        parts.printheadGroup = null;
+        parts.printheadOwnedMaterials = null;
+      }
+      function mountPrinthead(styleId) {
+        if (!parts.headCtx || !parts.carrier) return;
+        disposePrintheadMount();
+        const built = buildPrintheadAssembly(styleId, {
+          m: parts.headCtx.m,
+          mat: parts.headCtx.mat,
+          spec: parts.headCtx.spec,
+          shared,
+          part
+        });
+        parts.carrier.add(built.root);
+        parts.printheadStyle = built.id;
+        parts.printheadGroup = built.root;
+        parts.printheadOwnedMaterials = built.ownedMaterials;
+        parts.strikeGroup = built.strikeGroup;
+        parts.vibrator = built.vibrator;
+        parts.vibratorY = built.vibratorY;
+        parts.bulb = built.bulb;
+        parts.lamp = built.lamp;
+        parts.halo = built.halo;
+        parts.needlePin = built.needlePin;
+        parts.needlePinBaseY = built.needlePinBaseY;
+      }
+      function buildHead(m, mat, spec, innerSpan) {
+        const { platenY, platenR } = m;
+        const head = new Group();
+        scene.add(head);
+        parts.head = head;
+        const railY = platenY + platenR * 1.35;
+        const railZ = 22;
+        const rackW = Math.max(100, innerSpan - 4);
+        const trackBase = part(new RoundedBoxGeometry(rackW, 4, 3.2, 2, 0.6), mat.darkAnodized, { cast: false });
+        trackBase.position.set(m.platenCx, -(railY + 7.2), railZ - 4);
+        const toothStep = clamp4(m.cellW, 6, 12);
+        const toothCount = Math.max(2, Math.floor((rackW - 10) / toothStep));
+        const teethStart = m.platenCx - (toothCount - 1) * toothStep / 2;
+        const toothGeo = new BoxGeometry(Math.max(0.8, toothStep * 0.32), 1.8, 2.2);
+        const teeth = new InstancedMesh(toothGeo, mat.aluminum, toothCount);
+        const matrix = new Matrix4();
+        for (let c = 0; c < toothCount; c++) {
+          matrix.makeTranslation(teethStart + c * toothStep, -(railY + 4.4), railZ - 4);
+          teeth.setMatrixAt(c, matrix);
+        }
+        scene.add(trackBase, teeth);
+        const swing = new Group();
+        swing.position.set(0, -railY, railZ);
+        const carrier = new Group();
+        carrier.position.set(0, railY, -railZ);
+        swing.add(carrier);
+        head.add(swing);
+        parts.swing = swing;
+        parts.carrier = carrier;
+        parts.headCtx = { m, mat, spec };
+        mountPrinthead(spec.printheadStyle || "precision-needle");
+      }
+      function buildLights(m, spec) {
+        const { W, H } = m;
+        const hemi = new HemisphereLight(16185337, 2500652, 0.9);
+        scene.add(hemi);
+        parts.hemi = hemi;
+        const key = new DirectionalLight(16776438, 1.8);
+        key.position.set(W / 2 - 0.32 * 1500, -H * 0.7 + 0.82 * 1500, 0.78 * 1500);
+        key.target.position.set(W / 2, -H * 0.75, 0);
+        key.castShadow = true;
+        const size = spec.quality === "high" ? 2048 : 1024;
+        key.shadow.mapSize.set(size, size);
+        const box = key.shadow.camera;
+        box.left = -W * 0.75;
+        box.right = W * 0.75;
+        box.top = H * 0.7;
+        box.bottom = -H * 0.7;
+        box.near = 100;
+        box.far = 4e3;
+        key.shadow.bias = -5e-4;
+        key.shadow.normalBias = 0.35;
+        key.shadow.radius = 6;
+        key.shadow.blurSamples = 18;
+        scene.add(key, key.target);
+        parts.key = key;
+        parts.stageW = W;
+        parts.stageH = H;
+        const rim = new DirectionalLight(16777215, 0.75);
+        rim.position.set(W / 2, 420, -900);
+        const fill = new DirectionalLight(15659768, 0.58);
+        fill.position.set(W * 1.35, -H * 0.35, 750);
+        scene.add(rim, fill);
+      }
+      function disposeScene() {
+        stopBreathLoop();
+        if (!scene) return;
+        scene.traverse((object) => {
+          if (object.geometry) object.geometry.dispose();
+          if (object.material) object.material.dispose();
+        });
+        owned.forEach((texture) => texture.dispose());
+        owned = [];
+        parts = {};
+        scene = null;
+      }
+      function build(spec) {
+        lastSpec = spec;
+        if (lost) return;
+        disposeScene();
+        const { layout } = spec;
+        renderer.setPixelRatio(spec.quality === "low" ? 1 : spec.pixelRatio);
+        renderer.setSize(layout.width, layout.height, false);
+        renderer.toneMappingExposure = spec.theme.exposure * 0.96;
+        renderer.shadowMap.type = spec.quality === "high" ? VSMShadowMap : PCFSoftShadowMap;
+        renderer.shadowMap.needsUpdate = true;
+        scene = new Scene();
+        scene.environment = environment.texture;
+        camera = new OrthographicCamera(0, layout.width, 0, -layout.height, -4e3, 4e3);
+        camera.position.set(0, 0, 1e3);
+        const m = { ...measures(spec), serif: spec.serif };
+        const mat = materials(spec);
+        buildPaperPlane(m, mat, spec);
+        buildPlaten(m, mat);
+        buildBail(m, mat);
+        const { innerSpan } = buildBody(m, mat);
+        buildHead(m, mat, spec, innerSpan);
+        buildLights(m, spec);
+        parts.platenCx = m.platenCx;
+        parts.gridLeft = m.gridLeft;
+        parts.gridRight = m.gridRight;
+        const band = (material) => part(new BufferGeometry(), material);
+        parts.ribbon = [band(mat.ribbonBlack), band(mat.ribbonOrange)];
+        scene.add(parts.ribbon[0], parts.ribbon[1]);
+        parts.source = spec.theme.source;
+        generation += 1;
+        whenCompiled(generation);
+      }
+      function whenCompiled(current) {
+        ready = false;
+        const compiled = Array.from(renderer.compile(scene, camera));
+        const poll = () => {
+          if (current !== generation || !scene) return;
+          const gl = renderer.getContext();
+          const compiling = compiled.some((material) => {
+            const program = renderer.properties.get(material).currentProgram;
+            if (!program || !program.program) return false;
+            if (gl && typeof gl.isProgram === "function" && !gl.isProgram(program.program)) return false;
+            return typeof program.isReady === "function" && !program.isReady();
+          });
+          if (compiling) {
+            setTimeout(poll, 32);
+            return;
+          }
+          ready = true;
+          onReady();
+          ensureBreathLoop();
+        };
+        poll();
+      }
+      function ribbonPoints() {
+        const [leftExit, rightExit] = parts.ribbonExits;
+        const a = parts.body.localToWorld(leftExit.clone());
+        const b = parts.body.localToWorld(rightExit.clone());
+        a.z += 5.5;
+        b.z += 5.5;
+        const enter = parts.vibrator.localToWorld(new Vector3(-14, 0, 2.5));
+        const leave = parts.vibrator.localToWorld(new Vector3(14, 0, 2.5));
+        const mid = (p, q) => {
+          const m = p.clone().lerp(q, 0.5);
+          m.y += 2.2;
+          m.z = Math.max(m.z, Math.max(p.z, q.z)) + 5.5;
+          return m;
+        };
+        return [a, mid(a, enter), enter, leave, mid(b, leave), b];
+      }
+      function render(state) {
+        if (!scene || lost || !ready) return false;
+        const desiredHead = normalizePrintheadId(state.printheadStyle || parts.printheadStyle);
+        if (desiredHead !== parts.printheadStyle && parts.headCtx) {
+          mountPrinthead(desiredHead);
+        }
+        parts.head.position.x = state.headX;
+        const gLeft = Number.isFinite(state.textLeft) ? state.textLeft : parts.gridLeft || 0;
+        const gRight = Number.isFinite(state.textRight) ? state.textRight : parts.gridRight || 1;
+        const ratio = clamp4((state.headX - gLeft) / Math.max(1, gRight - gLeft), 0, 1);
+        const dialSpan = parts.dialInnerSpan || 160;
+        parts.pointer.position.x = (ratio - 0.5) * dialSpan;
+        parts.platen.rotation.x = state.platenTurn * Math.PI * 2;
+        parts.vibrator.position.y = parts.vibratorY + state.vibrator * 6;
+        parts.swing.rotation.z = state.sway;
+        parts.strikeGroup.position.z = -3.2 * clamp4(state.strike, 0, 1.2);
+        const activeSource = state.lightSource || parts.source || "carriage";
+        parts.source = activeSource;
+        const lampHex = state.lightColor || "#ffd29a";
+        const roomHex = state.roomColor || "#241a14";
+        if (parts.hemi) {
+          parts.hemi.color.setHex(16185337).lerp(new Color(roomHex), 0.16);
+          parts.hemi.intensity = activeSource === "carriage" ? 0.92 : 0.74;
+        }
+        if (parts.key) {
+          const W = parts.stageW || 800;
+          const H = parts.stageH || 600;
+          let dir = [-0.32, 0.82, 0.78];
+          if (activeSource === "desk-lamp") {
+            dir = [0.5, 0.78, 0.65];
+            parts.key.color.set(lampHex).lerp(new Color(16777215), 0.6);
+          } else if (activeSource === "moonlight") {
+            dir = [-0.55, 0.74, 0.6];
+            parts.key.color.set(lampHex).lerp(new Color(16777215), 0.35);
+          } else {
+            parts.key.color.setHex(16776438);
+          }
+          parts.key.position.set(W / 2 + dir[0] * 1500, -H * 0.7 + dir[1] * 1500, dir[2] * 1500);
+          parts.key.intensity = (activeSource === "carriage" ? 2.05 : 1.7) * (state.lamp ? 1 : 0.74);
+        }
+        if (parts.lamp) parts.lamp.color.set(lampHex);
+        if (parts.bulb && parts.bulb.material) parts.bulb.material.emissive.set(lampHex);
+        if (parts.halo && parts.halo.material) parts.halo.material.color.set(lampHex);
+        const bl = state.dialBacklight || "amber";
+        if (parts.dialMat) {
+          if (bl === "amber") {
+            parts.dialMat.emissive.setHex(16751160);
+            parts.dialMat.emissiveIntensity = 1.25;
+          } else if (bl === "cool") {
+            parts.dialMat.emissive.setHex(14085375);
+            parts.dialMat.emissiveIntensity = 1.15;
+          } else {
+            parts.dialMat.emissiveIntensity = 0;
+          }
+        }
+        if (parts.dialKnob) {
+          parts.dialKnob.rotation.z = bl === "amber" ? 0.65 : bl === "cool" ? 0 : -0.65;
+        }
+        if (parts.roomKeys) {
+          const activeSlot = state.lamp ? state.activeKeySlot : -1;
+          for (let i = 0; i < 3; i++) {
+            const cap = parts.roomKeys[i];
+            if (cap) cap.position.z = i === activeSlot ? 0.7 : 2.35;
+          }
+        }
+        scene.updateMatrixWorld(true);
+        const curve = new CatmullRomCurve3(ribbonPoints(), false, "centripetal");
+        parts.ribbon.forEach((band, i) => {
+          band.geometry.dispose();
+          band.geometry = ribbonBand2(curve, i === 0 ? 1.7 : -1.7, 3.4, 140);
+        });
+        const lampOn = state.lamp && activeSource === "carriage";
+        parts.lamp.intensity = lampOn ? 24e3 * state.intensity : 0;
+        parts.bulb.visible = lampOn;
+        if (parts.bulb && parts.bulb.material) {
+          parts.bulb.material.emissiveIntensity = lampOn ? 2.6 + 1.2 * Math.min(1.5, state.intensity) : 0;
+        }
+        parts.halo.visible = lampOn;
+        parts.halo.material.opacity = lampOn ? 0.52 * Math.min(1.5, state.intensity) : 0;
+        if (parts.pilotLed) {
+          const ledCol = new Color(lampHex);
+          const coreCol = ledCol.clone().lerp(new Color(16777215), 0.38);
+          parts.pilotLed.material.color.copy(coreCol);
+          parts.pilotLed.material.emissive.copy(ledCol);
+        }
+        if (parts.ledGlow) {
+          parts.ledGlow.material.color.set(lampHex);
+        }
+        breathSpeed = clamp4(Number(state.ledBreathSpeed ?? 30), 0, 100);
+        const nowMs = performance.now();
+        lastBreathRender = nowMs;
+        applyBreathingLed(nowMs);
+        ensureBreathLoop();
+        renderer.render(scene, camera);
+        return true;
+      }
+      function hitTest(x, y) {
+        if (!scene || !camera || lost || !ready || !parts.hitTargets || !parts.hitTargets.length || !lastSpec) return null;
+        const { width, height } = lastSpec.layout;
+        const ndc = new Vector2(x / width * 2 - 1, -(y / height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(parts.hitTargets, false);
+        return hits.length ? hits[0].object.userData.controlId || null : null;
+      }
+      const onLost = (event) => {
+        event.preventDefault();
+        lost = true;
+        stopBreathLoop();
+      };
+      const onRestored = () => {
+        lost = false;
+        if (lastSpec) build(lastSpec);
+      };
+      canvas.addEventListener("webglcontextlost", onLost);
+      canvas.addEventListener("webglcontextrestored", onRestored);
+      function dispose() {
+        stopBreathLoop();
+        canvas.removeEventListener("webglcontextlost", onLost);
+        canvas.removeEventListener("webglcontextrestored", onRestored);
+        disposeScene();
+        Object.values(shared).forEach((texture) => texture.dispose());
+        environment.dispose();
+        pmrem.dispose();
+        renderer.dispose();
+      }
+      return { build, render, hitTest, dispose };
     }
   }
 });
@@ -23245,12 +25018,12 @@ var require_light_model = __commonJS({
     var toneMap = (value) => 1 - Math.exp(-Math.max(0, value));
     var lightAmount = (rig, x, y, normal) => toneMap(irradiance(rig, x, y, normal) * rig.exposure);
     function buildRig2(settings, theme, sheet) {
-      const source = settings.source === "theme" ? theme.light.source : settings.source;
+      const source = settings.source === "carriage" || settings.source === "moonlight" ? settings.source : "desk-lamp";
       const { width, height } = sheet;
       const halfAngle = Math.acos(spreadToCosine(settings.spread));
       const cosOuter = Math.cos(halfAngle);
       const cosInner = Math.cos(halfAngle * (1 - 0.85 * settings.softness));
-      const position = settings.source === "theme" ? theme.light.position : settings.position;
+      const position = settings.position;
       const base = {
         source,
         position: [0, 0, 1],
@@ -23264,22 +25037,30 @@ var require_light_model = __commonJS({
       let rig;
       let referenceIrradiance;
       if (source === "carriage") {
-        const lamp = [sheet.headX, sheet.railY, 12 + 0.02 * height];
-        const throwLength = 0.6 * settings.reach * height;
-        const aim = [sheet.headX + Math.tan(swivel) * throwLength, sheet.railY - throwLength, 0];
-        rig = { ...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]]) };
-        const referenceLength = 0.5 * settings.reach * height;
-        const reference = [sheet.headX + Math.tan(swivel) * referenceLength, sheet.railY - referenceLength];
-        referenceIrradiance = irradiance(rig, reference[0], reference[1]);
+        if (sheet.pointerFocus) {
+          const zHeight = clamp2(height * 0.26, 150, 300);
+          const lamp = [sheet.headX, sheet.railY, zHeight];
+          rig = { ...base, position: lamp, direction: [0, 0, -1] };
+          referenceIrradiance = irradiance(rig, sheet.headX, sheet.railY) * 0.36;
+        } else {
+          const lamp = [sheet.headX, sheet.railY, 12 + 0.02 * height];
+          const throwLength = 0.6 * settings.reach * height;
+          const aim = [sheet.headX + Math.tan(swivel) * throwLength, sheet.railY - throwLength, 0];
+          rig = { ...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]]) };
+          const referenceLength = 0.5 * settings.reach * height;
+          const reference = [sheet.headX + Math.tan(swivel) * referenceLength, sheet.railY - referenceLength];
+          referenceIrradiance = irradiance(rig, reference[0], reference[1]);
+        }
       } else if (source === "desk-lamp") {
         const lamp = [position.x * width, position.y * height, (0.3 + 0.4 * settings.reach) * height];
-        const dx = width * 0.5 - lamp[0];
-        const dy = height * 0.55 - lamp[1];
+        const target = settings.target || { x: 0.5, y: 0.55 };
+        const dx = width * target.x - lamp[0];
+        const dy = height * target.y - lamp[1];
         const cos = Math.cos(swivel);
         const sin = Math.sin(swivel);
         const aim = [lamp[0] + dx * cos - dy * sin, lamp[1] + dx * sin + dy * cos, 0];
         rig = { ...base, position: lamp, direction: normalize([aim[0] - lamp[0], aim[1] - lamp[1], aim[2] - lamp[2]]) };
-        referenceIrradiance = irradiance(rig, aim[0], aim[1]);
+        referenceIrradiance = irradiance(rig, aim[0], aim[1]) * 0.58;
       } else {
         const azimuth = Math.atan2(0.5 - position.y, 0.5 - position.x) + swivel;
         const elevation = 40 * Math.PI / 180;
@@ -23304,7 +25085,7 @@ var require_light_model = __commonJS({
             skew: Math.tan(clamp2(frame.slant, -35, 35) * Math.PI / 180)
           }
         };
-        referenceIrradiance = Math.max(0, -direction[2]);
+        referenceIrradiance = Math.max(0, -direction[2]) * 0.62;
       }
       return { ...rig, exposure: referenceIrradiance > 0 ? settings.intensity / referenceIrradiance : 0 };
     }
@@ -23600,7 +25381,7 @@ uniform vec2 uSize; uniform vec2 uPaperSize; uniform vec4 uPaperRect; uniform fl
 uniform vec3 uLightPos; uniform vec3 uLightDir; uniform vec2 uCone; uniform float uExposure;
 uniform vec4 uWindow; uniform vec4 uPanes; uniform vec3 uTint; uniform float uLamp;
 uniform float uAmbient; uniform vec3 uAmbientTint; uniform float uRelief; uniform float uCrinkle;
-uniform float uGrain; uniform float uTime; uniform float uSoft;
+uniform float uGrain; uniform float uTime; uniform float uSoft; uniform float uPaperTop; uniform float uScrollY;
 out vec4 outColor;
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float between(float offset, float cell, float bar, float soft) {
@@ -23628,7 +25409,13 @@ float irradiance(vec3 P, vec3 n) {
 void main() {
   vec2 screen = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale;
   vec2 p = screen - uPaperRect.xy;
-  ivec2 texel = ivec2(gl_FragCoord.xy);
+  ivec2 texSize = textureSize(uAlbedo, 0);
+  int periodY = max(1, texSize.y - 1);
+  int rawY = int(floor(gl_FragCoord.y - uScrollY * uScale));
+  int spanY = 2 * periodY;
+  int modY = ((rawY % spanY) + spanY) % spanY;
+  int sampleY = modY <= periodY ? modY : (spanY - modY);
+  ivec2 texel = ivec2(clamp(int(gl_FragCoord.x), 0, texSize.x - 1), clamp(sampleY, 0, periodY));
   vec3 albedo = texelFetch(uAlbedo, texel, 0).rgb;
   vec2 nxy = texelFetch(uNormal, texel, 0).xy * 2.0 - 1.0;
   float lit = (1.0 - exp(-irradiance(vec3(p, 0.0), vec3(0.0, 0.0, 1.0)) * uExposure)) * uLamp;
@@ -23641,12 +25428,22 @@ void main() {
   irr *= clamp(1.0 + (-nxy.x * 0.35 - nxy.y * 0.55) * (0.6 + 2.2 * uCrinkle) * relief, 1.0 - bound, 1.0 + bound);
   irr *= mix(0.9, 1.0, smoothstep(0.0, 28.0, min(uv.x, 1.0 - uv.x) * uPaperSize.x));
   float g = hash12(gl_FragCoord.xy + fract(uTime * 7.31) * 113.0) - 0.5;
-  float inside = step(uPaperRect.x, screen.x) * step(uPaperRect.y, screen.y) *
-    step(screen.x, uPaperRect.x + uPaperRect.z) * step(screen.y, uPaperRect.y + uPaperRect.w);
-  outColor = vec4(clamp(albedo * irr + g * (uGrain * 0.045 + 1.5 / 255.0), 0.0, 1.0), inside);
+  float xMask = step(uPaperRect.x, screen.x) * step(screen.x, uPaperRect.x + uPaperRect.z);
+  float bottomMask = step(screen.y, uPaperRect.y + uPaperRect.w);
+  float topEdge = max(uPaperRect.y, uPaperTop);
+  float hasTopEdge = step(0.5, uPaperTop);
+  float distFromTop = screen.y - topEdge;
+  float topMask = mix(step(topEdge, screen.y), smoothstep(-0.75, 0.75, distFromTop), hasTopEdge);
+  vec3 paperRgb = clamp(albedo * irr + g * (uGrain * 0.045 + 1.5 / 255.0), 0.0, 1.0);
+  float edgeBevel = hasTopEdge * exp(-pow(max(0.0, distFromTop - 0.5) / 1.2, 2.0)) * 0.14 * (0.45 + 0.55 * lit);
+  paperRgb = clamp(paperRgb + edgeBevel, 0.0, 1.0);
+  float topShadow = hasTopEdge * (1.0 - smoothstep(0.0, 18.0, max(0.0, -distFromTop))) * 0.44;
+  float outA = topMask + (1.0 - topMask) * topShadow;
+  vec3 outRgb = outA > 0.0001 ? (paperRgb * topMask) / outA : vec3(0.0);
+  outColor = vec4(outRgb, outA * xMask * bottomMask);
 }`;
     var SURFACE_UNIFORMS = ["uSize", "uPaperSize", "uPaperOrigin", "uScale", "uSeed", "uFold", "uFelt", "uAge", "uMottle", "uCrinkle", "uLaid", "uLinen"];
-    var LIGHT_UNIFORMS = ["uAlbedo", "uNormal", "uSize", "uPaperSize", "uPaperRect", "uScale", "uSource", "uLightPos", "uLightDir", "uCone", "uExposure", "uWindow", "uPanes", "uTint", "uLamp", "uAmbient", "uAmbientTint", "uRelief", "uCrinkle", "uGrain", "uTime", "uSoft"];
+    var LIGHT_UNIFORMS = ["uAlbedo", "uNormal", "uSize", "uPaperSize", "uPaperRect", "uScale", "uSource", "uLightPos", "uLightDir", "uCone", "uExposure", "uWindow", "uPanes", "uTint", "uLamp", "uAmbient", "uAmbientTint", "uRelief", "uCrinkle", "uGrain", "uTime", "uSoft", "uPaperTop", "uScrollY"];
     var SOURCE_INDEX = { carriage: 0, "desk-lamp": 1, moonlight: 2 };
     function compileProgram(gl, fragmentSource) {
       const program = gl.createProgram();
@@ -23875,6 +25672,8 @@ void main() {
         gl.uniform1f(u.uCrinkle, spec.paper.surface.crinkle * spec.texture);
         gl.uniform1f(u.uGrain, frame.grain);
         gl.uniform1f(u.uTime, frame.time);
+        if (u.uPaperTop) gl.uniform1f(u.uPaperTop, Number.isFinite(frame.paperTop) ? frame.paperTop : 0);
+        if (u.uScrollY) gl.uniform1f(u.uScrollY, Number.isFinite(frame.scrollY) ? frame.scrollY : 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       releaseTargets() {
@@ -23902,31 +25701,2726 @@ void main() {
   }
 });
 
+// src/paper-backdrop.js
+var require_paper_backdrop = __commonJS({
+  "src/paper-backdrop.js"(exports2, module2) {
+    "use strict";
+    var PIXEL_SIZE = 3;
+    var SUB_FRAME_INTERVAL_MS = 85;
+    var CYBER_FRAME_INTERVAL_MS = 50;
+    var DEEP_SEA_BLUE = "#0f386b";
+    var TERRAIN_TILE_W = 256;
+    var SPEED_FAR_RIDGE = 0.08;
+    var SPEED_NEAR_REEF = 0.24;
+    var SPEED_CRUISE_BIAS = 0.14;
+    var WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+    var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    var FISH_SPRITES = [
+      {
+        name: "clownfish",
+        palette: { "1": "#ff7426", "2": "#fff6e8", "3": "#e04819", E: "#171314" },
+        frames: [
+          ["...1111....", ".3.121121..", "33112112E1.", ".3.121121..", "...1111...."],
+          ["...1111....", "3..121121..", ".3112112E1.", "3..121121..", "...1111...."]
+        ]
+      },
+      {
+        name: "blue-tang",
+        palette: { "1": "#2d7dff", "2": "#152754", "3": "#ffd845", E: "#0f131f" },
+        frames: [
+          ["...11111...", "3..122211..", "33111211E1.", "3..111111..", "...1111...."],
+          ["...11111...", ".3.122211..", "3.111211E1.", ".3.111111..", "...1111...."]
+        ]
+      },
+      {
+        name: "butterfly",
+        palette: { "1": "#ffd347", "2": "#ff9624", "3": "#fff3a8", E: "#1e1612" },
+        frames: [
+          ["....311....", "...11211...", "3.111211E1.", "3311121111.", "...11211...", "....311...."],
+          ["....311....", "...11211...", "33111211E1.", "3.11121111.", "...11211...", "....311...."]
+        ]
+      },
+      {
+        name: "coral-tetra",
+        palette: { "1": "#ff5c8a", "2": "#7cf7ff", "3": "#ffd166", E: "#1a1118" },
+        frames: [
+          ["..11111....", "3122222E1..", "..11311...."],
+          ["..11111....", ".322222E1..", "..11311...."]
+        ]
+      },
+      {
+        name: "angelfish",
+        palette: { "1": "#39d9be", "2": "#156e75", "3": "#a9ffe8", E: "#101c21" },
+        frames: [
+          [".....33....", "....3121...", "3..112111..", "33111211E1.", "....3121...", ".....33...."],
+          [".....33....", "....3121...", ".3.112111..", "3.111211E1.", "....3121...", ".....33...."]
+        ]
+      }
+    ];
+    var DISTANT_FISH_SHAPE = ["..111..", "1.1111.", "..111.."];
+    function seededRandom(seed) {
+      let x = seed >>> 0;
+      return () => {
+        x += 1831565813;
+        let t = x;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function roundedRectSDF(px, py, rx, ry, rw, rh, r) {
+      const cx = rx + rw * 0.5;
+      const cy = ry + rh * 0.5;
+      const hx = Math.max(1, rw * 0.5 - r);
+      const hy = Math.max(1, rh * 0.5 - r);
+      const dx = Math.abs(px - cx) - hx;
+      const dy = Math.abs(py - cy) - hy;
+      const outDist = Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
+      const inDist = Math.min(Math.max(dx, dy), 0);
+      return outDist + inDist - r;
+    }
+    var PaperBackdropLayer2 = class {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.width = 0;
+        this.height = 0;
+        this.ratio = 1;
+        this.tankHeight = 240;
+        this.paperTop = 0;
+        this.mode = "aquarium";
+        this.visible = false;
+        this.lighting = true;
+        this.intensity = 0.8;
+        this.reducedMotion = false;
+        this.destroyed = false;
+        this.rafId = 0;
+        this.lastFrameTime = 0;
+        this.tick = 0;
+        this.farScroll = 0;
+        this.nearScroll = 0;
+        this.staticKey = "";
+        this.entityKey = "";
+        this.isHovered = false;
+        this.clockOpacity = 0;
+        this.staticCanvas = document.createElement("canvas");
+        this.staticCtx = this.staticCanvas.getContext("2d");
+        this.farRidgeCanvas = document.createElement("canvas");
+        this.farRidgeCtx = this.farRidgeCanvas.getContext("2d");
+        this.nearReefCanvas = document.createElement("canvas");
+        this.nearReefCtx = this.nearReefCanvas.getContext("2d");
+        this.frameCanvas = document.createElement("canvas");
+        this.frameCtx = this.frameCanvas.getContext("2d");
+        this.cyberStaticCanvas = document.createElement("canvas");
+        this.cyberStaticCtx = this.cyberStaticCanvas.getContext("2d");
+        this.cyberStaticKey = "";
+        this.cyberEntityKey = "";
+        this.windowRect = { x: 8, y: 5, w: 100, h: 40, r: 8 };
+        this.fish = [];
+        this.distantFish = [];
+        this.kelp = [];
+        this.bubbles = [];
+        this.plankton = [];
+        this.rain = [];
+        this.spinners = [];
+        this.beacons = [];
+        this.flickerSigns = [];
+        this.twinkleWindows = [];
+        this.rocket = { phase: 0.16, speed: 32e-4 };
+        this._onPointerMove = (e) => {
+          if (this.destroyed || !this.visible || this.mode !== "cyberpunk") {
+            this.isHovered = false;
+            return;
+          }
+          const rect = this.canvas.getBoundingClientRect();
+          const lx = e.clientX - rect.left;
+          const ly = e.clientY - rect.top;
+          const inside = lx >= 0 && lx <= rect.width && ly >= 0 && ly <= Math.min(rect.height, this.paperTop);
+          if (inside !== this.isHovered) {
+            this.isHovered = inside;
+            if (this.reducedMotion) {
+              this.clockOpacity = inside ? 1 : 0;
+              this.renderOnce();
+            }
+          }
+        };
+        this._onWindowBlur = () => {
+          if (this.isHovered) {
+            this.isHovered = false;
+            if (this.reducedMotion) {
+              this.clockOpacity = 0;
+              this.renderOnce();
+            }
+          }
+        };
+        window.addEventListener("pointermove", this._onPointerMove, { passive: true });
+        window.addEventListener("blur", this._onWindowBlur);
+      }
+      resize(width, height, ratio = 1) {
+        if (this.destroyed) return;
+        this.width = Math.max(1, Math.round(width));
+        this.height = Math.max(1, Math.round(height));
+        this.ratio = Math.min(2, ratio || 1);
+        this.staticKey = "";
+        this.cyberStaticKey = "";
+        if (this.visible) {
+          this._prepareCanvas();
+          this.renderOnce();
+        }
+      }
+      sync(state) {
+        if (this.destroyed) return;
+        const mode = state.mode === "none" ? "none" : state.mode === "cyberpunk" ? "cyberpunk" : "aquarium";
+        const visible = !!(state.visible && mode !== "none" && state.paperTop > 0.5);
+        const nextTankH = Math.max(96, Math.round(state.tankHeight || state.paperTop || 220));
+        const modeChanged = this.mode !== mode;
+        const tankHChanged = Math.abs(this.tankHeight - nextTankH) > 2;
+        const lightChanged = this.lighting !== !!state.lighting || Math.abs(this.intensity - (state.intensity ?? 0.8)) > 0.02;
+        this.mode = mode;
+        this.visible = visible;
+        this.paperTop = state.paperTop || 0;
+        this.lighting = !!state.lighting;
+        this.intensity = state.intensity ?? 0.8;
+        this.reducedMotion = !!state.reducedMotion;
+        this.tankHeight = nextTankH;
+        if (!visible) {
+          this.isHovered = false;
+          this.clockOpacity = 0;
+          this.pause();
+          this.canvas.style.display = "none";
+          return;
+        }
+        this.canvas.style.display = "block";
+        this.canvas.style.imageRendering = mode === "aquarium" ? "pixelated" : "auto";
+        const clipBottom = Math.max(0, Math.floor(this.height - (state.paperTop + 4)));
+        this.canvas.style.clipPath = "inset(0 0 " + clipBottom + "px 0)";
+        const sizeChanged = this._prepareCanvas();
+        if (modeChanged || tankHChanged || sizeChanged) {
+          this.staticKey = "";
+          this.cyberStaticKey = "";
+        }
+        if (this.reducedMotion) {
+          this.pause();
+          this.renderOnce();
+        } else {
+          if (modeChanged || tankHChanged || sizeChanged || lightChanged || !this.rafId) {
+            this.renderOnce();
+          }
+          this._startLoop();
+        }
+      }
+      pause() {
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = 0;
+        }
+      }
+      _prepareCanvas() {
+        if (!this.width || !this.height) return false;
+        let changed = false;
+        if (this.mode === "cyberpunk") {
+          const w = Math.max(1, Math.round(this.width * this.ratio));
+          const h = Math.max(1, Math.round(this.height * this.ratio));
+          if (this.canvas.width !== w) {
+            this.canvas.width = w;
+            changed = true;
+          }
+          if (this.canvas.height !== h) {
+            this.canvas.height = h;
+            changed = true;
+          }
+          const viewH = Math.max(96, Math.min(this.height, this.tankHeight));
+          this._initCyberEntities(this.width, viewH);
+        } else {
+          const gw = Math.max(64, Math.ceil(this.width / PIXEL_SIZE));
+          const gh = Math.max(32, Math.ceil(this.height / PIXEL_SIZE));
+          if (this.canvas.width !== gw) {
+            this.canvas.width = gw;
+            changed = true;
+          }
+          if (this.canvas.height !== gh) {
+            this.canvas.height = gh;
+            changed = true;
+          }
+          const tankGh = Math.max(32, Math.min(gh, Math.ceil(this.tankHeight / PIXEL_SIZE)));
+          this.windowRect = this._computeWindowRect(gw, tankGh);
+          this._initSubmarineEntities(gw, tankGh);
+        }
+        return changed;
+      }
+      // ==========================================================================
+      // 模式 1：夜晚的潜水艇（像素深海慢速巡航，保留潜艇圆角铆钉舷窗）
+      // ==========================================================================
+      _computeWindowRect(gw, tankGh) {
+        const padX = Math.max(8, Math.min(18, Math.round(gw * 0.045)));
+        const padTop = Math.max(6, Math.min(12, Math.round(tankGh * 0.1)));
+        const padBottom = Math.max(7, Math.min(13, Math.round(tankGh * 0.12)));
+        const w = Math.max(24, gw - padX * 2);
+        const h = Math.max(18, tankGh - padTop - padBottom);
+        const r = Math.max(6, Math.min(15, Math.round(Math.min(w, h) * 0.24)));
+        return { x: padX, y: padTop, w, h, r };
+      }
+      _initSubmarineEntities(gw, tankGh) {
+        const key = gw + "x" + tankGh;
+        if (this.entityKey === key && this.fish.length) return;
+        this.entityKey = key;
+        const rand = seededRandom(gw * 31 + tankGh * 17 + 2026);
+        const wr = this.windowRect;
+        this.kelp = [];
+        const kelpCount = Math.max(6, Math.min(11, Math.floor(wr.w / 30)));
+        const kelpSpan = wr.w + 20;
+        for (let i = 0; i < kelpCount; i++) {
+          const baseX = wr.x - 10 + (i + 0.5) / kelpCount * kelpSpan + (rand() - 0.5) * 10;
+          const maxH = Math.max(8, Math.floor(wr.h * (0.22 + rand() * 0.34)));
+          this.kelp.push({
+            x: baseX,
+            height: maxH,
+            phase: rand() * Math.PI * 2,
+            speed: 0.12 + rand() * 0.08,
+            tone: i % 2 === 0 ? ["#114b3c", "#1f7a58", "#3fb379"] : ["#0d3d35", "#17624c", "#2e9468"]
+          });
+        }
+        this.fish = FISH_SPRITES.map((sprite, idx) => {
+          const dir = idx % 2 === 0 ? 1 : -1;
+          const laneTop = wr.y + 7;
+          const laneBottom = Math.max(laneTop + 8, wr.y + wr.h - 11);
+          const baseY = laneTop + (idx + 0.5) / FISH_SPRITES.length * (laneBottom - laneTop);
+          const swimSpeed = 0.24 + rand() * 0.26;
+          return {
+            sprite,
+            x: wr.x + rand() * wr.w,
+            y: baseY,
+            baseY,
+            dir,
+            vx: dir * swimSpeed - SPEED_CRUISE_BIAS,
+            bobPhase: rand() * Math.PI * 2,
+            bobAmp: 1 + rand() * 1.4,
+            frameOffset: idx
+          };
+        });
+        this.distantFish = [];
+        for (let i = 0; i < 4; i++) {
+          const dir = i % 2 === 0 ? -1 : 1;
+          this.distantFish.push({
+            x: wr.x + rand() * wr.w,
+            y: wr.y + 6 + rand() * Math.max(8, wr.h - 16),
+            dir,
+            vx: dir * (0.06 + rand() * 0.06) - SPEED_FAR_RIDGE,
+            phase: rand() * Math.PI * 2
+          });
+        }
+        this.plankton = [];
+        for (let i = 0; i < 28; i++) {
+          const near = i % 3 === 0;
+          this.plankton.push({
+            x: wr.x + rand() * wr.w,
+            y: wr.y + rand() * wr.h,
+            vx: near ? -(0.28 + rand() * 0.14) : -(0.12 + rand() * 0.08),
+            vy: (rand() - 0.5) * 0.03,
+            phase: rand() * Math.PI * 2,
+            bright: near
+          });
+        }
+        this.bubbles = [];
+        for (let i = 0; i < 9; i++) {
+          this.bubbles.push({
+            x: wr.x + 6 + rand() * Math.max(10, wr.w - 12),
+            y: wr.y + 4 + rand() * Math.max(8, wr.h - 8),
+            vx: -(0.14 + rand() * 0.12),
+            vy: 0.22 + rand() * 0.24,
+            phase: rand() * Math.PI * 2,
+            size: rand() > 0.74 ? 2 : 1
+          });
+        }
+      }
+      _buildTerrainTiles() {
+        const farH = 16;
+        this.farRidgeCanvas.width = TERRAIN_TILE_W;
+        this.farRidgeCanvas.height = farH;
+        const frCtx = this.farRidgeCtx;
+        frCtx.imageSmoothingEnabled = false;
+        frCtx.clearRect(0, 0, TERRAIN_TILE_W, farH);
+        for (let x = 0; x < TERRAIN_TILE_W; x++) {
+          const a = x / TERRAIN_TILE_W * Math.PI * 2;
+          const h = Math.max(3, Math.min(farH - 1, Math.round(
+            7.5 + Math.sin(a * 2) * 3 + Math.cos(a * 3 + 1.1) * 2.2 + Math.sin(a * 5 + 2.4) * 1.1
+          )));
+          for (let y = farH - h; y < farH; y++) {
+            frCtx.fillStyle = y === farH - h ? "#0d315e" : "#0b2a52";
+            frCtx.fillRect(x, y, 1, 1);
+          }
+        }
+        const nearH = 10;
+        this.nearReefCanvas.width = TERRAIN_TILE_W;
+        this.nearReefCanvas.height = nearH;
+        const nrCtx = this.nearReefCtx;
+        nrCtx.imageSmoothingEnabled = false;
+        nrCtx.clearRect(0, 0, TERRAIN_TILE_W, nearH);
+        const rand = seededRandom(20261129);
+        for (let x = 0; x < TERRAIN_TILE_W; x++) {
+          const a = x / TERRAIN_TILE_W * Math.PI * 2;
+          const h = Math.max(2, Math.min(nearH - 1, Math.round(
+            4.2 + Math.sin(a * 4 + 0.5) * 1.8 + Math.cos(a * 7 + 2) * 1.2 + Math.sin(a * 11) * 0.6
+          )));
+          for (let y = nearH - h; y < nearH; y++) {
+            nrCtx.fillStyle = y === nearH - h ? "#0a274b" : rand() > 0.78 ? "#061a36" : "#082140";
+            nrCtx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+      _buildStaticSubmarineLayers(gw, tankGh) {
+        const key = "night-sub:" + gw + "x" + tankGh;
+        if (this.staticKey === key) return;
+        this.staticKey = key;
+        const wr = this._computeWindowRect(gw, tankGh);
+        this.windowRect = wr;
+        this._buildTerrainTiles();
+        this.staticCanvas.width = gw;
+        this.staticCanvas.height = tankGh;
+        const sctx = this.staticCtx;
+        sctx.imageSmoothingEnabled = false;
+        sctx.fillStyle = DEEP_SEA_BLUE;
+        sctx.fillRect(0, 0, gw, tankGh);
+        const grad = sctx.createRadialGradient(
+          wr.x + wr.w * 0.5,
+          wr.y + wr.h * 0.42,
+          Math.min(wr.w, wr.h) * 0.18,
+          wr.x + wr.w * 0.5,
+          wr.y + wr.h * 0.5,
+          Math.max(wr.w, wr.h) * 0.74
+        );
+        grad.addColorStop(0, "rgba(32, 110, 182, 0.10)");
+        grad.addColorStop(0.65, "rgba(15, 56, 107, 0.0)");
+        grad.addColorStop(1, "rgba(5, 19, 41, 0.46)");
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, gw, tankGh);
+        this.frameCanvas.width = gw;
+        this.frameCanvas.height = tankGh;
+        const fctx = this.frameCtx;
+        fctx.imageSmoothingEnabled = false;
+        fctx.clearRect(0, 0, gw, tankGh);
+        const hullRand = seededRandom(gw * 7 + tankGh * 11 + 88);
+        const rimOuter = 3.6;
+        const rimBevel = 2.4;
+        const rimInner = 1;
+        for (let y = 0; y < tankGh; y++) {
+          for (let x = 0; x < gw; x++) {
+            const d = roundedRectSDF(x + 0.5, y + 0.5, wr.x, wr.y, wr.w, wr.h, wr.r);
+            if (d <= -1.2) continue;
+            if (d <= 0) {
+              fctx.fillStyle = "rgba(4, 15, 32, 0.68)";
+              fctx.fillRect(x, y, 1, 1);
+            } else if (d <= rimInner) {
+              fctx.fillStyle = "#0e131b";
+              fctx.fillRect(x, y, 1, 1);
+            } else if (d <= rimBevel) {
+              const litSide = y < wr.y + wr.h * 0.5 || x < wr.x + wr.w * 0.25;
+              fctx.fillStyle = litSide ? "#566478" : "#2a3342";
+              fctx.fillRect(x, y, 1, 1);
+            } else if (d <= rimOuter) {
+              fctx.fillStyle = "#384354";
+              fctx.fillRect(x, y, 1, 1);
+            } else if (d <= rimOuter + 1.2) {
+              fctx.fillStyle = "#10141c";
+              fctx.fillRect(x, y, 1, 1);
+            } else {
+              const seam = x === Math.round(gw * 0.25) || x === Math.round(gw * 0.75);
+              if (seam) {
+                fctx.fillStyle = "#141821";
+              } else {
+                const n = hullRand();
+                fctx.fillStyle = n > 0.88 ? "#232a36" : n < 0.12 ? "#171c26" : "#1d232e";
+              }
+              fctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        const drawRivet = (rx, ry) => {
+          const ix = Math.round(rx);
+          const iy = Math.round(ry);
+          if (ix < 1 || ix >= gw - 1 || iy < 1 || iy >= tankGh - 1) return;
+          fctx.fillStyle = "#20180e";
+          fctx.fillRect(ix, iy + 1, 1, 1);
+          fctx.fillStyle = "#b89458";
+          fctx.fillRect(ix, iy, 1, 1);
+        };
+        const topRivetY = wr.y - 2.6;
+        const botRivetY = wr.y + wr.h + 2.2;
+        const leftRivetX = wr.x - 2.6;
+        const rightRivetX = wr.x + wr.w + 2.2;
+        const stepX = Math.max(12, Math.round((wr.w - wr.r * 2) / Math.max(4, Math.floor((wr.w - wr.r * 2) / 16))));
+        for (let x = wr.x + wr.r; x <= wr.x + wr.w - wr.r; x += stepX) {
+          drawRivet(x, topRivetY);
+          drawRivet(x, botRivetY);
+        }
+        const stepY = Math.max(10, Math.round((wr.h - wr.r * 2) / Math.max(2, Math.floor((wr.h - wr.r * 2) / 14))));
+        for (let y = wr.y + wr.r; y <= wr.y + wr.h - wr.r; y += stepY) {
+          drawRivet(leftRivetX, y);
+          drawRivet(rightRivetX, y);
+        }
+        const crOff = wr.r * 0.28 + 1.8;
+        drawRivet(wr.x + crOff - 2.5, wr.y + crOff - 2.5);
+        drawRivet(wr.x + wr.w - crOff + 2, wr.y + crOff - 2.5);
+        drawRivet(wr.x + crOff - 2.5, wr.y + wr.h - crOff + 2);
+        drawRivet(wr.x + wr.w - crOff + 2, wr.y + wr.h - crOff + 2);
+        fctx.fillStyle = "#12161f";
+        fctx.fillRect(0, 0, gw, 1);
+        fctx.fillStyle = "#2d3647";
+        fctx.fillRect(0, 1, gw, 1);
+      }
+      _drawTiledStrip(ctx, tileCanvas, scrollX, destY, gw) {
+        const offset = (Math.floor(scrollX) % TERRAIN_TILE_W + TERRAIN_TILE_W) % TERRAIN_TILE_W;
+        for (let x = -offset; x < gw; x += TERRAIN_TILE_W) {
+          ctx.drawImage(tileCanvas, x, destY);
+        }
+      }
+      _renderSubmarineFrame() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        const gw = this.canvas.width;
+        const tankGh = Math.max(32, Math.min(this.canvas.height, Math.ceil(this.tankHeight / PIXEL_SIZE)));
+        this._buildStaticSubmarineLayers(gw, tankGh);
+        const wr = this.windowRect;
+        if (!this.reducedMotion) {
+          this.farScroll += SPEED_FAR_RIDGE;
+          this.nearScroll += SPEED_NEAR_REEF;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        ctx.drawImage(this.staticCanvas, 0, 0);
+        const farY = wr.y + wr.h - this.farRidgeCanvas.height;
+        this._drawTiledStrip(ctx, this.farRidgeCanvas, this.farScroll, farY, gw);
+        ctx.fillStyle = "#092447";
+        for (let i = 0; i < this.distantFish.length; i++) {
+          const df = this.distantFish[i];
+          if (!this.reducedMotion) {
+            df.x += df.vx;
+            if (df.vx > 0 && df.x > wr.x + wr.w + 10) df.x = wr.x - 10;
+            if (df.vx < 0 && df.x < wr.x - 10) df.x = wr.x + wr.w + 10;
+          }
+          const dy = Math.round(df.y + Math.sin(this.tick * 0.08 + df.phase) * 0.8);
+          const dx = Math.round(df.x);
+          const flip = df.dir < 0;
+          for (let r = 0; r < DISTANT_FISH_SHAPE.length; r++) {
+            const line = DISTANT_FISH_SHAPE[r];
+            for (let c = 0; c < line.length; c++) {
+              if (line[c] === ".") continue;
+              const px = flip ? dx + (line.length - 1 - c) : dx + c;
+              ctx.fillRect(px, dy + r, 1, 1);
+            }
+          }
+        }
+        const nearY = wr.y + wr.h - this.nearReefCanvas.height;
+        this._drawTiledStrip(ctx, this.nearReefCanvas, this.nearScroll, nearY, gw);
+        const reefBase = wr.y + wr.h - 2;
+        for (let i = 0; i < this.kelp.length; i++) {
+          const k = this.kelp[i];
+          if (!this.reducedMotion) {
+            k.x -= SPEED_NEAR_REEF;
+            if (k.x < wr.x - 10) k.x = wr.x + wr.w + 10;
+          }
+          const rootX = Math.round(k.x);
+          for (let h = 0; h < k.height; h++) {
+            const y = reefBase - h;
+            if (y <= wr.y) break;
+            const sway = Math.round(
+              Math.sin(this.tick * k.speed + k.phase + h * 0.3) * (0.45 + h / 14) - h * 0.07
+            );
+            const x = rootX + sway;
+            ctx.fillStyle = h % 3 === 0 ? k.tone[0] : k.tone[1];
+            ctx.fillRect(x, y, 2, 1);
+            if (h % 4 === 2 && h > 2) {
+              ctx.fillStyle = k.tone[2];
+              ctx.fillRect(x + (h % 8 === 2 ? -1 : 2), y, 1, 1);
+            }
+          }
+        }
+        for (let i = 0; i < this.plankton.length; i++) {
+          const p = this.plankton[i];
+          if (!this.reducedMotion) {
+            p.x += p.vx;
+            p.y += p.vy + Math.sin(this.tick * 0.09 + p.phase) * 0.03;
+            if (p.x < wr.x - 2) p.x = wr.x + wr.w + 1;
+            if (p.y < wr.y) p.y = wr.y + wr.h - 1;
+            if (p.y >= wr.y + wr.h) p.y = wr.y;
+          }
+          const shimmer = 0.24 + 0.32 * (0.5 + 0.5 * Math.sin(this.tick * 0.14 + p.phase));
+          ctx.fillStyle = p.bright ? "rgba(170, 232, 255, " + shimmer.toFixed(2) + ")" : "rgba(110, 185, 235, " + (shimmer * 0.68).toFixed(2) + ")";
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+        }
+        for (let i = 0; i < this.fish.length; i++) {
+          const f = this.fish[i];
+          if (!this.reducedMotion) {
+            f.x += f.vx;
+            if (f.vx > 0 && f.x > wr.x + wr.w + 14) f.x = wr.x - 14;
+            else if (f.vx <= 0 && f.x < wr.x - 14) f.x = wr.x + wr.w + 14;
+            f.y = f.baseY + Math.sin(this.tick * 0.13 + f.bobPhase) * f.bobAmp;
+          }
+          const frameIdx = Math.floor((this.tick + f.frameOffset * 2) / 3) % f.sprite.frames.length;
+          const rows = f.sprite.frames[frameIdx];
+          const sprW = rows[0].length;
+          const sprH = rows.length;
+          const drawX = Math.round(f.x - sprW / 2);
+          const drawY = Math.round(f.y - sprH / 2);
+          const flip = f.dir < 0;
+          for (let r = 0; r < sprH; r++) {
+            const row = rows[r];
+            for (let c = 0; c < sprW; c++) {
+              const ch = row[c];
+              if (ch === ".") continue;
+              const color = f.sprite.palette[ch];
+              if (!color) continue;
+              const px = flip ? drawX + (sprW - 1 - c) : drawX + c;
+              ctx.fillStyle = color;
+              ctx.fillRect(px, drawY + r, 1, 1);
+            }
+          }
+        }
+        for (let i = 0; i < this.bubbles.length; i++) {
+          const b = this.bubbles[i];
+          if (!this.reducedMotion) {
+            b.x += b.vx;
+            b.y -= b.vy;
+            if (b.y < wr.y || b.x < wr.x - 3) {
+              b.y = wr.y + wr.h - 2;
+              b.x = wr.x + 12 + (b.x * 1.37 + 31 + this.tick) % Math.max(12, wr.w - 14);
+            }
+          }
+          const bx = Math.round(b.x + Math.sin(this.tick * 0.18 + b.phase) * 0.6);
+          const by = Math.round(b.y);
+          ctx.fillStyle = "rgba(195, 244, 255, 0.68)";
+          ctx.fillRect(bx, by, b.size, b.size);
+        }
+        ctx.drawImage(this.frameCanvas, 0, 0);
+        const dimAlpha = this.lighting ? Math.max(0, (1 - this.intensity) * 0.24) : 0.44;
+        if (dimAlpha > 0.01) {
+          ctx.fillStyle = "rgba(4, 10, 22, " + dimAlpha.toFixed(3) + ")";
+          ctx.fillRect(0, 0, gw, tankGh);
+        }
+      }
+      // ==========================================================================
+      // 模式 2：赛博朋克 2077（全幅无边框夜之城雨夜 + 闪烁霓虹 + 升空火箭 + 悬停时钟）
+      // ==========================================================================
+      _initCyberEntities(w, h) {
+        const key = w + "x" + h;
+        if (this.cyberEntityKey === key && this.rain.length) return;
+        this.cyberEntityKey = key;
+        const rand = seededRandom(w * 29 + h * 13 + 2077);
+        this.rain = [];
+        const dropCount = Math.max(42, Math.min(84, Math.floor(w / 12)));
+        for (let i = 0; i < dropCount; i++) {
+          const near = i % 3 === 0;
+          this.rain.push({
+            x: rand() * w,
+            y: rand() * h,
+            len: near ? 14 + rand() * 14 : 7 + rand() * 8,
+            vy: near ? 7.5 + rand() * 4.5 : 4 + rand() * 2.5,
+            vx: near ? -0.9 : -0.45,
+            alpha: near ? 0.16 + rand() * 0.14 : 0.07 + rand() * 0.07
+          });
+        }
+        this.spinners = [];
+        for (let i = 0; i < 6; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          this.spinners.push({
+            x: rand() * w,
+            y: h * (0.3 + rand() * 0.4),
+            vx: dir * (0.45 + rand() * 0.75),
+            color: dir > 0 ? "#ff4d6d" : "#6cf0ff",
+            size: 1.4 + rand() * 1.1
+          });
+        }
+        this.beacons = [
+          { x: w * 0.13, y: h * 0.09, phase: 0.2, speed: 0.09 },
+          { x: w * 0.29, y: h * 0.18, phase: 1.9, speed: 0.07 },
+          { x: w * 0.65, y: h * 0.14, phase: 3.1, speed: 0.11 },
+          { x: w * 0.84, y: h * 0.1, phase: 4.5, speed: 0.08 }
+        ];
+        this.twinkleWindows = [];
+        for (let i = 0; i < 18; i++) {
+          const leftSide = i < 9;
+          const x = leftSide ? w * (0.09 + rand() * 0.24) : w * (0.62 + rand() * 0.34);
+          const y = h * (0.18 + rand() * 0.68);
+          this.twinkleWindows.push({
+            x,
+            y,
+            w: 3 + rand() * 4,
+            h: 1.8 + rand() * 1.4,
+            color: rand() > 0.45 ? "#ffe082" : "#7aeaff",
+            phase: rand() * Math.PI * 2,
+            speed: 0.04 + rand() * 0.07
+          });
+        }
+        this.flickerSigns = [
+          {
+            kind: "left-banner",
+            x: w * 0.125,
+            y: h * 0.68,
+            w: w * 0.115,
+            h: Math.max(10, h * 0.085),
+            phase: 0.4
+          },
+          {
+            kind: "mid-board",
+            x: w * 0.382,
+            y: h * 0.48,
+            w: w * 0.048,
+            h: Math.max(8, h * 0.058),
+            color: "#4de8ff",
+            phase: 1.2
+          },
+          {
+            kind: "mid-board",
+            x: w * 0.442,
+            y: h * 0.49,
+            w: w * 0.042,
+            h: Math.max(8, h * 0.054),
+            color: "#80f5ff",
+            phase: 2.6
+          },
+          {
+            kind: "mid-board",
+            x: w * 0.506,
+            y: h * 0.485,
+            w: w * 0.048,
+            h: Math.max(8, h * 0.058),
+            color: "#ffd966",
+            phase: 3.8
+          },
+          {
+            kind: "right-pillar",
+            x: w * 0.708,
+            y: h * 0.22,
+            w: Math.max(8, w * 0.022),
+            h: h * 0.48,
+            phase: 0.9
+          },
+          {
+            kind: "right-screen",
+            x: w * 0.895,
+            y: h * 0.15,
+            w: Math.max(16, w * 0.055),
+            h: h * 0.35,
+            phase: 2.1
+          }
+        ];
+      }
+      _buildStaticCyberLayers(w, h) {
+        const key = "cyber-noborder:" + w + "x" + h + "@" + this.ratio;
+        if (this.cyberStaticKey === key) return;
+        this.cyberStaticKey = key;
+        const pw = Math.max(1, Math.round(w * this.ratio));
+        const ph = Math.max(1, Math.round(h * this.ratio));
+        this.cyberStaticCanvas.width = pw;
+        this.cyberStaticCanvas.height = ph;
+        const ctx = this.cyberStaticCtx;
+        ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, "#030817");
+        sky.addColorStop(0.52, "#071430");
+        sky.addColorStop(0.84, "#0c224a");
+        sky.addColorStop(1, "#102d5c");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+        const horizonGlow = ctx.createRadialGradient(
+          w * 0.5,
+          h * 0.9,
+          w * 0.05,
+          w * 0.5,
+          h * 0.9,
+          w * 0.62
+        );
+        horizonGlow.addColorStop(0, "rgba(62, 185, 255, 0.22)");
+        horizonGlow.addColorStop(0.5, "rgba(28, 92, 178, 0.10)");
+        horizonGlow.addColorStop(1, "rgba(3, 8, 23, 0)");
+        ctx.fillStyle = horizonGlow;
+        ctx.fillRect(0, 0, w, h);
+        const rand = seededRandom(w * 17 + h * 31 + 2077);
+        ctx.fillStyle = "#061129";
+        const farCount = 16;
+        for (let i = 0; i < farCount; i++) {
+          const bx = i / farCount * w - 6;
+          const bw = w / farCount * (0.75 + rand() * 0.7);
+          const centerDist = Math.abs((bx + bw * 0.5 - w * 0.5) / (w * 0.5));
+          const bh = h * (0.24 + rand() * 0.3) * (centerDist < 0.22 ? 0.55 : 1);
+          ctx.fillRect(bx, h - bh, bw, bh + 8);
+        }
+        const leftEdgeW = w * 0.095;
+        ctx.fillStyle = "#081834";
+        ctx.fillRect(0, 0, leftEdgeW, h);
+        ctx.fillStyle = "rgba(72, 224, 255, 0.62)";
+        const gridRows = 16;
+        for (let r = 0; r < gridRows; r++) {
+          const gy = 6 + r * (h / gridRows);
+          if (r % 5 === 2) continue;
+          const blockH = Math.max(2, h / gridRows * 0.42);
+          ctx.fillRect(leftEdgeW * 0.18, gy, leftEdgeW * 0.56, blockH);
+        }
+        const ltX = w * 0.11;
+        const ltW = w * 0.22;
+        ctx.fillStyle = "#07142b";
+        ctx.fillRect(ltX, h * 0.01, ltW * 0.76, h);
+        ctx.fillStyle = "#0d2042";
+        ctx.beginPath();
+        ctx.moveTo(ltX + ltW * 0.05, h * 0.4);
+        ctx.lineTo(ltX + ltW * 0.95, h * 0.11);
+        ctx.lineTo(ltX + ltW * 1.15, h * 0.32);
+        ctx.lineTo(ltX + ltW * 0.22, h * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 224, 125, 0.72)";
+        for (let i = 0; i < 9; i++) {
+          const wy = h * (0.04 + i * 0.032);
+          const ww = ltW * (0.22 + i % 3 * 0.06);
+          ctx.fillRect(ltX + ltW * 0.36, wy, ww, 2.2);
+        }
+        const lbX = w * 0.07;
+        const lbY = h * 0.42;
+        const lbW = w * 0.28;
+        const lbH = h * 0.58;
+        ctx.fillStyle = "#081730";
+        ctx.beginPath();
+        ctx.moveTo(lbX + lbW * 0.08, lbY);
+        ctx.lineTo(lbX + lbW * 0.82, lbY);
+        ctx.lineTo(lbX + lbW, lbY + lbH);
+        ctx.lineTo(lbX, lbY + lbH);
+        ctx.closePath();
+        ctx.fill();
+        for (let row = 0; row < 11; row++) {
+          const wy = lbY + 10 + row * ((lbH - 18) / 11);
+          if (row === 4 || row === 5) continue;
+          const spanStart = lbX + lbW * 0.12;
+          const spanW = lbW * (0.64 + row / 11 * 0.18);
+          for (let seg = 0; seg < 12; seg++) {
+            if (rand() < 0.26) continue;
+            const sx = spanStart + seg / 12 * spanW;
+            const sw = spanW / 12 * 0.68;
+            ctx.fillStyle = rand() > 0.22 ? "rgba(255, 220, 118, 0.75)" : "rgba(110, 232, 255, 0.65)";
+            ctx.fillRect(sx, wy, sw, 2.2);
+          }
+        }
+        const rightTowers = [
+          { rx: 0.61, rw: 0.08, ry: 0.23, col: "#07142b" },
+          { rx: 0.68, rw: 0.1, ry: 0.11, col: "#081834" },
+          { rx: 0.77, rw: 0.09, ry: 0.17, col: "#061126" },
+          { rx: 0.85, rw: 0.15, ry: 0.03, col: "#081732" }
+        ];
+        for (let i = 0; i < rightTowers.length; i++) {
+          const t = rightTowers[i];
+          const tx = w * t.rx;
+          const tw = w * t.rw;
+          const ty = h * t.ry;
+          const th = h - ty + 6;
+          ctx.fillStyle = t.col;
+          ctx.fillRect(tx, ty, tw, th);
+          const cols = Math.max(3, Math.floor(tw / 8));
+          const rows = Math.max(6, Math.floor(th / 7));
+          for (let r = 1; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (rand() < 0.72) continue;
+              const wx = tx + 4 + c * ((tw - 8) / cols);
+              const wy = ty + 6 + r * ((th - 10) / rows);
+              ctx.fillStyle = rand() > 0.4 ? "rgba(90, 218, 255, 0.55)" : "rgba(255, 206, 112, 0.5)";
+              ctx.fillRect(wx, wy, 2.6, 1.8);
+            }
+          }
+        }
+        const stackX = w * 0.645;
+        const stackColors = ["#7c4dff", "#ff4d94", "#38d9ff"];
+        for (let i = 0; i < 3; i++) {
+          const sy = h * (0.46 + i * 0.095);
+          const sw = w * 0.042;
+          const sh = Math.max(6, h * 0.048);
+          ctx.save();
+          ctx.shadowColor = stackColors[i];
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = stackColors[i];
+          ctx.globalAlpha = 0.72;
+          ctx.fillRect(stackX, sy, sw, sh);
+          ctx.restore();
+        }
+        const padX = w * 0.455;
+        const padW = w * 0.09;
+        const padY = h * 0.86;
+        ctx.fillStyle = "#07152e";
+        ctx.fillRect(padX, padY, padW, h - padY + 4);
+        ctx.fillStyle = "rgba(130, 225, 255, 0.45)";
+        ctx.fillRect(padX + padW * 0.25, padY + 2, padW * 0.5, 1.5);
+      }
+      _drawCyberRocket(ctx, w, h) {
+        if (!this.reducedMotion) {
+          this.rocket.phase = (this.rocket.phase + this.rocket.speed) % 1;
+        }
+        const p = this.rocket.phase;
+        if (p > 0.8) return;
+        const t = p / 0.8;
+        const ease = t * t * 0.35 + t * 0.65;
+        const rx = w * 0.5;
+        const startY = h * 0.87;
+        const endY = h * 0.08;
+        const ry = startY - (startY - endY) * ease;
+        const fadeIn = Math.min(1, t / 0.08);
+        const fadeOut = t > 0.78 ? Math.max(0, 1 - (t - 0.78) / 0.22) : 1;
+        const alpha = fadeIn * fadeOut;
+        if (alpha <= 0.01) return;
+        const flicker = 0.88 + 0.12 * Math.sin(this.tick * 1.7);
+        const trailLen = Math.min(startY - ry, Math.max(22, h * 0.36));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const smokeGrad = ctx.createLinearGradient(rx, ry, rx, ry + trailLen);
+        smokeGrad.addColorStop(0, "rgba(255, 244, 214, 0.88)");
+        smokeGrad.addColorStop(0.18, "rgba(255, 198, 120, 0.52)");
+        smokeGrad.addColorStop(0.55, "rgba(130, 205, 255, 0.22)");
+        smokeGrad.addColorStop(1, "rgba(80, 150, 220, 0)");
+        ctx.fillStyle = smokeGrad;
+        ctx.beginPath();
+        ctx.moveTo(rx - 1.2, ry + 1);
+        ctx.lineTo(rx + 1.2, ry + 1);
+        ctx.lineTo(rx + 4.8 * flicker, ry + trailLen);
+        ctx.lineTo(rx - 4.8 * flicker, ry + trailLen);
+        ctx.closePath();
+        ctx.fill();
+        const flameGlow = ctx.createRadialGradient(rx, ry + 2, 0.5, rx, ry + 2, 13 * flicker);
+        flameGlow.addColorStop(0, "rgba(255, 252, 235, 0.95)");
+        flameGlow.addColorStop(0.35, "rgba(255, 206, 128, 0.55)");
+        flameGlow.addColorStop(1, "rgba(110, 210, 255, 0)");
+        ctx.fillStyle = flameGlow;
+        ctx.beginPath();
+        ctx.arc(rx, ry + 2, 13 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 6);
+        ctx.lineTo(rx + 1.5, ry + 1);
+        ctx.lineTo(rx - 1.5, ry + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      _drawCyberFlickerLights(ctx) {
+        const t = this.tick;
+        for (let i = 0; i < this.twinkleWindows.length; i++) {
+          const tw = this.twinkleWindows[i];
+          const on = Math.sin(t * tw.speed + tw.phase) > 0.15;
+          if (!on) continue;
+          ctx.fillStyle = tw.color;
+          ctx.globalAlpha = 0.65;
+          ctx.fillRect(tw.x, tw.y, tw.w, tw.h);
+        }
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < this.flickerSigns.length; i++) {
+          const s = this.flickerSigns[i];
+          const wave = 0.82 + 0.18 * Math.sin(t * 0.12 + s.phase);
+          const glitch = Math.sin(t * 1.9 + s.phase * 7.3) > 0.965 ? 0.42 : 1;
+          const power = wave * glitch;
+          ctx.save();
+          if (s.kind === "left-banner") {
+            ctx.globalAlpha = 0.85 * power;
+            ctx.shadowColor = "#ff3d6e";
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = "#ff3d6e";
+            ctx.fillRect(s.x, s.y, s.w, s.h * 0.34);
+            ctx.shadowColor = "#3ceeff";
+            ctx.fillStyle = "#3ceeff";
+            ctx.fillRect(s.x, s.y + s.h * 0.52, s.w, s.h * 0.34);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(s.x + s.w * 0.32, s.y + s.h * 0.16, s.w * 0.36, s.h * 0.62);
+          } else if (s.kind === "mid-board") {
+            ctx.globalAlpha = 0.78 * power;
+            ctx.shadowColor = s.color;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = s.color;
+            ctx.fillRect(s.x, s.y, s.w, s.h);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+            ctx.fillRect(s.x + 2, s.y + 2, s.w - 4, s.h * 0.45);
+          } else if (s.kind === "right-pillar") {
+            ctx.globalAlpha = 0.88 * power;
+            ctx.shadowColor = "#2eeeff";
+            ctx.shadowBlur = 20;
+            const pGrad = ctx.createLinearGradient(s.x, s.y, s.x, s.y + s.h);
+            pGrad.addColorStop(0, "#9cfaff");
+            pGrad.addColorStop(0.55, "#29dfff");
+            pGrad.addColorStop(1, "#3c6eff");
+            ctx.fillStyle = pGrad;
+            ctx.fillRect(s.x, s.y, s.w, s.h);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.fillRect(s.x + s.w * 0.3, s.y + 4, s.w * 0.4, s.h - 8);
+          } else if (s.kind === "right-screen") {
+            ctx.globalAlpha = 0.86 * power;
+            ctx.shadowColor = "#2ce8ff";
+            ctx.shadowBlur = 22;
+            ctx.fillStyle = "#3beaff";
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y + 6);
+            ctx.lineTo(s.x + s.w, s.y);
+            ctx.lineTo(s.x + s.w, s.y + s.h - 6);
+            ctx.lineTo(s.x, s.y + s.h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "rgba(225, 252, 255, 0.78)";
+            ctx.beginPath();
+            ctx.moveTo(s.x + 3, s.y + 10);
+            ctx.lineTo(s.x + s.w - 3, s.y + 5);
+            ctx.lineTo(s.x + s.w - 3, s.y + s.h * 0.52);
+            ctx.lineTo(s.x + 3, s.y + s.h * 0.56);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        for (let i = 0; i < this.beacons.length; i++) {
+          const b = this.beacons[i];
+          const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * b.speed + b.phase));
+          ctx.save();
+          ctx.globalAlpha = glow;
+          ctx.fillStyle = "#ff3b5c";
+          ctx.shadowColor = "#ff3b5c";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      _drawCyberHoverClock(ctx, w, h) {
+        const target = this.isHovered ? 1 : 0;
+        if (this.reducedMotion) {
+          this.clockOpacity = target;
+        } else {
+          this.clockOpacity += (target - this.clockOpacity) * 0.18;
+          if (Math.abs(target - this.clockOpacity) < 5e-3) this.clockOpacity = target;
+        }
+        if (this.clockOpacity <= 0.01) return;
+        const now = /* @__PURE__ */ new Date();
+        const dayStr = WEEKDAYS[now.getDay()].split("").join(" ");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const dateStr = dd + " " + MONTHS[now.getMonth()] + " " + now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const timeStr = "-" + hh + ":" + mm + "-";
+        const cx = w * 0.5;
+        const baseY = Math.max(26, h * 0.22);
+        const scale = Math.max(0.72, Math.min(1.12, h / 210));
+        ctx.save();
+        ctx.globalAlpha = this.clockOpacity;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(72, 224, 255, 0.55)";
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "rgba(236, 248, 255, 0.94)";
+        ctx.font = "300 " + Math.round(22 * scale) + 'px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(dayStr, cx, baseY);
+        ctx.shadowBlur = 5;
+        ctx.fillStyle = "rgba(186, 226, 255, 0.82)";
+        ctx.font = "400 " + Math.round(10 * scale) + 'px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(dateStr, cx, baseY + 18 * scale);
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = "rgba(232, 248, 255, 0.92)";
+        ctx.font = "500 " + Math.round(15 * scale) + 'px "Consolas", "Segoe UI", monospace';
+        ctx.fillText(timeStr, cx, baseY + 35 * scale);
+        ctx.restore();
+      }
+      _renderCyberpunkFrame() {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        const w = this.width;
+        const viewH = Math.max(96, Math.min(this.height, this.tankHeight));
+        this._buildStaticCyberLayers(w, viewH);
+        ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.clearRect(0, 0, this.width, this.height);
+        ctx.drawImage(this.cyberStaticCanvas, 0, 0, w, viewH);
+        for (let i = 0; i < this.spinners.length; i++) {
+          const sp = this.spinners[i];
+          if (!this.reducedMotion) {
+            sp.x += sp.vx;
+            if (sp.vx > 0 && sp.x > w + 10) sp.x = -10;
+            if (sp.vx < 0 && sp.x < -10) sp.x = w + 10;
+          }
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = 0.72;
+          ctx.fillRect(sp.x, sp.y, sp.size * 2.2, sp.size * 0.9);
+        }
+        ctx.globalAlpha = 1;
+        this._drawCyberRocket(ctx, w, viewH);
+        this._drawCyberFlickerLights(ctx);
+        ctx.lineCap = "round";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < this.rain.length; i++) {
+          const d = this.rain[i];
+          if (!this.reducedMotion) {
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.y > viewH + 12 || d.x < -12) {
+              d.y = -8 - i % 7 * 4;
+              d.x = (d.x * 1.19 + 47 + this.tick * 3) % Math.max(20, w + 16);
+            }
+          }
+          ctx.strokeStyle = "rgba(155, 224, 255, " + d.alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.vx * 1.8, d.y + d.len);
+          ctx.stroke();
+        }
+        this._drawCyberHoverClock(ctx, w, viewH);
+        const dimAlpha = this.lighting ? Math.max(0, (1 - this.intensity) * 0.22) : 0.42;
+        if (dimAlpha > 0.01) {
+          ctx.fillStyle = "rgba(3, 8, 20, " + dimAlpha.toFixed(3) + ")";
+          ctx.fillRect(0, 0, w, viewH);
+        }
+      }
+      renderOnce() {
+        if (this.destroyed || !this.visible || !this.width || !this.height) return;
+        if (this.mode === "cyberpunk") {
+          this._renderCyberpunkFrame();
+        } else {
+          this._renderSubmarineFrame();
+        }
+      }
+      _startLoop() {
+        if (this.rafId || this.destroyed) return;
+        const step = (now) => {
+          this.rafId = 0;
+          if (this.destroyed || !this.visible || this.mode === "none" || this.reducedMotion) return;
+          const interval = this.mode === "cyberpunk" ? CYBER_FRAME_INTERVAL_MS : SUB_FRAME_INTERVAL_MS;
+          if (!this.lastFrameTime || now - this.lastFrameTime >= interval) {
+            this.lastFrameTime = now;
+            this.tick += 1;
+            this.renderOnce();
+          }
+          this.rafId = requestAnimationFrame(step);
+        };
+        this.rafId = requestAnimationFrame(step);
+      }
+      destroy() {
+        if (this.destroyed) return;
+        this.destroyed = true;
+        this.pause();
+        window.removeEventListener("pointermove", this._onPointerMove);
+        window.removeEventListener("blur", this._onWindowBlur);
+        this.fish = [];
+        this.distantFish = [];
+        this.kelp = [];
+        this.bubbles = [];
+        this.plankton = [];
+        this.rain = [];
+        this.spinners = [];
+        this.beacons = [];
+        this.flickerSigns = [];
+        this.twinkleWindows = [];
+        for (const c of [
+          this.staticCanvas,
+          this.farRidgeCanvas,
+          this.nearReefCanvas,
+          this.frameCanvas,
+          this.cyberStaticCanvas
+        ]) {
+          c.width = 1;
+          c.height = 1;
+        }
+      }
+    };
+    module2.exports = { PaperBackdropLayer: PaperBackdropLayer2 };
+  }
+});
+
+// src/braun-audio.js
+var require_braun_audio = __commonJS({
+  "src/braun-audio.js"(exports2, module2) {
+    "use strict";
+    function seededRandom(seed) {
+      let x = seed >>> 0;
+      return () => {
+        x += 1831565813;
+        let t = x;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function createNoiseBuffer(ctx, seconds, rand) {
+      const sampleRate = ctx.sampleRate || 44100;
+      const len = Math.max(1, Math.ceil(seconds * sampleRate));
+      const buffer = ctx.createBuffer(1, len, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = rand() * 2 - 1;
+      }
+      return buffer;
+    }
+    function applyEnvelope(gainParam, at, peak, decay, attack = 12e-4) {
+      const safePeak = Math.max(1e-4, peak);
+      gainParam.setValueAtTime(1e-4, at);
+      gainParam.linearRampToValueAtTime(safePeak, at + attack);
+      gainParam.exponentialRampToValueAtTime(1e-4, at + attack + decay);
+    }
+    function playDampedThock(ctx, dest, at, startFreq, endFreq, peak, decay) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(startFreq, at);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), at + Math.min(0.024, decay * 0.65));
+      filter.type = "lowpass";
+      filter.frequency.value = Math.max(420, startFreq * 2.4);
+      filter.Q.value = 0.65;
+      applyEnvelope(gain.gain, at, peak, decay, 14e-4);
+      osc.connect(filter).connect(gain).connect(dest);
+      osc.start(at);
+      osc.stop(at + decay + 0.03);
+    }
+    function playMicroSwitchClick(ctx, dest, rand, at, freq, peak, decay, q = 2.6) {
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, decay + 0.015, rand);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = freq;
+      bp.Q.value = q;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3400;
+      const gain = ctx.createGain();
+      applyEnvelope(gain.gain, at, peak, decay, 6e-4);
+      src.connect(bp).connect(lp).connect(gain).connect(dest);
+      src.start(at);
+      src.stop(at + decay + 0.02);
+    }
+    function playWarmTone(ctx, dest, at, freq, peak, decay, type = "sine", attack = 4e-3) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      applyEnvelope(gain.gain, at, peak, decay, attack);
+      osc.connect(gain).connect(dest);
+      osc.start(at);
+      osc.stop(at + decay + attack + 0.04);
+    }
+    function synthesizeBraunSound(ctx, dest, kind, rand, now = 0, repeat = false) {
+      const vel = repeat ? 0.62 : 1;
+      const jitter = () => 0.95 + rand() * 0.1;
+      const masterTone = ctx.createBiquadFilter();
+      masterTone.type = "lowpass";
+      masterTone.frequency.value = 3800;
+      masterTone.Q.value = 0.55;
+      masterTone.connect(dest);
+      if (kind === "key") {
+        playDampedThock(ctx, masterTone, now, 255 * jitter(), 128 * jitter(), 0.72 * vel, 0.036);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 5e-4, 1680 * jitter(), 0.28 * vel, 7e-3, 2.8);
+        playWarmTone(ctx, masterTone, now + 2e-3, 390 * jitter(), 0.09 * vel, 0.015, "triangle", 1e-3);
+      } else if (kind === "space") {
+        playDampedThock(ctx, masterTone, now, 185 * jitter(), 86 * jitter(), 0.85 * vel, 0.052);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 1e-3, 1180 * jitter(), 0.22 * vel, 9e-3, 2.2);
+        playDampedThock(ctx, masterTone, now + 0.022, 145 * jitter(), 95 * jitter(), 0.16 * vel, 0.024);
+      } else if (kind === "backspace") {
+        playDampedThock(ctx, masterTone, now, 315 * jitter(), 172 * jitter(), 0.52 * vel, 0.026);
+        playMicroSwitchClick(ctx, masterTone, rand, now, 2050 * jitter(), 0.24 * vel, 6e-3, 3);
+      } else if (kind === "commit") {
+        playDampedThock(ctx, masterTone, now, 240 * jitter(), 118 * jitter(), 0.76 * vel, 0.042);
+        playMicroSwitchClick(ctx, masterTone, rand, now, 1620 * jitter(), 0.26 * vel, 7e-3, 2.6);
+        playDampedThock(ctx, masterTone, now + 0.062, 210 * jitter(), 135 * jitter(), 0.34 * vel, 0.028);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 0.062, 1420 * jitter(), 0.14 * vel, 6e-3, 2.4);
+      } else if (kind === "return") {
+        const motorOsc = ctx.createOscillator();
+        const motorSub = ctx.createOscillator();
+        const motorFilter = ctx.createBiquadFilter();
+        const motorGain = ctx.createGain();
+        motorOsc.type = "triangle";
+        motorOsc.frequency.setValueAtTime(140, now + 0.015);
+        motorOsc.frequency.linearRampToValueAtTime(225, now + 0.12);
+        motorOsc.frequency.exponentialRampToValueAtTime(118, now + 0.27);
+        motorSub.type = "sine";
+        motorSub.frequency.setValueAtTime(70, now + 0.015);
+        motorSub.frequency.linearRampToValueAtTime(112, now + 0.12);
+        motorSub.frequency.exponentialRampToValueAtTime(62, now + 0.27);
+        motorFilter.type = "lowpass";
+        motorFilter.frequency.value = 520;
+        motorFilter.Q.value = 1.1;
+        motorGain.gain.setValueAtTime(1e-4, now + 0.01);
+        motorGain.gain.linearRampToValueAtTime(0.22 * vel, now + 0.05);
+        motorGain.gain.setValueAtTime(0.19 * vel, now + 0.21);
+        motorGain.gain.exponentialRampToValueAtTime(1e-4, now + 0.285);
+        motorOsc.connect(motorFilter);
+        motorSub.connect(motorFilter);
+        motorFilter.connect(motorGain).connect(masterTone);
+        motorOsc.start(now + 0.01);
+        motorSub.start(now + 0.01);
+        motorOsc.stop(now + 0.3);
+        motorSub.stop(now + 0.3);
+        playDampedThock(ctx, masterTone, now, 210, 110, 0.45 * vel, 0.032);
+        playDampedThock(ctx, masterTone, now + 0.285, 195 * jitter(), 90 * jitter(), 0.78 * vel, 0.048);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 0.286, 1520 * jitter(), 0.3 * vel, 8e-3, 2.8);
+      } else if (kind === "bell") {
+        playWarmTone(ctx, masterTone, now, 1046.5, 0.28 * vel, 0.58, "sine", 8e-3);
+        playWarmTone(ctx, masterTone, now + 4e-3, 1568, 0.07 * vel, 0.42, "sine", 0.012);
+        playWarmTone(ctx, masterTone, now + 0.11, 1318.5, 0.22 * vel, 0.72, "sine", 8e-3);
+      } else if (kind === "tab") {
+        playDampedThock(ctx, masterTone, now, 230 * jitter(), 130, 0.45 * vel, 0.028);
+        playWarmTone(ctx, masterTone, now + 0.018, 185, 0.14 * vel, 0.075, "triangle", 8e-3);
+        playDampedThock(ctx, masterTone, now + 0.095, 200 * jitter(), 110, 0.52 * vel, 0.032);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 0.096, 1650 * jitter(), 0.2 * vel, 7e-3, 2.6);
+      } else if (kind === "switch") {
+        playMicroSwitchClick(ctx, masterTone, rand, now, 2200 * jitter(), 0.2 * vel, 5e-3, 3.2);
+        playDampedThock(ctx, masterTone, now + 0.028, 260 * jitter(), 135 * jitter(), 0.62 * vel, 0.032);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 0.03, 1580 * jitter(), 0.28 * vel, 7e-3, 2.8);
+      } else if (kind === "nudge") {
+        playMicroSwitchClick(ctx, masterTone, rand, now, 1950 * jitter(), 0.14 * vel, 45e-4, 3.5);
+        playDampedThock(ctx, masterTone, now, 340 * jitter(), 220, 0.16 * vel, 0.014);
+      } else if (kind === "history") {
+        playDampedThock(ctx, masterTone, now, 210 * jitter(), 125, 0.24 * vel, 0.02);
+        playMicroSwitchClick(ctx, masterTone, rand, now + 1e-3, 1380 * jitter(), 0.12 * vel, 5e-3, 2.8);
+      } else if (kind === "select") {
+        playWarmTone(ctx, masterTone, now, 780 * jitter(), 0.08 * vel, 0.028, "sine", 2e-3);
+        playMicroSwitchClick(ctx, masterTone, rand, now, 1800 * jitter(), 0.1 * vel, 4e-3, 3);
+      }
+    }
+    function renderBraunOfflineSound2(kind, seed, duration = 0.22) {
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OfflineCtx) {
+        return Promise.reject(new Error("OfflineAudioContext is unavailable."));
+      }
+      const sampleRate = 44100;
+      const totalSec = Math.max(0.12, duration);
+      const ctx = new OfflineCtx(1, Math.ceil(totalSec * sampleRate), sampleRate);
+      const rand = seededRandom(seed);
+      const out = ctx.createGain();
+      out.gain.value = 0.92;
+      out.connect(ctx.destination);
+      synthesizeBraunSound(ctx, out, kind, rand, 0, false);
+      return ctx.startRendering();
+    }
+    function playBraunLive2(ctx, master, pan, kind, repeat, rand) {
+      if (!ctx || !master) return;
+      const now = ctx.currentTime;
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, pan || 0));
+      panner.connect(master);
+      synthesizeBraunSound(ctx, panner, kind, rand || Math.random, now, !!repeat);
+    }
+    module2.exports = {
+      renderBraunOfflineSound: renderBraunOfflineSound2,
+      playBraunLive: playBraunLive2
+    };
+  }
+});
+
+// src/desk-lamp.js
+var require_desk_lamp = __commonJS({
+  "src/desk-lamp.js"(exports2, module2) {
+    var SVG_NS = "http://www.w3.org/2000/svg";
+    var clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+    function projectOnCircleInBox(cx, cy, r, px, py, box) {
+      let dx = px - cx;
+      let dy = py - cy;
+      let dist = Math.hypot(dx, dy);
+      if (dist < 1e-4) {
+        dx = -1;
+        dy = 0;
+        dist = 1;
+      }
+      const rawX = cx + dx / dist * r;
+      const rawY = cy + dy / dist * r;
+      if (rawX >= box.left && rawX <= box.right && rawY >= box.top && rawY <= box.bottom) {
+        return { x: rawX, y: rawY };
+      }
+      const candidates = [];
+      const tryX = (x) => {
+        const rem = r * r - (x - cx) * (x - cx);
+        if (rem < 0) return;
+        const s = Math.sqrt(rem);
+        for (const y of [cy - s, cy + s]) {
+          if (y >= box.top - 0.5 && y <= box.bottom + 0.5) {
+            candidates.push({ x, y: clamp2(y, box.top, box.bottom) });
+          }
+        }
+      };
+      const tryY = (y) => {
+        const rem = r * r - (y - cy) * (y - cy);
+        if (rem < 0) return;
+        const s = Math.sqrt(rem);
+        for (const x of [cx - s, cx + s]) {
+          if (x >= box.left - 0.5 && x <= box.right + 0.5) {
+            candidates.push({ x: clamp2(x, box.left, box.right), y });
+          }
+        }
+      };
+      tryX(box.left);
+      tryX(box.right);
+      tryY(box.top);
+      tryY(box.bottom);
+      if (candidates.length) {
+        let best = candidates[0];
+        let bestD2 = Infinity;
+        for (const c of candidates) {
+          const d2 = (c.x - px) * (c.x - px) + (c.y - py) * (c.y - py);
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            best = c;
+          }
+        }
+        return best;
+      }
+      return {
+        x: clamp2(rawX, box.left, box.right),
+        y: clamp2(rawY, box.top, box.bottom)
+      };
+    }
+    var VictorianDeskLamp2 = class {
+      constructor(options) {
+        this.host = options.host;
+        this.editor = options.editor;
+        this.isReading = !!options.isReading;
+        this.getLampButton = options.getLampButton;
+        this.getPaperBounds = options.getPaperBounds;
+        this.getBottomLimit = options.getBottomLimit;
+        this.getMemory = options.getMemory;
+        this.setMemory = options.setMemory;
+        this.onMove = options.onMove;
+        this.destroyed = false;
+        this.visible = false;
+        this.progress = 0;
+        this.animFrame = 0;
+        this.dragMode = null;
+        this.dragOffset = { x: 0, y: 0 };
+        this.rotateStartPointerAngle = 0;
+        this.rotateStartHeadAngle = 0;
+        this.lampColor = "#ffd29a";
+        this.intensity = 0.8;
+        this.joints = null;
+        this.manualAngleDeg = null;
+        this.currentAngleDeg = 12;
+        this.uid = "tn-vdl-" + Math.random().toString(36).slice(2, 8);
+        this.mount();
+      }
+      mount() {
+        if (!this.host || !this.host.isConnected) return;
+        const hostPos = getComputedStyle(this.host).position;
+        if (!hostPos || hostPos === "static") this.host.style.position = "relative";
+        const svg = svgEl("svg", {
+          class: "tn-victorian-desk-lamp-svg",
+          "aria-hidden": "true"
+        });
+        svg.style.position = "absolute";
+        svg.style.inset = "0";
+        svg.style.width = "100%";
+        svg.style.height = "100%";
+        svg.style.overflow = "hidden";
+        svg.style.pointerEvents = "none";
+        svg.style.zIndex = "32";
+        svg.style.display = "none";
+        const defs = svgEl("defs");
+        const brassH = svgEl("linearGradient", { id: this.uid + "-brass-h", x1: "0%", y1: "0%", x2: "100%", y2: "0%" });
+        brassH.append(
+          svgEl("stop", { offset: "0%", "stop-color": "#523914" }),
+          svgEl("stop", { offset: "22%", "stop-color": "#c79e4e" }),
+          svgEl("stop", { offset: "48%", "stop-color": "#f5e2a8" }),
+          svgEl("stop", { offset: "76%", "stop-color": "#ab7f32" }),
+          svgEl("stop", { offset: "100%", "stop-color": "#452f0f" })
+        );
+        const brassRad = svgEl("radialGradient", { id: this.uid + "-brass-r", cx: "34%", cy: "28%", r: "72%" });
+        brassRad.append(
+          svgEl("stop", { offset: "0%", "stop-color": "#faecc0" }),
+          svgEl("stop", { offset: "45%", "stop-color": "#c99f4d" }),
+          svgEl("stop", { offset: "84%", "stop-color": "#78551f" }),
+          svgEl("stop", { offset: "100%", "stop-color": "#3f290c" })
+        );
+        const emeraldV = svgEl("linearGradient", { id: this.uid + "-emerald-v", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+        emeraldV.append(
+          svgEl("stop", { offset: "0%", "stop-color": "#093420" }),
+          svgEl("stop", { offset: "22%", "stop-color": "#18804f" }),
+          svgEl("stop", { offset: "42%", "stop-color": "#27ad6d" }),
+          svgEl("stop", { offset: "68%", "stop-color": "#146d43" }),
+          svgEl("stop", { offset: "100%", "stop-color": "#093621" })
+        );
+        const emeraldGlow = svgEl("linearGradient", { id: this.uid + "-emerald-glow", x1: "0%", y1: "100%", x2: "0%", y2: "0%" });
+        this.emeraldGlowStop0 = svgEl("stop", { offset: "0%", "stop-color": "#93f2b6", "stop-opacity": "0.42" });
+        this.emeraldGlowStop1 = svgEl("stop", { offset: "55%", "stop-color": "#2aa86b", "stop-opacity": "0.16" });
+        this.emeraldGlowStop2 = svgEl("stop", { offset: "100%", "stop-color": "#0b3822", "stop-opacity": "0" });
+        emeraldGlow.append(this.emeraldGlowStop0, this.emeraldGlowStop1, this.emeraldGlowStop2);
+        const innerLip = svgEl("linearGradient", { id: this.uid + "-lip", x1: "0%", y1: "0%", x2: "100%", y2: "0%" });
+        innerLip.append(
+          svgEl("stop", { offset: "0%", "stop-color": "#c99749" }),
+          svgEl("stop", { offset: "18%", "stop-color": "#ffe7b3" }),
+          svgEl("stop", { offset: "50%", "stop-color": "#fffbf0" }),
+          svgEl("stop", { offset: "82%", "stop-color": "#ffe7b3" }),
+          svgEl("stop", { offset: "100%", "stop-color": "#c99749" })
+        );
+        defs.append(brassH, brassRad, emeraldV, emeraldGlow, innerLip);
+        svg.appendChild(defs);
+        const rootG = svgEl("g");
+        this.rootG = rootG;
+        this.rosetteG = svgEl("g");
+        this.rosetteG.append(
+          svgEl("rect", { x: -20, y: -3, width: 40, height: 7, rx: 3, fill: `url(#${this.uid}-brass-h)`, stroke: "#452e0e", "stroke-width": 1.1 }),
+          svgEl("rect", { x: -13, y: 3.5, width: 26, height: 5.5, rx: 2, fill: `url(#${this.uid}-brass-h)`, stroke: "#452e0e", "stroke-width": 0.9 }),
+          svgEl("path", { d: "M -8,9 L -8,16 C -8,19.5 8,19.5 8,16 L 8,9 Z", fill: `url(#${this.uid}-brass-h)`, stroke: "#452e0e", "stroke-width": 0.9 })
+        );
+        this.seg1 = this.createBrassTube(10.5);
+        this.seg2 = this.createBrassTube(9.2);
+        this.seg3 = this.createBrassTube(8);
+        this.seg2Collar = svgEl("g");
+        this.seg2Collar.append(
+          svgEl("rect", { x: -7, y: -6.2, width: 14, height: 12.4, rx: 2.5, fill: `url(#${this.uid}-brass-h)`, stroke: "#452e0e", "stroke-width": 1 }),
+          svgEl("line", { x1: -2.8, y1: -5.8, x2: -2.8, y2: 5.8, stroke: "#543912", "stroke-width": 1 }),
+          svgEl("line", { x1: 2.8, y1: -5.8, x2: 2.8, y2: 5.8, stroke: "#543912", "stroke-width": 1 })
+        );
+        this.joint0 = this.createVictorianJoint(8.5, false, false);
+        this.joint1 = this.createVictorianJoint(9.5, true, true);
+        this.joint2 = this.createVictorianJoint(8.8, true, true);
+        this.joint3 = this.createVictorianJoint(7.2, false, false);
+        const headG = svgEl("g", { class: "tn-banker-lamp-head" });
+        headG.style.pointerEvents = "auto";
+        headG.style.touchAction = "none";
+        const neckShadow = svgEl("line", {
+          x1: 0,
+          y1: 1,
+          x2: 0,
+          y2: 14,
+          stroke: "rgba(16, 10, 4, 0.24)",
+          "stroke-width": 9.5,
+          "stroke-linecap": "round"
+        });
+        const neckBorder = svgEl("line", {
+          x1: 0,
+          y1: 0,
+          x2: 0,
+          y2: 12.5,
+          stroke: "#4a3110",
+          "stroke-width": 7.6,
+          "stroke-linecap": "round"
+        });
+        const neckBody = svgEl("line", {
+          x1: 0,
+          y1: 0,
+          x2: 0,
+          y2: 12.5,
+          stroke: "#c69b49",
+          "stroke-width": 5.4,
+          "stroke-linecap": "round"
+        });
+        const neckHi = svgEl("line", {
+          x1: -1.4,
+          y1: 0.5,
+          x2: -1.4,
+          y2: 12,
+          stroke: "#f8e9b8",
+          "stroke-width": 1.5,
+          "stroke-linecap": "round",
+          opacity: "0.86"
+        });
+        const neckCollar = svgEl("rect", {
+          x: -7.5,
+          y: 9.2,
+          width: 15,
+          height: 3.6,
+          rx: 1.6,
+          fill: `url(#${this.uid}-brass-h)`,
+          stroke: "#452e0e",
+          "stroke-width": 0.85
+        });
+        const shadePath = "M -43,12 L 43,12 Q 48,12 49.5,17.5 L 52,41 L -52,41 L -49.5,17.5 Q -48,12 -43,12 Z";
+        const shadeGlass = svgEl("path", {
+          d: shadePath,
+          fill: `url(#${this.uid}-emerald-v)`,
+          stroke: "#082c1b",
+          "stroke-width": 1.05
+        });
+        const shadeInnerGlow = svgEl("path", {
+          d: shadePath,
+          fill: `url(#${this.uid}-emerald-glow)`
+        });
+        shadeInnerGlow.style.pointerEvents = "none";
+        const glassHiTop = svgEl("line", {
+          x1: -41,
+          y1: 18.5,
+          x2: 41,
+          y2: 18.5,
+          stroke: "rgba(235, 255, 245, 0.36)",
+          "stroke-width": 3,
+          "stroke-linecap": "round"
+        });
+        const glassHiSub = svgEl("line", {
+          x1: -44,
+          y1: 24.5,
+          x2: 44,
+          y2: 24.5,
+          stroke: "rgba(205, 255, 228, 0.14)",
+          "stroke-width": 1.5,
+          "stroke-linecap": "round"
+        });
+        this.glowLip = svgEl("path", {
+          d: "M -52.3,38.4 L -52.6,41.6 Q -52.6,44.4 -49.6,44.4 L 49.6,44.4 Q 52.6,44.4 52.6,41.6 L 52.3,38.4 L 51.4,38.4 L 51.6,40.7 L -51.6,40.7 L -51.4,38.4 Z",
+          fill: `url(#${this.uid}-lip)`,
+          stroke: "#593c12",
+          "stroke-width": 0.9,
+          "stroke-linejoin": "round"
+        });
+        const rimSeamLine = svgEl("line", {
+          x1: -51.8,
+          y1: 40.9,
+          x2: 51.8,
+          y2: 40.9,
+          stroke: `url(#${this.uid}-brass-h)`,
+          "stroke-width": 1.15,
+          "stroke-linecap": "round"
+        });
+        this.shadeHit = svgEl("rect", {
+          x: -54,
+          y: 0,
+          width: 108,
+          height: 47,
+          rx: 6,
+          fill: "transparent"
+        });
+        this.shadeHit.style.cursor = "grab";
+        const shadeTitle = svgEl("title");
+        shadeTitle.textContent = "\u62D6\u52A8\u4E2D\u90E8\u8C03\u8282\u673A\u68B0\u81C2\uFF0C\u62D6\u52A8\u4E24\u4FA7\u8C03\u8282\u706F\u7F69\u89D2\u5EA6\uFF08\u53CC\u51FB\u6062\u590D\u6C34\u5E73\uFF09";
+        headG.append(
+          neckShadow,
+          neckBorder,
+          neckBody,
+          neckHi,
+          neckCollar,
+          shadeGlass,
+          shadeInnerGlow,
+          glassHiTop,
+          glassHiSub,
+          this.glowLip,
+          rimSeamLine,
+          this.shadeHit,
+          shadeTitle
+        );
+        this.headG = headG;
+        rootG.append(
+          this.seg1.shadow,
+          this.seg2.shadow,
+          this.seg3.shadow,
+          this.seg1.g,
+          this.seg2.g,
+          this.seg2Collar,
+          this.seg3.g,
+          this.rosetteG,
+          this.joint0.g,
+          this.joint1.g,
+          this.joint2.g,
+          headG,
+          this.joint3.g
+        );
+        this.particleG = svgEl("g", { class: "tn-desk-lamp-particles" });
+        this.particleG.style.pointerEvents = "none";
+        this.particleProgress = 1;
+        this.particleFrame = 0;
+        this.modelHidden = false;
+        svg.append(rootG, this.particleG);
+        this.host.appendChild(svg);
+        this.svg = svg;
+        this.getShadeZoneMode = (clientX, clientY) => {
+          if (this.headG && this.svg && typeof this.headG.getScreenCTM === "function") {
+            const ctm = this.headG.getScreenCTM();
+            if (ctm) {
+              const pt = this.svg.createSVGPoint();
+              pt.x = clientX;
+              pt.y = clientY;
+              const localPt = pt.matrixTransform(ctm.inverse());
+              return Math.abs(localPt.x) > 28 ? "rotate" : "head";
+            }
+          }
+          if (this.host && this.joints && this.joints.j3) {
+            const hostRect = this.host.getBoundingClientRect();
+            const dx = clientX - hostRect.left - this.joints.j3.x;
+            const dy = clientY - hostRect.top - this.joints.j3.y;
+            const rad = -((this.currentAngleDeg || 0) * Math.PI) / 180;
+            const localX = dx * Math.cos(rad) - dy * Math.sin(rad);
+            return Math.abs(localX) > 28 ? "rotate" : "head";
+          }
+          return "head";
+        };
+        this._onShadeDown = (e) => {
+          const mode = this.getShadeZoneMode(e.clientX, e.clientY);
+          this.handlePointerDown(e, mode);
+        };
+        this._onShadeHover = (e) => {
+          if (this.dragMode || !this.shadeHit) return;
+          this.shadeHit.style.cursor = "grab";
+        };
+        this._onShadeDblClick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.manualAngleDeg = null;
+          this.persistMemory();
+          this.renderGeometry();
+          if (typeof this.onMove === "function") this.onMove();
+        };
+        this._onJ1Down = (e) => this.handlePointerDown(e, "j1");
+        this._onJ2Down = (e) => this.handlePointerDown(e, "j2");
+        this._onWindowMove = (e) => this.handlePointerMove(e);
+        this._onWindowUp = () => this.handlePointerUp();
+        this.shadeHit.addEventListener("pointerdown", this._onShadeDown);
+        this.shadeHit.addEventListener("pointermove", this._onShadeHover);
+        this.shadeHit.addEventListener("dblclick", this._onShadeDblClick);
+        this.joint1.hit.addEventListener("pointerdown", this._onJ1Down);
+        this.joint2.hit.addEventListener("pointerdown", this._onJ2Down);
+        window.addEventListener("pointermove", this._onWindowMove, { passive: false });
+        window.addEventListener("pointerup", this._onWindowUp, true);
+        window.addEventListener("pointercancel", this._onWindowUp, true);
+      }
+      createBrassTube(width) {
+        const shadow = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-width": width + 3.5,
+          stroke: "rgba(16, 10, 4, 0.24)"
+        });
+        const g = svgEl("g");
+        const border = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-width": width,
+          stroke: "#4a3110"
+        });
+        const body = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-width": Math.max(3, width - 2.2),
+          stroke: "#c69b49"
+        });
+        const hi = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-width": Math.max(1.4, width * 0.24),
+          stroke: "#f8e9b8",
+          opacity: "0.86"
+        });
+        const low = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-width": Math.max(1.2, width * 0.2),
+          stroke: "#78541d",
+          opacity: "0.75"
+        });
+        g.append(border, body, low, hi);
+        return { shadow, g, border, body, hi, low, width };
+      }
+      setTubeCoords(tube, x1, y1, x2, y2) {
+        const a = Math.atan2(y2 - y1, x2 - x1);
+        const nx = -Math.sin(a) * (tube.width * 0.2);
+        const ny = Math.cos(a) * (tube.width * 0.2);
+        const setL = (el, ax, ay, bx, by) => {
+          el.setAttribute("x1", ax.toFixed(1));
+          el.setAttribute("y1", ay.toFixed(1));
+          el.setAttribute("x2", bx.toFixed(1));
+          el.setAttribute("y2", by.toFixed(1));
+        };
+        setL(tube.shadow, x1, y1 + 4.5, x2, y2 + 4.5);
+        setL(tube.border, x1, y1, x2, y2);
+        setL(tube.body, x1, y1, x2, y2);
+        setL(tube.hi, x1 + nx, y1 + ny, x2 + nx, y2 + ny);
+        setL(tube.low, x1 - nx, y1 - ny, x2 - nx, y2 - ny);
+      }
+      createVictorianJoint(radius, withWingNut, draggable) {
+        const g = svgEl("g");
+        const outer = svgEl("circle", {
+          cx: 0,
+          cy: 0,
+          r: radius,
+          fill: `url(#${this.uid}-brass-r)`,
+          stroke: "#452e0e",
+          "stroke-width": 1.2
+        });
+        const ring = svgEl("circle", {
+          cx: 0,
+          cy: 0,
+          r: radius * 0.64,
+          fill: "none",
+          stroke: "#f7e6b0",
+          "stroke-width": 0.9,
+          opacity: "0.82"
+        });
+        const center = svgEl("circle", {
+          cx: 0,
+          cy: 0,
+          r: Math.max(2.4, radius * 0.34),
+          fill: "#5a3d14",
+          stroke: "#e5c372",
+          "stroke-width": 0.8
+        });
+        g.append(outer, ring, center);
+        if (withWingNut) {
+          g.append(svgEl("path", {
+            d: `M -${(radius * 1.2).toFixed(1)},0 L -${(radius * 0.65).toFixed(1)},-2.5 L -${(radius * 0.65).toFixed(1)},2.5 Z M ${(radius * 1.2).toFixed(1)},0 L ${(radius * 0.65).toFixed(1)},-2.5 L ${(radius * 0.65).toFixed(1)},2.5 Z`,
+            fill: "#d8b05e",
+            stroke: "#452e0e",
+            "stroke-width": 0.7
+          }));
+        }
+        let hit = null;
+        if (draggable) {
+          g.style.pointerEvents = "auto";
+          g.style.touchAction = "none";
+          hit = svgEl("circle", { cx: 0, cy: 0, r: radius + 9, fill: "transparent" });
+          hit.style.cursor = "grab";
+          const title = svgEl("title");
+          title.textContent = "\u62D6\u52A8\u9EC4\u94DC\u5173\u8282\u8C03\u8282\u673A\u68B0\u81C2\u59FF\u6001";
+          g.append(hit, title);
+        }
+        return { g, hit };
+      }
+      applyLightingAppearance() {
+        const a = clamp2(0.28 + this.intensity * 0.72, 0.25, 1);
+        this.emeraldGlowStop0.setAttribute("stop-opacity", (0.44 * a).toFixed(3));
+        this.emeraldGlowStop1.setAttribute("stop-opacity", (0.16 * a).toFixed(3));
+        this.glowLip.setAttribute("opacity", (0.62 + 0.38 * a).toFixed(3));
+      }
+      getMetrics() {
+        const hostRect = this.host.getBoundingClientRect();
+        const w = Math.max(180, hostRect.width);
+        const h = Math.max(180, hostRect.height);
+        let paper = { left: 24, right: w - 24, top: 38, bottom: h - 32 };
+        if (typeof this.getPaperBounds === "function") {
+          const pb = this.getPaperBounds();
+          if (pb && pb.right - pb.left > 140 && pb.bottom - pb.top > 120) {
+            paper = {
+              left: clamp2(pb.left, 0, w - 120),
+              right: clamp2(pb.right, 120, w),
+              top: clamp2(pb.top, 0, h - 120),
+              bottom: clamp2(pb.bottom, 120, h)
+            };
+          }
+        }
+        let ax = paper.right - 56;
+        let ay = paper.top;
+        const btn = typeof this.getLampButton === "function" ? this.getLampButton() : null;
+        if (btn && btn.isConnected) {
+          const bRect = btn.getBoundingClientRect();
+          if (bRect.width > 0 && bRect.height > 0) {
+            ax = bRect.left + bRect.width * 0.5 - hostRect.left;
+            ay = Math.max(paper.top, bRect.bottom - hostRect.top);
+          }
+        }
+        ax = clamp2(ax, paper.left + 26, paper.right - 26);
+        ay = clamp2(ay, paper.top, Math.min(paper.top + 48, paper.bottom - 120));
+        let maxBottomY = Math.min(paper.bottom - 56, h * 0.72);
+        if (!this.isReading && typeof this.getBottomLimit === "function") {
+          const bailLimit = this.getBottomLimit();
+          if (Number.isFinite(bailLimit) && bailLimit > ay + 100) {
+            maxBottomY = Math.min(maxBottomY, bailLimit - 54);
+          }
+        }
+        const paperW = Math.max(140, paper.right - paper.left);
+        const paperH = Math.max(140, maxBottomY - ay);
+        const baseSeg = clamp2(Math.min(paperW * 0.28, paperH * 0.42), 76, 175);
+        const L1 = baseSeg * 1.04;
+        const L2 = baseSeg * 0.98;
+        const L3 = baseSeg * 0.9;
+        const jointBox = {
+          left: paper.left + 12,
+          right: paper.right - 12,
+          top: ay + 12,
+          bottom: Math.max(ay + 40, maxBottomY)
+        };
+        const headBox = {
+          left: Math.min(paper.right - 58, paper.left + 58),
+          right: Math.max(paper.left + 58, paper.right - 58),
+          top: ay + 12,
+          bottom: Math.max(ay + 40, maxBottomY)
+        };
+        return {
+          hostRect,
+          w,
+          h,
+          paper,
+          ax,
+          ay,
+          anchorY: ay + 14,
+          L1,
+          L2,
+          L3,
+          jointBox,
+          headBox
+        };
+      }
+      buildDefaultJoints(m) {
+        const j0 = { x: m.ax, y: m.anchorY };
+        const j1 = projectOnCircleInBox(j0.x, j0.y, m.L1, j0.x - m.L1 * 0.96, j0.y + m.L1 * 0.28, m.jointBox);
+        const j2 = projectOnCircleInBox(j1.x, j1.y, m.L2, j1.x + m.L2 * 0.62, j1.y + m.L2 * 0.78, m.jointBox);
+        const j3 = projectOnCircleInBox(j2.x, j2.y, m.L3, j2.x - m.L3 * 0.72, j2.y + m.L3 * 0.68, m.headBox);
+        return { j0, j1, j2, j3 };
+      }
+      toPaperNorm(pt, m) {
+        const pw = Math.max(1, m.paper.right - m.paper.left);
+        const ph = Math.max(1, m.paper.bottom - m.paper.top);
+        return { u: (pt.x - m.paper.left) / pw, v: (pt.y - m.paper.top) / ph };
+      }
+      fromPaperNorm(norm, m) {
+        const pw = Math.max(1, m.paper.right - m.paper.left);
+        const ph = Math.max(1, m.paper.bottom - m.paper.top);
+        return { x: m.paper.left + norm.u * pw, y: m.paper.top + norm.v * ph };
+      }
+      ensureJoints(m, forceFromShared = false) {
+        const mem = typeof this.getMemory === "function" ? this.getMemory() : null;
+        const hasShared = !!(mem && mem.joints && mem.joints.p1 && mem.joints.p2 && mem.joints.p3);
+        const isNewerShared = hasShared && (!this._lastAppliedRev || mem.rev !== this._lastAppliedRev);
+        const j0 = { x: m.ax, y: m.anchorY };
+        if ((forceFromShared || isNewerShared || !this.joints) && hasShared) {
+          const { p1, p2, p3 } = mem.joints;
+          const raw1 = Number.isFinite(p1.u) ? this.fromPaperNorm(p1, m) : { x: p1.rx * m.w, y: p1.ry * m.h };
+          const raw2 = Number.isFinite(p2.u) ? this.fromPaperNorm(p2, m) : { x: p2.rx * m.w, y: p2.ry * m.h };
+          const raw3 = Number.isFinite(p3.u) ? this.fromPaperNorm(p3, m) : { x: p3.rx * m.w, y: p3.ry * m.h };
+          const j1 = projectOnCircleInBox(j0.x, j0.y, m.L1, raw1.x, raw1.y, m.jointBox);
+          const j2 = projectOnCircleInBox(j1.x, j1.y, m.L2, raw2.x, raw2.y, m.jointBox);
+          const j3 = projectOnCircleInBox(j2.x, j2.y, m.L3, raw3.x, raw3.y, m.headBox);
+          this.joints = { j0, j1, j2, j3 };
+          this.manualAngleDeg = mem.manualAngleDeg !== void 0 ? mem.manualAngleDeg : null;
+          this._lastAppliedRev = mem.rev || 1;
+          return this.joints;
+        }
+        if (!this.joints) {
+          this.joints = this.buildDefaultJoints(m);
+        } else {
+          const j1 = projectOnCircleInBox(j0.x, j0.y, m.L1, this.joints.j1.x, this.joints.j1.y, m.jointBox);
+          const j2 = projectOnCircleInBox(j1.x, j1.y, m.L2, this.joints.j2.x, this.joints.j2.y, m.jointBox);
+          const j3 = projectOnCircleInBox(j2.x, j2.y, m.L3, this.joints.j3.x, this.joints.j3.y, m.headBox);
+          this.joints = { j0, j1, j2, j3 };
+        }
+        return this.joints;
+      }
+      persistMemory() {
+        if (!this.joints || typeof this.setMemory !== "function") return;
+        const m = this.getMetrics();
+        const prev = typeof this.getMemory === "function" ? this.getMemory() : null;
+        const nextRev = (prev && prev.rev || 0) + 1;
+        this._lastAppliedRev = nextRev;
+        this.setMemory({
+          rev: nextRev,
+          joints: {
+            p1: this.toPaperNorm(this.joints.j1, m),
+            p2: this.toPaperNorm(this.joints.j2, m),
+            p3: this.toPaperNorm(this.joints.j3, m)
+          },
+          manualAngleDeg: this.manualAngleDeg
+        });
+      }
+      // 拖动灯罩：带纸面边框钳制的 FABRIK（支持完全伸直与 180° 完全折叠）
+      solveForHeadTarget(tx, ty, m) {
+        const cur = this.ensureJoints(m);
+        const j0 = { x: m.ax, y: m.anchorY };
+        let p1 = { ...cur.j1 };
+        let p2 = { ...cur.j2 };
+        let p3 = {
+          x: clamp2(tx, m.headBox.left, m.headBox.right),
+          y: clamp2(ty, m.headBox.top, m.headBox.bottom)
+        };
+        const target = { ...p3 };
+        for (let iter = 0; iter < 10; iter++) {
+          p3 = { ...target };
+          p2 = projectOnCircleInBox(p3.x, p3.y, m.L3, p2.x, p2.y, m.jointBox);
+          p1 = projectOnCircleInBox(p2.x, p2.y, m.L2, p1.x, p1.y, m.jointBox);
+          p1 = projectOnCircleInBox(j0.x, j0.y, m.L1, p1.x, p1.y, m.jointBox);
+          p2 = projectOnCircleInBox(p1.x, p1.y, m.L2, p2.x, p2.y, m.jointBox);
+          p3 = projectOnCircleInBox(p2.x, p2.y, m.L3, p3.x, p3.y, m.headBox);
+        }
+        this.joints = { j0, j1: p1, j2: p2, j3: p3 };
+      }
+      // 拖动上肘 j1：绕底座定长旋转，尽量稳住灯头，超出臂长时自然牵引
+      solveForJ1Target(tx, ty, m) {
+        const cur = this.ensureJoints(m);
+        const j0 = { x: m.ax, y: m.anchorY };
+        const p1 = projectOnCircleInBox(j0.x, j0.y, m.L1, tx, ty, m.jointBox);
+        let p2 = { ...cur.j2 };
+        let p3 = { ...cur.j3 };
+        const oldHead = { ...cur.j3 };
+        for (let iter = 0; iter < 6; iter++) {
+          p3 = { ...oldHead };
+          p2 = projectOnCircleInBox(p3.x, p3.y, m.L3, p2.x, p2.y, m.jointBox);
+          p2 = projectOnCircleInBox(p1.x, p1.y, m.L2, p2.x, p2.y, m.jointBox);
+          p3 = projectOnCircleInBox(p2.x, p2.y, m.L3, p3.x, p3.y, m.headBox);
+        }
+        this.joints = { j0, j1: p1, j2: p2, j3: p3 };
+      }
+      // 拖动下肘 j2：先解算底座到 j2 的两段臂，再自然保持或牵引灯头
+      solveForJ2Target(tx, ty, m) {
+        const cur = this.ensureJoints(m);
+        const j0 = { x: m.ax, y: m.anchorY };
+        let p1 = { ...cur.j1 };
+        let p2 = {
+          x: clamp2(tx, m.jointBox.left, m.jointBox.right),
+          y: clamp2(ty, m.jointBox.top, m.jointBox.bottom)
+        };
+        const target2 = { ...p2 };
+        for (let iter = 0; iter < 8; iter++) {
+          p2 = { ...target2 };
+          p1 = projectOnCircleInBox(p2.x, p2.y, m.L2, p1.x, p1.y, m.jointBox);
+          p1 = projectOnCircleInBox(j0.x, j0.y, m.L1, p1.x, p1.y, m.jointBox);
+          p2 = projectOnCircleInBox(p1.x, p1.y, m.L2, p2.x, p2.y, m.jointBox);
+        }
+        const p3 = projectOnCircleInBox(p2.x, p2.y, m.L3, cur.j3.x, cur.j3.y, m.headBox);
+        this.joints = { j0, j1: p1, j2: p2, j3: p3 };
+      }
+      // 计算关灯时的 180° 完全叠合姿态（三段水平紧贴纸面顶边重叠）
+      getFoldedAngles(m) {
+        const dir = m.ax - m.paper.left >= m.L1 + 16 ? Math.PI : 0;
+        const rev = dir === Math.PI ? 0 : Math.PI;
+        return [dir, rev, dir];
+      }
+      computeHeadAngleDeg() {
+        return Number.isFinite(this.manualAngleDeg) ? clamp2(this.manualAngleDeg, -65, 65) : 0;
+      }
+      renderGeometry() {
+        if (this.destroyed || !this.svg || !this.host.isConnected) return;
+        const p = clamp2(this.progress, 0, 1);
+        if (p <= 2e-3) {
+          this.svg.style.display = "none";
+          return;
+        }
+        this.svg.style.display = "block";
+        const m = this.getMetrics();
+        const parked = this.ensureJoints(m);
+        let j0 = parked.j0;
+        let j1 = parked.j1;
+        let j2 = parked.j2;
+        let j3 = parked.j3;
+        if (p < 0.999) {
+          const targetA1 = Math.atan2(parked.j1.y - j0.y, parked.j1.x - j0.x);
+          const targetA2 = Math.atan2(parked.j2.y - parked.j1.y, parked.j2.x - parked.j1.x);
+          const targetA3 = Math.atan2(parked.j3.y - parked.j2.y, parked.j3.x - parked.j2.x);
+          const [foldA1, foldA2, foldA3] = this.getFoldedAngles(m);
+          const lerpAngle = (a, b, t) => {
+            let d = b - a;
+            while (d > Math.PI) d -= Math.PI * 2;
+            while (d < -Math.PI) d += Math.PI * 2;
+            return a + d * t;
+          };
+          const a1 = lerpAngle(foldA1, targetA1, p);
+          const a2 = lerpAngle(foldA2, targetA2, p);
+          const a3 = lerpAngle(foldA3, targetA3, p);
+          j1 = projectOnCircleInBox(j0.x, j0.y, m.L1, j0.x + Math.cos(a1) * m.L1, j0.y + Math.sin(a1) * m.L1, m.jointBox);
+          j2 = projectOnCircleInBox(j1.x, j1.y, m.L2, j1.x + Math.cos(a2) * m.L2, j1.y + Math.sin(a2) * m.L2, m.jointBox);
+          j3 = projectOnCircleInBox(j2.x, j2.y, m.L3, j2.x + Math.cos(a3) * m.L3, j2.y + Math.sin(a3) * m.L3, m.headBox);
+        }
+        const alpha = clamp2(p / 0.25, 0, 1);
+        this.rootG.setAttribute("opacity", alpha.toFixed(3));
+        this.rosetteG.setAttribute("transform", `translate(${m.ax.toFixed(1)}, ${m.ay.toFixed(1)})`);
+        this.setTubeCoords(this.seg1, j0.x, j0.y, j1.x, j1.y);
+        this.setTubeCoords(this.seg2, j1.x, j1.y, j2.x, j2.y);
+        this.setTubeCoords(this.seg3, j2.x, j2.y, j3.x, j3.y);
+        const mid2x = (j1.x + j2.x) * 0.5;
+        const mid2y = (j1.y + j2.y) * 0.5;
+        const deg2 = Math.atan2(j2.y - j1.y, j2.x - j1.x) * 180 / Math.PI;
+        this.seg2Collar.setAttribute("transform", `translate(${mid2x.toFixed(1)}, ${mid2y.toFixed(1)}) rotate(${deg2.toFixed(1)})`);
+        this.joint0.g.setAttribute("transform", `translate(${j0.x.toFixed(1)}, ${j0.y.toFixed(1)})`);
+        this.joint1.g.setAttribute("transform", `translate(${j1.x.toFixed(1)}, ${j1.y.toFixed(1)})`);
+        this.joint2.g.setAttribute("transform", `translate(${j2.x.toFixed(1)}, ${j2.y.toFixed(1)})`);
+        this.joint3.g.setAttribute("transform", `translate(${j3.x.toFixed(1)}, ${j3.y.toFixed(1)})`);
+        const targetDeg = this.computeHeadAngleDeg(j3.x, j3.y, m);
+        this.currentAngleDeg = targetDeg * p;
+        const headScale = 0.7 + 0.3 * p;
+        this.headG.setAttribute(
+          "transform",
+          `translate(${j3.x.toFixed(1)}, ${j3.y.toFixed(1)}) rotate(${this.currentAngleDeg.toFixed(1)}) scale(${headScale.toFixed(3)})`
+        );
+      }
+      animateTo(target, reducedMotion) {
+        if (this.animFrame) {
+          cancelAnimationFrame(this.animFrame);
+          this.animFrame = 0;
+        }
+        if (reducedMotion || Math.abs(this.progress - target) < 5e-3) {
+          this.progress = target;
+          this.renderGeometry();
+          return;
+        }
+        const startVal = this.progress;
+        const delta = target - startVal;
+        const duration = 500;
+        const startTime = performance.now();
+        const opening = delta > 0;
+        const tick = (now) => {
+          if (this.destroyed) return;
+          const t = clamp2((now - startTime) / duration, 0, 1);
+          const eased = opening ? 1 - Math.pow(1 - t, 3) : t * t * (2.2 - 1.2 * t);
+          this.progress = clamp2(startVal + delta * eased, 0, 1);
+          this.renderGeometry();
+          if (t < 1) {
+            this.animFrame = requestAnimationFrame(tick);
+          } else {
+            this.animFrame = 0;
+            this.progress = target;
+            this.renderGeometry();
+          }
+        };
+        this.animFrame = requestAnimationFrame(tick);
+      }
+      clearParticleAnim() {
+        if (this.particleFrame) {
+          cancelAnimationFrame(this.particleFrame);
+          this.particleFrame = 0;
+        }
+        if (this.particleG) {
+          while (this.particleG.firstChild) this.particleG.removeChild(this.particleG.firstChild);
+        }
+      }
+      spawnLampParticles(m, joints) {
+        const pts = [];
+        const addSegmentPts = (a, b, count, color, rBase) => {
+          for (let i = 0; i < count; i++) {
+            const t = (i + 0.5) / count;
+            const x = a.x + (b.x - a.x) * t + (Math.random() - 0.5) * 6;
+            const y = a.y + (b.y - a.y) * t + (Math.random() - 0.5) * 6;
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 14 + Math.random() * 24;
+            pts.push({
+              x,
+              y,
+              dx: Math.cos(ang) * spd,
+              dy: Math.sin(ang) * spd - 10,
+              r: rBase * (0.7 + Math.random() * 0.7),
+              color
+            });
+          }
+        };
+        addSegmentPts(joints.j0, joints.j1, 6, "#e3be6b", 2.2);
+        addSegmentPts(joints.j1, joints.j2, 6, "#d4aa52", 2.1);
+        addSegmentPts(joints.j2, joints.j3, 5, "#e8c87a", 2);
+        const rad = (this.currentAngleDeg || 0) * Math.PI / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        for (let i = 0; i < 18; i++) {
+          const lx = -46 + 92 * i / 17 + (Math.random() - 0.5) * 4;
+          const ly = 16 + Math.random() * 26;
+          const wx = joints.j3.x + lx * cos - ly * sin;
+          const wy = joints.j3.y + lx * sin + ly * cos;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 16 + Math.random() * 28;
+          const isEmerald = i % 3 !== 0;
+          pts.push({
+            x: wx,
+            y: wy,
+            dx: Math.cos(ang) * spd,
+            dy: Math.sin(ang) * spd - 12,
+            r: isEmerald ? 1.8 + Math.random() * 1.6 : 1.6 + Math.random() * 1.4,
+            color: isEmerald ? "#34c97e" : "#ffe49e"
+          });
+        }
+        const nodes = pts.map((pt) => {
+          const c = svgEl("circle", {
+            cx: pt.x.toFixed(1),
+            cy: pt.y.toFixed(1),
+            r: pt.r.toFixed(2),
+            fill: pt.color,
+            opacity: "0"
+          });
+          this.particleG.appendChild(c);
+          return { el: c, ...pt };
+        });
+        return nodes;
+      }
+      animateParticleModel(showModel, instant) {
+        this.clearParticleAnim();
+        const target = showModel ? 1 : 0;
+        if (instant || Math.abs(this.particleProgress - target) < 5e-3 || !this.svg || this.svg.style.display === "none") {
+          this.particleProgress = target;
+          this.applyParticleVisual(target, []);
+          return;
+        }
+        const m = this.getMetrics();
+        const joints = this.ensureJoints(m, true);
+        const particles = this.spawnLampParticles(m, joints);
+        const startVal = this.particleProgress;
+        const delta = target - startVal;
+        const duration = 420;
+        const startTime = performance.now();
+        const tick = (now) => {
+          if (this.destroyed) return;
+          const t = clamp2((now - startTime) / duration, 0, 1);
+          const eased = 1 - Math.pow(1 - t, 2.4);
+          this.particleProgress = clamp2(startVal + delta * eased, 0, 1);
+          this.applyParticleVisual(this.particleProgress, particles);
+          if (t < 1) {
+            this.particleFrame = requestAnimationFrame(tick);
+          } else {
+            this.particleFrame = 0;
+            this.particleProgress = target;
+            this.clearParticleAnim();
+            this.applyParticleVisual(target, []);
+          }
+        };
+        this.particleFrame = requestAnimationFrame(tick);
+      }
+      applyParticleVisual(vis, particles) {
+        if (!this.rootG) return;
+        if (vis <= 2e-3) {
+          this.rootG.style.display = "none";
+          this.rootG.style.pointerEvents = "none";
+          return;
+        }
+        this.rootG.style.display = "";
+        this.rootG.style.pointerEvents = vis > 0.85 ? "" : "none";
+        this.rootG.setAttribute("opacity", vis.toFixed(3));
+        const dissolve = 1 - vis;
+        this.rootG.setAttribute("transform", `translate(0, ${(-6 * dissolve).toFixed(2)})`);
+        if (particles && particles.length) {
+          const burstAlpha = Math.sin(Math.PI * clamp2(dissolve, 0, 1)) * 0.95;
+          for (const p of particles) {
+            const px = p.x + p.dx * dissolve;
+            const py = p.y + p.dy * dissolve;
+            const pr = Math.max(0.2, p.r * (1 - 0.55 * dissolve));
+            p.el.setAttribute("cx", px.toFixed(1));
+            p.el.setAttribute("cy", py.toFixed(1));
+            p.el.setAttribute("r", pr.toFixed(2));
+            p.el.setAttribute("opacity", burstAlpha.toFixed(3));
+          }
+        }
+      }
+      sync(state) {
+        if (this.destroyed) return;
+        const nextVisible = !!state.visible;
+        if (nextVisible && this.host && this.host.isConnected) {
+          this.ensureJoints(this.getMetrics(), true);
+        }
+        this.lampColor = state.room && state.room.lamp || "#ffd29a";
+        this.intensity = Number.isFinite(state.intensity) ? state.intensity : 0.8;
+        this.applyLightingAppearance();
+        const nextModelHidden = !!state.modelHidden;
+        if (nextVisible !== this.visible) {
+          this.visible = nextVisible;
+          this.modelHidden = nextModelHidden;
+          this.animateTo(nextVisible ? 1 : 0, !!(state.reducedMotion || state.instant));
+          this.animateParticleModel(!nextModelHidden, true);
+        } else {
+          if (this.visible || this.progress > 0) {
+            this.renderGeometry();
+          }
+          if (nextModelHidden !== this.modelHidden) {
+            this.modelHidden = nextModelHidden;
+            this.animateParticleModel(!nextModelHidden, !!(state.reducedMotion || state.instant));
+          }
+        }
+      }
+      hideImmediate() {
+        if (this.animFrame) {
+          cancelAnimationFrame(this.animFrame);
+          this.animFrame = 0;
+        }
+        this.visible = false;
+        this.progress = 0;
+        this.dragMode = null;
+        if (this.svg) this.svg.style.display = "none";
+      }
+      resize() {
+        if (this.destroyed || !this.visible && this.progress <= 0) return;
+        this.renderGeometry();
+      }
+      handlePointerDown(e, mode) {
+        if (e.button !== 0 || !this.visible || this.destroyed) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const m = this.getMetrics();
+        const joints = this.ensureJoints(m, true);
+        const px = e.clientX - m.hostRect.left;
+        const py = e.clientY - m.hostRect.top;
+        this.dragMode = mode;
+        if (mode === "head") {
+          this.manualAngleDeg = this.computeHeadAngleDeg();
+          this.dragOffset = { x: joints.j3.x - px, y: joints.j3.y - py };
+          this.shadeHit.style.cursor = "grabbing";
+        } else if (mode === "j1") {
+          this.dragOffset = { x: joints.j1.x - px, y: joints.j1.y - py };
+          this.joint1.hit.style.cursor = "grabbing";
+        } else if (mode === "j2") {
+          this.dragOffset = { x: joints.j2.x - px, y: joints.j2.y - py };
+          this.joint2.hit.style.cursor = "grabbing";
+        } else if (mode === "rotate") {
+          this.rotateStartPointerAngle = Math.atan2(py - joints.j3.y, px - joints.j3.x) * 180 / Math.PI;
+          this.rotateStartHeadAngle = this.computeHeadAngleDeg(joints.j3.x, joints.j3.y, m);
+          if (this.shadeHit) this.shadeHit.style.cursor = "grabbing";
+        }
+      }
+      handlePointerMove(e) {
+        if (!this.dragMode || this.destroyed) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const m = this.getMetrics();
+        const px = e.clientX - m.hostRect.left;
+        const py = e.clientY - m.hostRect.top;
+        if (this.dragMode === "head") {
+          this.solveForHeadTarget(px + this.dragOffset.x, py + this.dragOffset.y, m);
+        } else if (this.dragMode === "j1") {
+          this.solveForJ1Target(px + this.dragOffset.x, py + this.dragOffset.y, m);
+        } else if (this.dragMode === "j2") {
+          this.solveForJ2Target(px + this.dragOffset.x, py + this.dragOffset.y, m);
+        } else if (this.dragMode === "rotate" && this.joints) {
+          const curPointerAngle = Math.atan2(py - this.joints.j3.y, px - this.joints.j3.x) * 180 / Math.PI;
+          let delta = curPointerAngle - this.rotateStartPointerAngle;
+          while (delta > 180) delta -= 360;
+          while (delta < -180) delta += 360;
+          this.manualAngleDeg = clamp2(this.rotateStartHeadAngle + delta, -65, 65);
+        }
+        this.persistMemory();
+        this.renderGeometry();
+        if (typeof this.onMove === "function") this.onMove();
+      }
+      handlePointerUp() {
+        if (!this.dragMode) return;
+        this.dragMode = null;
+        if (this.shadeHit) this.shadeHit.style.cursor = "grab";
+        if (this.shadeHit) this.shadeHit.style.cursor = "grab";
+        if (this.joint1 && this.joint1.hit) this.joint1.hit.style.cursor = "grab";
+        if (this.joint2 && this.joint2.hit) this.joint2.hit.style.cursor = "grab";
+      }
+      getLightCoords(paperRect) {
+        if (this.destroyed || !this.host || !this.editor || !paperRect) return null;
+        const m = this.getMetrics();
+        const joints = this.ensureJoints(m);
+        const head = joints.j3;
+        const edRect = this.editor.getBoundingClientRect();
+        if (edRect.width < 10 || edRect.height < 10) return null;
+        const angleDeg = this.computeHeadAngleDeg(head.x, head.y, m);
+        const rad = angleDeg * Math.PI / 180;
+        const openHostX = head.x - Math.sin(rad) * 44;
+        const openHostY = head.y + Math.cos(rad) * 44;
+        const throwDist = Math.max(130, paperRect.height * 0.36);
+        const aimHostX = openHostX - Math.sin(rad) * throwDist;
+        const aimHostY = openHostY + Math.cos(rad) * throwDist;
+        const openEdX = m.hostRect.left + openHostX - edRect.left;
+        const openEdY = m.hostRect.top + openHostY - edRect.top;
+        const aimEdX = m.hostRect.left + aimHostX - edRect.left;
+        const aimEdY = m.hostRect.top + aimHostY - edRect.top;
+        return {
+          position: {
+            x: clamp2((openEdX - paperRect.x) / Math.max(1, paperRect.width), -0.1, 1.1),
+            y: clamp2((openEdY - paperRect.y) / Math.max(1, paperRect.height), -0.1, 1.05)
+          },
+          target: {
+            x: clamp2((aimEdX - paperRect.x) / Math.max(1, paperRect.width), 0.04, 0.96),
+            y: clamp2((aimEdY - paperRect.y) / Math.max(1, paperRect.height), 0.08, 0.96)
+          }
+        };
+      }
+      destroy() {
+        if (this.destroyed) return;
+        this.destroyed = true;
+        if (this.animFrame) {
+          cancelAnimationFrame(this.animFrame);
+          this.animFrame = 0;
+        }
+        this.clearParticleAnim();
+        if (this.shadeHit) {
+          this.shadeHit.removeEventListener("pointerdown", this._onShadeDown);
+          this.shadeHit.removeEventListener("pointermove", this._onShadeHover);
+          this.shadeHit.removeEventListener("dblclick", this._onShadeDblClick);
+        }
+        if (this.joint1 && this.joint1.hit) this.joint1.hit.removeEventListener("pointerdown", this._onJ1Down);
+        if (this.joint2 && this.joint2.hit) this.joint2.hit.removeEventListener("pointerdown", this._onJ2Down);
+        window.removeEventListener("pointermove", this._onWindowMove);
+        window.removeEventListener("pointerup", this._onWindowUp, true);
+        window.removeEventListener("pointercancel", this._onWindowUp, true);
+        if (this.svg) {
+          this.svg.remove();
+          this.svg = null;
+        }
+      }
+    };
+    module2.exports = { VictorianDeskLamp: VictorianDeskLamp2 };
+  }
+});
+
+// src/light-controller.js
+var require_light_controller = __commonJS({
+  "src/light-controller.js"(exports2, module2) {
+    "use strict";
+    var VALID_LIGHT_SOURCES = ["carriage", "desk-lamp", "moonlight"];
+    var clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    function normalizeLightSource(raw) {
+      return VALID_LIGHT_SOURCES.includes(raw) ? raw : "desk-lamp";
+    }
+    var LightingController2 = class {
+      constructor(plugin) {
+        this.plugin = plugin;
+        this._syncing = false;
+        this._saveTimer = null;
+      }
+      normalizeSettings() {
+        const s = this.plugin.settings;
+        if (!s) return;
+        const unified = normalizeLightSource(s.lightSource || s.readingLightSource);
+        s.lightSource = unified;
+        s.readingLightSource = unified;
+        s.lightIntensity = clamp2(Math.round(Number(s.lightIntensity ?? 80)), 10, 100);
+      }
+      getLightSource() {
+        const s = this.plugin.settings || {};
+        return normalizeLightSource(s.lightSource || s.readingLightSource);
+      }
+      getIntensity() {
+        const s = this.plugin.settings || {};
+        return clamp2(Math.round(Number(s.lightIntensity ?? 80)), 10, 100);
+      }
+      playSwitchSound() {
+        const plugin = this.plugin;
+        if (!plugin || !plugin.audio || typeof plugin.audio.play !== "function") return;
+        const pan = typeof plugin.activeStage === "function" && plugin.activeStage() ? plugin.activeStage().pan() : 0;
+        try {
+          plugin.audio.play("switch", false, pan);
+        } catch (_) {
+        }
+      }
+      /**
+       * 获取指定视图下允许显示的灯效 ID 列表：
+       * - 阅读视图：全部 6 种灯效
+       * - 编辑视图：仅当前打字机配套灯效组（3 种）
+       */
+      getAllowedRoomIds(isReading = false) {
+        const allIds = ["paper-and-ink", "midnight-study", "moonlit-poetry", "braun-cobalt", "braun-mercury", "braun-amber-orange"];
+        if (isReading) return allIds;
+        const stage = typeof this.plugin.activeStage === "function" ? this.plugin.activeStage() : null;
+        if (stage && typeof stage.resolveRoomForMachine === "function") {
+          const list = stage.resolveRoomForMachine().activeList;
+          if (Array.isArray(list) && list.length) return list.slice();
+        }
+        const s = this.plugin.settings || {};
+        const isBraun = (s.machineStyle || "classic") === "braun";
+        const mode = s.braunLightSet || "auto";
+        const useBraun = mode === "braun" || mode === "auto" && isBraun;
+        return useBraun ? ["braun-cobalt", "braun-mercury", "braun-amber-orange"] : ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+      }
+      /**
+       * 切入编辑视图或切换机型/灯效组时，若当前灯效不在编辑配套列表内则自动对齐首项
+       */
+      ensureRoomCompatibleForEdit() {
+        const s = this.plugin.settings;
+        if (!s) return false;
+        const allowed = this.getAllowedRoomIds(false);
+        if (!allowed.length) return false;
+        if (!allowed.includes(s.room)) {
+          s.room = allowed[0];
+          return true;
+        }
+        return false;
+      }
+      async setLightSource(mode, { toggleRealisticLamp = false, playSound = false } = {}) {
+        if (this._syncing) return;
+        if (playSound) this.playSwitchSound();
+        const next = normalizeLightSource(mode);
+        const s = this.plugin.settings;
+        const current = this.getLightSource();
+        if (toggleRealisticLamp && next === "desk-lamp" && current === "desk-lamp") {
+          s.realisticDeskLamp = s.realisticDeskLamp === false ? true : false;
+        } else {
+          const changed = s.lightSource !== next || s.readingLightSource !== next || next === "desk-lamp" && s.realisticDeskLamp === false;
+          if (!changed) return;
+          s.lightSource = next;
+          s.readingLightSource = next;
+          if (next === "desk-lamp") s.realisticDeskLamp = true;
+        }
+        await this.commit({ fullStageUpdate: false });
+      }
+      async setRoom(roomId, { playSound = false } = {}) {
+        if (this._syncing) return;
+        if (playSound) this.playSwitchSound();
+        const s = this.plugin.settings;
+        if (!roomId || s.room === roomId) return;
+        s.room = roomId;
+        await this.commit({ fullStageUpdate: true });
+      }
+      async setLighting(enabled) {
+        if (this._syncing) return;
+        const next = !!enabled;
+        const s = this.plugin.settings;
+        if (s.lighting === next) return;
+        s.lighting = next;
+        await this.commit({ fullStageUpdate: false });
+      }
+      async setIntensity(value) {
+        if (this._syncing) return;
+        const next = clamp2(Math.round(Number(value)), 10, 100);
+        const s = this.plugin.settings;
+        if (!Number.isFinite(next) || s.lightIntensity === next) return;
+        this._syncing = true;
+        try {
+          s.lightIntensity = next;
+          for (const stage of this.plugin.stages.values()) {
+            if (!stage || stage.destroyed) continue;
+            stage.renderLight();
+            stage.renderRail();
+          }
+          this.syncUI();
+          this._scheduleSave();
+        } finally {
+          this._syncing = false;
+        }
+      }
+      _scheduleSave() {
+        if (this._saveTimer) clearTimeout(this._saveTimer);
+        this._saveTimer = setTimeout(() => {
+          this._saveTimer = null;
+          this.plugin.saveData(this.plugin.settings).catch(() => {
+          });
+        }, 150);
+      }
+      async commit({ fullStageUpdate = false } = {}) {
+        this._syncing = true;
+        try {
+          if (this._saveTimer) {
+            clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+          }
+          await this.plugin.saveData(this.plugin.settings);
+          for (const stage of this.plugin.stages.values()) {
+            if (!stage || stage.destroyed) continue;
+            if (fullStageUpdate) stage.update(this.plugin.settings);
+            stage.renderLight();
+            stage.renderRail();
+          }
+          this.plugin.updateStatus();
+          for (const leaf of this.plugin.getMarkdownLeaves()) {
+            this.plugin.syncLampButton(leaf);
+          }
+          this.syncUI();
+        } finally {
+          this._syncing = false;
+        }
+      }
+      syncUI() {
+        const plugin = this.plugin;
+        const s = plugin.settings || {};
+        if (typeof plugin.refreshLampHoverDockState === "function") {
+          plugin.refreshLampHoverDockState();
+        }
+        if (typeof plugin.syncLampHoverWhenLightStateChanges === "function" && (!s.enabled || !s.lighting)) {
+          plugin.hideLampHoverToolbarNow && plugin.hideLampHoverToolbarNow();
+        }
+        const tab = plugin.settingTab;
+        if (!tab || !tab.containerEl || !tab.containerEl.isConnected) return;
+        const prevSyncing = this._syncing;
+        this._syncing = true;
+        try {
+          if (tab.lightingToggle) tab.lightingToggle.setValue(!!s.lighting);
+          if (tab.lightSourceDropdown) tab.lightSourceDropdown.setValue(this.getLightSource());
+          if (tab.roomDropdown && s.room) tab.roomDropdown.setValue(s.room);
+          if (tab.lightIntensitySlider) tab.lightIntensitySlider.setValue(this.getIntensity());
+        } finally {
+          this._syncing = prevSyncing;
+        }
+      }
+    };
+    var ReadingFocusTracker2 = class {
+      constructor({ sourceEl, isReducedMotion, onUpdate }) {
+        this.sourceEl = sourceEl;
+        this.isReducedMotion = isReducedMotion;
+        this.onUpdate = onUpdate;
+        this.active = true;
+        this.enabled = false;
+        this.destroyed = false;
+        this.listening = false;
+        this.hasPointer = false;
+        this.targetX = 0;
+        this.targetY = 0;
+        this.currentX = 0;
+        this.currentY = 0;
+        this.rafId = 0;
+        this.editorRect = null;
+        this.sheetBounds = null;
+        this._onPointerEnter = () => {
+          if (this.editorEl && this.editorEl.isConnected) {
+            this.editorRect = this.editorEl.getBoundingClientRect();
+          }
+        };
+        this._onPointerMove = (e) => {
+          if (!this.enabled || !this.active || this.destroyed) return;
+          if (!this.editorRect && this.editorEl && this.editorEl.isConnected) {
+            this.editorRect = this.editorEl.getBoundingClientRect();
+          }
+          if (!this.editorRect) return;
+          const x = clamp2(e.clientX - this.editorRect.left, 0, this.editorRect.width);
+          const y = clamp2(e.clientY - this.editorRect.top, 0, this.editorRect.height);
+          if (!this.hasPointer) {
+            this.hasPointer = true;
+            this.currentX = x;
+            this.currentY = y;
+          }
+          this.targetX = x;
+          this.targetY = y;
+          this._schedule();
+        };
+      }
+      updateBounds(editorEl, editorRect, sheetBounds) {
+        this.editorEl = editorEl;
+        this.editorRect = editorRect;
+        this.sheetBounds = sheetBounds;
+        if (!this.hasPointer && editorRect) {
+          this.targetX = editorRect.width * 0.5;
+          this.targetY = editorRect.height * 0.42;
+          this.currentX = this.targetX;
+          this.currentY = this.targetY;
+        }
+      }
+      setActive(active) {
+        this.active = !!active;
+        if (!this.active) this._stopRaf();
+        this._syncListener();
+      }
+      setEnabled(enabled) {
+        const next = !!enabled;
+        if (this.enabled === next) return;
+        this.enabled = next;
+        if (!this.enabled) this._stopRaf();
+        this._syncListener();
+      }
+      getSheetCoords(rect) {
+        if (!this.hasPointer) {
+          return { x: rect.width * 0.5, y: rect.height * 0.42 };
+        }
+        return {
+          x: clamp2(this.currentX - rect.x, 0, rect.width),
+          y: clamp2(this.currentY - rect.y, 0, rect.height)
+        };
+      }
+      _syncListener() {
+        if (!this.sourceEl) return;
+        const shouldListen = !this.destroyed && this.active && this.enabled;
+        if (shouldListen && !this.listening) {
+          this.sourceEl.addEventListener("pointerenter", this._onPointerEnter, { passive: true });
+          this.sourceEl.addEventListener("pointermove", this._onPointerMove, { passive: true });
+          this.listening = true;
+        } else if (!shouldListen && this.listening) {
+          this.sourceEl.removeEventListener("pointerenter", this._onPointerEnter);
+          this.sourceEl.removeEventListener("pointermove", this._onPointerMove);
+          this.listening = false;
+        }
+      }
+      _schedule() {
+        if (this.rafId || this.destroyed || !this.active || !this.enabled) return;
+        const tick = () => {
+          this.rafId = 0;
+          if (this.destroyed || !this.active || !this.enabled) return;
+          const reduced = typeof this.isReducedMotion === "function" && this.isReducedMotion();
+          if (reduced) {
+            this.currentX = this.targetX;
+            this.currentY = this.targetY;
+            this.onUpdate && this.onUpdate();
+            return;
+          }
+          const dx = this.targetX - this.currentX;
+          const dy = this.targetY - this.currentY;
+          if (Math.hypot(dx, dy) <= 0.35) {
+            this.currentX = this.targetX;
+            this.currentY = this.targetY;
+            this.onUpdate && this.onUpdate();
+            return;
+          }
+          this.currentX += dx * 0.24;
+          this.currentY += dy * 0.24;
+          this.onUpdate && this.onUpdate();
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      }
+      _stopRaf() {
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = 0;
+        }
+      }
+      destroy() {
+        if (this.destroyed) return;
+        this.destroyed = true;
+        this.enabled = false;
+        this.active = false;
+        this._stopRaf();
+        this._syncListener();
+        this.sourceEl = null;
+        this.editorEl = null;
+      }
+    };
+    module2.exports = {
+      LightingController: LightingController2,
+      ReadingFocusTracker: ReadingFocusTracker2,
+      normalizeLightSource
+    };
+  }
+});
+
 // src/plugin-main.js
-var { Plugin, PluginSettingTab, Setting, MarkdownView, Notice } = require("obsidian");
-var { createMachine } = require_machine_bundle();
+var {
+  Plugin,
+  PluginSettingTab,
+  Setting,
+  MarkdownView,
+  Notice,
+  setIcon
+} = require("obsidian");
+function applyTypewriterOutlineIcon(el) {
+  if (!el) return;
+  el.empty();
+  const svgNs = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNs, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const paper = document.createElementNS(svgNs, "path");
+  paper.setAttribute("d", "M7 8V4h10v4");
+  const platen = document.createElementNS(svgNs, "path");
+  platen.setAttribute("d", "M3 9h18");
+  const body = document.createElementNS(svgNs, "rect");
+  body.setAttribute("x", "4");
+  body.setAttribute("y", "9");
+  body.setAttribute("width", "16");
+  body.setAttribute("height", "10");
+  body.setAttribute("rx", "2");
+  const keysTop = document.createElementNS(svgNs, "path");
+  keysTop.setAttribute("d", "M7.5 13h1.5M11.25 13h1.5M15 13h1.5");
+  const spacebar = document.createElementNS(svgNs, "path");
+  spacebar.setAttribute("d", "M8.5 16h7");
+  svg.append(paper, platen, body, keysTop, spacebar);
+  el.appendChild(svg);
+  if (typeof setIcon === "function" && !svg.parentElement) setIcon(el, "type");
+}
+var { createMachine, createBraunMachine } = require_machine_bundle();
 var { ambientFloor, buildRig, toUnit } = require_light_model();
 var { GlowLayer } = require_glow_layer();
 var { PaperLight } = require_paper_light();
+var { PaperBackdropLayer } = require_paper_backdrop();
+var { renderBraunOfflineSound, playBraunLive } = require_braun_audio();
+var { VictorianDeskLamp } = require_desk_lamp();
+var {
+  LightingController,
+  ReadingFocusTracker
+} = require_light_controller();
 var DEFAULT_SETTINGS = {
+  printheadStyle: "standard-block",
   enabled: true,
   cursorPosition: 72,
-  paper: "onionskin",
+  paper: "laid",
   filterStyle: "clean",
   filterStrength: 299,
-  room: "paper-and-ink",
+  syncFilterWithLamp: false,
+  lampOffFilterStrength: 152,
+  machineStyle: "braun",
+  braunDialBacklight: "cool",
+  headMotionIntensity: 15,
+  braunLedBreath: 20,
+  braunLightSet: "auto",
+  room: "braun-amber-orange",
   sound: true,
   volume: 30,
-  voice: "whisper",
+  voice: "braun",
   telegraphWpm: 26,
   telegraphInterrupt: false,
-  lighting: false,
-  lightSource: "carriage",
+  lighting: true,
+  lightSource: "desk-lamp",
   readingLightSource: "desk-lamp",
   lightIntensity: 80,
-  dust: true,
-  focusLine: false,
-  reducedMotion: false
+  dust: false,
+  reducedMotion: false,
+  realisticDeskLamp: true,
+  physicalPaperFeed: true,
+  paperBackdrop: "cyberpunk"
 };
 var MORSE = {
   A: ".-",
@@ -23979,9 +28473,9 @@ var MORSE = {
   "=": "-...-",
   "+": ".-.-.",
   "-": "-....-",
-  "_": "..--.-",
+  _: "..--.-",
   '"': ".-..-.",
-  "$": "...-..-",
+  $: "...-..-",
   "@": ".--.-."
 };
 var FULLWIDTH_TO_ASCII = {
@@ -24010,12 +28504,12 @@ var FULLWIDTH_TO_ASCII = {
   "\uFF04": "$"
 };
 var SHIFTED_DIGIT_TO_SYMBOL = {
-  "1": "!",
-  "2": "@",
-  "4": "$",
-  "7": "&",
-  "9": "(",
-  "0": ")"
+  1: "!",
+  2: "@",
+  4: "$",
+  7: "&",
+  9: "(",
+  0: ")"
 };
 function resolveTelegraphChar(event) {
   if (event.key && event.key.length === 1) {
@@ -24044,17 +28538,137 @@ function resolveTelegraphChar(event) {
   return punctuation[code] || "";
 }
 var PAPERS = {
-  onionskin: { name: "\u8471\u76AE\u7EB8", color: "#f2f1ea", ink: "#29231d", accent: "#9b7540", dark: false, surface: { crinkle: 0.08, felt: 0, laid: 0, linen: 0, mottle: 0.04, age: 0 } },
-  cotton: { name: "\u68C9\u7EB8", color: "#eee6d5", ink: "#2a2019", accent: "#a77b3e", dark: false, surface: { crinkle: 0.3, felt: 1, laid: 0, linen: 0, mottle: 0.08, age: 0 } },
-  laid: { name: "\u6761\u7EB9\u7EB8", color: "#f1e9d6", ink: "#2b231c", accent: "#96703b", dark: false, surface: { crinkle: 0.22, felt: 0, laid: 1, linen: 0, mottle: 0.18, age: 0 } },
-  linen: { name: "\u4E9A\u9EBB\u7EB8", color: "#ebe5d8", ink: "#2a211b", accent: "#927044", dark: false, surface: { crinkle: 0.2, felt: 0, laid: 0, linen: 1, mottle: 0.08, age: 0 } },
-  parchment: { name: "\u7F8A\u76AE\u7EB8", color: "#efdfbd", ink: "#30251a", accent: "#946a35", dark: false, surface: { crinkle: 0.25, felt: 0, laid: 0, linen: 0, mottle: 1, age: 0.75 } },
-  night: { name: "\u591C\u95F4\u7EB8", color: "#1d1a20", ink: "#e6e1ea", accent: "#c5b9e8", dark: true, surface: { crinkle: 0.3, felt: 0, laid: 0, linen: 0, mottle: 0.1, age: 0 } }
+  onionskin: {
+    name: "\u8471\u76AE\u7EB8",
+    color: "#f2f1ea",
+    ink: "#29231d",
+    accent: "#9b7540",
+    dark: false,
+    surface: {
+      crinkle: 0.08,
+      felt: 0,
+      laid: 0,
+      linen: 0,
+      mottle: 0.04,
+      age: 0
+    }
+  },
+  cotton: {
+    name: "\u68C9\u7EB8",
+    color: "#eee6d5",
+    ink: "#2a2019",
+    accent: "#a77b3e",
+    dark: false,
+    surface: { crinkle: 0.3, felt: 1, laid: 0, linen: 0, mottle: 0.08, age: 0 }
+  },
+  laid: {
+    name: "\u6761\u7EB9\u7EB8",
+    color: "#f1e9d6",
+    ink: "#2b231c",
+    accent: "#96703b",
+    dark: false,
+    surface: {
+      crinkle: 0.22,
+      felt: 0,
+      laid: 1,
+      linen: 0,
+      mottle: 0.18,
+      age: 0
+    }
+  },
+  linen: {
+    name: "\u4E9A\u9EBB\u7EB8",
+    color: "#ebe5d8",
+    ink: "#2a211b",
+    accent: "#927044",
+    dark: false,
+    surface: { crinkle: 0.2, felt: 0, laid: 0, linen: 1, mottle: 0.08, age: 0 }
+  },
+  parchment: {
+    name: "\u7F8A\u76AE\u7EB8",
+    color: "#efdfbd",
+    ink: "#30251a",
+    accent: "#946a35",
+    dark: false,
+    surface: {
+      crinkle: 0.25,
+      felt: 0,
+      laid: 0,
+      linen: 0,
+      mottle: 1,
+      age: 0.75
+    }
+  },
+  night: {
+    name: "\u591C\u95F4\u7EB8",
+    color: "#1d1a20",
+    ink: "#e6e1ea",
+    accent: "#c5b9e8",
+    dark: true,
+    surface: { crinkle: 0.3, felt: 0, laid: 0, linen: 0, mottle: 0.1, age: 0 }
+  }
 };
 var ROOMS = {
-  "paper-and-ink": { name: "Paper & Ink", room: "#241a14", trim: "#c9a35c", lamp: "#ffd29a", source: "carriage", position: { x: 0.5, y: 1 }, shade: 0.42, metal: "#b8904c" },
-  "midnight-study": { name: "Midnight Study", room: "#140f0b", trim: "#c9a45c", lamp: "#ffb35c", source: "desk-lamp", position: { x: 0.84, y: 0.04 }, shade: 0.5, metal: "#c9a45c" },
-  "moonlit-poetry": { name: "Moonlit Poetry", room: "#0e0e1a", trim: "#b7bdd6", lamp: "#c9d4ff", source: "moonlight", position: { x: 0.14, y: -0.1 }, shade: 0.48, metal: "#aeb4c8" }
+  "paper-and-ink": {
+    name: "\u7EB8\u4E0E\u58A8\u6C34",
+    room: "#241a14",
+    trim: "#c9a35c",
+    lamp: "#ffd29a",
+    source: "carriage",
+    position: { x: 0.5, y: 1 },
+    shade: 0.42,
+    metal: "#b8904c"
+  },
+  "midnight-study": {
+    name: "\u5348\u591C\u4E66\u623F",
+    room: "#140f0b",
+    trim: "#c9a45c",
+    lamp: "#ffb35c",
+    source: "desk-lamp",
+    position: { x: 0.84, y: 0.04 },
+    shade: 0.5,
+    metal: "#c9a45c"
+  },
+  "moonlit-poetry": {
+    name: "\u6708\u4E0B\u8BD7\u7B3A",
+    room: "#0e0e1a",
+    trim: "#b7bdd6",
+    lamp: "#c9d4ff",
+    source: "moonlight",
+    position: { x: 0.14, y: -0.1 },
+    shade: 0.48,
+    metal: "#aeb4c8"
+  },
+  "braun-cobalt": {
+    name: "\u94B4\u84DD\u5149\u6655",
+    room: "#131d2e",
+    trim: "#5b8fd9",
+    lamp: "#72afff",
+    source: "carriage",
+    position: { x: 0.5, y: 1 },
+    shade: 0.44,
+    metal: "#5b8fd9"
+  },
+  "braun-mercury": {
+    name: "\u6C34\u94F6\u7535\u6C14",
+    room: "#181c22",
+    trim: "#c6d4e6",
+    lamp: "#e4f0ff",
+    source: "carriage",
+    position: { x: 0.5, y: 1 },
+    shade: 0.38,
+    metal: "#c6d4e6"
+  },
+  "braun-amber-orange": {
+    name: "\u7425\u73C0\u6A58\u9EC4",
+    room: "#24180f",
+    trim: "#e0892c",
+    lamp: "#ffa842",
+    source: "carriage",
+    position: { x: 0.5, y: 1 },
+    shade: 0.44,
+    metal: "#e0892c"
+  }
 };
 var clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function setPaperFilterStyle(element, style) {
@@ -24079,7 +28693,12 @@ function machineLayout(width, height, readingMode = false) {
     machine: !readingMode,
     machineHeight,
     machineTop,
-    sheet: { x: sheetX, y: -12, width: sheetWidth, height: Math.ceil(platenY + 12) },
+    sheet: {
+      x: sheetX,
+      y: -12,
+      width: sheetWidth,
+      height: Math.ceil(platenY + 12)
+    },
     margin,
     platen,
     platenY,
@@ -24087,7 +28706,12 @@ function machineLayout(width, height, readingMode = false) {
     bailY,
     headRailY: platenY + platenRadius * 1.35,
     lampY: bailY + 12,
-    text: { x: sheetX, y: 0, width: sheetWidth, height: readingMode ? height : Math.max(80, Math.round(bailY - 16)) }
+    text: {
+      x: sheetX,
+      y: 0,
+      width: sheetWidth,
+      height: readingMode ? height : Math.max(80, Math.round(bailY - 16))
+    }
   };
 }
 var random = (seed) => {
@@ -24100,26 +28724,99 @@ var random = (seed) => {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 };
-var SOUND_DURATIONS = { key: 0.18, space: 0.22, backspace: 0.16, return: 0.62, bell: 1.6, tab: 0.3, history: 0.18, nudge: 0.08, select: 0.12, commit: 0.26, switch: 0.24 };
-var SOUND_LOUDNESS = { key: 1, space: 1, backspace: 0.9, return: 0.8, bell: 0.8, tab: 0.8, history: 0.75, nudge: 0.6, select: 0.6, commit: 1, switch: 0.9 };
+var SOUND_DURATIONS = {
+  key: 0.18,
+  space: 0.22,
+  backspace: 0.16,
+  return: 0.62,
+  bell: 1.6,
+  tab: 0.3,
+  history: 0.18,
+  nudge: 0.08,
+  select: 0.12,
+  commit: 0.26,
+  switch: 0.24
+};
+var SOUND_LOUDNESS = {
+  key: 1,
+  space: 1,
+  backspace: 0.9,
+  return: 0.8,
+  bell: 0.8,
+  tab: 0.8,
+  history: 2.25,
+  nudge: 1.8,
+  select: 0.6,
+  commit: 1,
+  switch: 0.9
+};
 var SOUND_VOICES = {
-  standard: { body: 140, bodyGain: 0.9, click: 2600, clickGain: 0.75, ring: 3300, ringGain: 0.16, level: 1 },
-  portable: { body: 190, bodyGain: 0.5, click: 3600, clickGain: 0.9, ring: 4300, ringGain: 0.22, level: 0.9 },
-  electric: { body: 105, bodyGain: 0.75, click: 1700, clickGain: 0.4, ring: 2500, ringGain: 0.06, level: 0.85 },
-  whisper: { body: 160, bodyGain: 0.3, click: 3e3, clickGain: 0.3, ring: 3700, ringGain: 0.04, level: 0.6 },
-  telegraph: { body: 140, bodyGain: 0.7, click: 2350, clickGain: 0.5, ring: 2800, ringGain: 0.05, level: 0.95 }
+  standard: {
+    body: 140,
+    bodyGain: 0.9,
+    click: 2600,
+    clickGain: 0.75,
+    ring: 3300,
+    ringGain: 0.16,
+    level: 1
+  },
+  portable: {
+    body: 190,
+    bodyGain: 0.5,
+    click: 3600,
+    clickGain: 0.9,
+    ring: 4300,
+    ringGain: 0.22,
+    level: 0.9
+  },
+  electric: {
+    body: 105,
+    bodyGain: 0.75,
+    click: 1700,
+    clickGain: 0.4,
+    ring: 2500,
+    ringGain: 0.06,
+    level: 0.85
+  },
+  whisper: {
+    body: 160,
+    bodyGain: 0.3,
+    click: 3e3,
+    clickGain: 0.3,
+    ring: 3700,
+    ringGain: 0.04,
+    level: 0.6
+  },
+  telegraph: {
+    body: 140,
+    bodyGain: 0.7,
+    click: 2350,
+    clickGain: 0.5,
+    ring: 2800,
+    ringGain: 0.05,
+    level: 0.95
+  }
 };
 function renderOfflineSound(kind, voice, seed) {
   const AudioContextConstructor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!AudioContextConstructor) return Promise.reject(new Error("OfflineAudioContext is unavailable."));
+  if (!AudioContextConstructor)
+    return Promise.reject(new Error("OfflineAudioContext is unavailable."));
   const sampleRate = 44100;
-  const context = new AudioContextConstructor(1, Math.ceil(SOUND_DURATIONS[kind] * sampleRate), sampleRate);
+  const context = new AudioContextConstructor(
+    1,
+    Math.ceil(SOUND_DURATIONS[kind] * sampleRate),
+    sampleRate
+  );
   const rand = random(seed);
   const output = context.createGain();
   output.gain.value = voice.level;
   output.connect(context.destination);
   const noise = (seconds) => {
-    const buffer = context.createBuffer(1, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
+    const buffer = context.createBuffer(
+      1,
+      Math.max(1, Math.ceil(seconds * sampleRate)),
+      sampleRate
+    );
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = rand() * 2 - 1;
     return buffer;
@@ -24155,18 +28852,55 @@ function renderOfflineSound(kind, voice, seed) {
   const strike = (weight, voiceOverride = voice, at = 0) => {
     const hitVoice = voiceOverride, jitter = () => 0.92 + rand() * 0.16;
     burst(hitVoice.click * jitter(), 0.012, hitVoice.clickGain, "highpass", at);
-    thump(hitVoice.body * jitter() * (2 - weight), hitVoice.bodyGain * weight, 0.05, at);
-    burst(hitVoice.ring * jitter(), 0.1, hitVoice.ringGain, "bandpass", at + 2e-3, 16);
-    burst(hitVoice.click * 0.7 * jitter(), 0.01, hitVoice.clickGain * 0.28, "bandpass", at + 0.024 + rand() * 8e-3, 2);
+    thump(
+      hitVoice.body * jitter() * (2 - weight),
+      hitVoice.bodyGain * weight,
+      0.05,
+      at
+    );
+    burst(
+      hitVoice.ring * jitter(),
+      0.1,
+      hitVoice.ringGain,
+      "bandpass",
+      at + 2e-3,
+      16
+    );
+    burst(
+      hitVoice.click * 0.7 * jitter(),
+      0.01,
+      hitVoice.clickGain * 0.28,
+      "bandpass",
+      at + 0.024 + rand() * 8e-3,
+      2
+    );
   };
   if (kind === "key") strike(1);
-  else if (kind === "space") strike(1.25, { ...voice, clickGain: voice.clickGain * 0.5, ringGain: 0 });
-  else if (kind === "backspace") strike(0.7, { ...voice, bodyGain: voice.bodyGain * 0.5 });
+  else if (kind === "space")
+    strike(1.25, { ...voice, clickGain: voice.clickGain * 0.5, ringGain: 0 });
+  else if (kind === "backspace")
+    strike(0.7, { ...voice, bodyGain: voice.bodyGain * 0.5 });
   else if (kind === "commit") {
     strike(1.3, voice, 0);
-    strike(0.8, { ...voice, bodyGain: voice.bodyGain * 0.4, ringGain: voice.ringGain * 0.5 }, 0.075);
+    strike(
+      0.8,
+      {
+        ...voice,
+        bodyGain: voice.bodyGain * 0.4,
+        ringGain: voice.ringGain * 0.5
+      },
+      0.075
+    );
   } else if (kind === "return") {
-    for (let i = 0; i < 5; i++) burst(2200 + rand() * 400, 8e-3, 0.45 - i * 0.06, "bandpass", i * 0.026, 3);
+    for (let i = 0; i < 5; i++)
+      burst(
+        2200 + rand() * 400,
+        8e-3,
+        0.45 - i * 0.06,
+        "bandpass",
+        i * 0.026,
+        3
+      );
     const slide = context.createBufferSource();
     slide.buffer = noise(0.4);
     const filter = context.createBiquadFilter();
@@ -24183,7 +28917,11 @@ function renderOfflineSound(kind, voice, seed) {
     thump(voice.body * 0.7, voice.bodyGain * 1.1, 0.08, 0.46);
     burst(1500, 0.02, 0.5, "highpass", 0.46);
   } else if (kind === "bell") {
-    for (const [frequency, peak, decay] of [[2093, 0.5, 1.3], [5230, 0.12, 0.6], [3150, 0.09, 0.9]]) {
+    for (const [frequency, peak, decay] of [
+      [2093, 0.5, 1.3],
+      [5230, 0.12, 0.6],
+      [3150, 0.09, 0.9]
+    ]) {
       const oscillator = context.createOscillator();
       oscillator.type = "sine";
       oscillator.frequency.value = frequency;
@@ -24195,21 +28933,24 @@ function renderOfflineSound(kind, voice, seed) {
     }
   } else if (kind === "tab") {
     thump(voice.body * 0.9, voice.bodyGain * 0.6, 0.04);
-    for (let i = 0; i < 6; i++) burst(2900 + rand() * 300, 6e-3, 0.2, "bandpass", 0.03 + i * 0.013, 4);
+    for (let i = 0; i < 6; i++)
+      burst(2900 + rand() * 300, 6e-3, 0.2, "bandpass", 0.03 + i * 0.013, 4);
     thump(voice.body * 0.75, voice.bodyGain * 0.8, 0.06, 0.12);
     burst(1800, 0.012, 0.3, "highpass", 0.12);
   } else if (kind === "history") {
-    for (let i = 0; i < 2; i++) burst(2500 + rand() * 500, 9e-3, 0.36, "bandpass", i * 0.032, 4);
-    burst(520, 0.12, 0.14, "lowpass", 0, 0.7);
-    thump(voice.body * 1.4, voice.bodyGain * 0.22, 0.03, 4e-3);
+    for (let i = 0; i < 2; i++)
+      burst(2500 + rand() * 500, 9e-3, 1.08, "bandpass", i * 0.032, 4);
+    burst(520, 0.12, 0.42, "lowpass", 0, 0.7);
+    thump(voice.body * 1.4, voice.bodyGain * 0.66, 0.03, 4e-3);
   } else if (kind === "nudge") {
-    burst(3400 * (0.95 + rand() * 0.1), 6e-3, 0.3, "bandpass", 0, 5);
-    burst(voice.click, 4e-3, voice.clickGain * 0.12, "highpass", 2e-3);
+    burst(3400 * (0.95 + rand() * 0.1), 6e-3, 0.9, "bandpass", 0, 5);
+    burst(voice.click, 4e-3, voice.clickGain * 0.36, "highpass", 2e-3);
   } else if (kind === "select") {
     burst(1150 + rand() * 150, 0.022, 0.3, "bandpass", 0, 3);
     burst(4200, 3e-3, 0.08, "highpass");
   } else if (kind === "switch") {
-    for (const at of [0, 0.028, 0.047]) burst(4800 + rand() * 800, 0.012, 0.12, "bandpass", at, 8);
+    for (const at of [0, 0.028, 0.047])
+      burst(4800 + rand() * 800, 0.012, 0.12, "bandpass", at, 8);
     burst(2200, 8e-3, 0.6, "highpass", 0.07);
     thump(190, 0.42, 0.03, 0.074);
     burst(1600, 0.01, 0.18, "bandpass", 0.16, 2);
@@ -24226,49 +28967,114 @@ var TypewriterNocturnePlugin = class extends Plugin {
     this.stages = /* @__PURE__ */ new Map();
     this.stageCache = /* @__PURE__ */ new Map();
     this.lampButtons = /* @__PURE__ */ new Map();
+    this.deskLampMemory = null;
+    this.modeToggleButtons = /* @__PURE__ */ new Map();
     this.frames = /* @__PURE__ */ new Set();
     this.alignmentScheduled = false;
     this.pendingCaretRecenter = false;
     this.currentLeaf = null;
     this.audio = new TypewriterAudio(() => this.settings);
-    this.addRibbonIcon("type", "\u5207\u6362 Typewriter Prelude", () => this.toggleMode());
-    this.addCommand({ id: "toggle-typewriter-nocturne", name: "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F", callback: () => this.toggleMode() });
-    this.addCommand({ id: "toggle-nocturne-lamp", name: "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149", callback: () => this.toggleLamp() });
-    this.addCommand({ id: "toggle-nocturne-sound", name: "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548", callback: () => this.toggleSound() });
-    this.addCommand({ id: "toggle-nocturne-focus", name: "\u5207\u6362\u5F53\u524D\u884C\u805A\u7126", callback: () => this.toggleFocus() });
-    this.addCommand({ id: "nocturne-recenter-cursor", name: "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E", callback: () => this.scheduleCursorSync(true) });
+    this.lighting = new LightingController(this);
+    this.lighting.normalizeSettings();
+    if (!document.getElementById("tn-physical-paper-feed-style")) {
+      const feedStyle = document.createElement("style");
+      feedStyle.id = "tn-physical-paper-feed-style";
+      feedStyle.textContent = [
+        ".tn-nocturne-active:not(.tn-reading-mode) .cm-sizer{padding-bottom:var(--tn-paper-feed-pad-bottom,0px)!important;}",
+        ".tn-nocturne-active.tn-physical-feed:not(.tn-reading-mode) .cm-sizer{padding-top:var(--tn-paper-feed-pad-top,0px)!important;}",
+        ".tn-backdrop-layer{position:absolute;pointer-events:none;display:none;}"
+      ].join("");
+      document.head.appendChild(feedStyle);
+    }
+    this.addRibbonIcon(
+      "type",
+      "\u5207\u6362 Typewriter Prelude",
+      () => this.toggleMode()
+    );
+    this.addCommand({
+      id: "toggle-typewriter-nocturne",
+      name: "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
+      callback: () => this.toggleMode()
+    });
+    this.addCommand({
+      id: "toggle-nocturne-lamp",
+      name: "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149",
+      callback: () => this.toggleLamp()
+    });
+    this.addCommand({
+      id: "toggle-nocturne-sound",
+      name: "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+      callback: () => this.toggleSound()
+    });
+    this.addCommand({
+      id: "nocturne-recenter-cursor",
+      name: "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E",
+      callback: () => this.scheduleCursorSync(true)
+    });
     this.settingTab = new TypewriterSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
     this.status = this.addStatusBarItem();
     this.status.addClass("tn-status-clickable");
     this.status.setAttr("aria-label", "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F");
     this.status.addEventListener("click", () => this.toggleMode());
-    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.refreshViews()));
-    this.registerEvent(this.app.workspace.on("file-open", () => this.refreshViews()));
-    this.registerEvent(this.app.workspace.on("layout-change", () => this.refreshViews()));
-    this.registerEvent(this.app.workspace.on("editor-change", () => this.scheduleCursorSync(true)));
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", () => this.refreshViews())
+    );
+    this.registerEvent(
+      this.app.workspace.on("file-open", () => this.refreshViews())
+    );
+    this.registerEvent(
+      this.app.workspace.on("layout-change", () => this.refreshViews())
+    );
+    this.registerEvent(
+      this.app.workspace.on(
+        "editor-change",
+        () => this.scheduleCursorSync(true)
+      )
+    );
     this.registerDomEvent(document, "keydown", (e) => this.onKeyDown(e), true);
-    this.registerDomEvent(document, "keyup", (e) => {
-      if (this.isInsideActiveEditor(e)) this.scheduleCursorSync(true);
-    }, true);
-    this.registerDomEvent(document, "pointerup", (e) => {
-      if (this.isInsideActiveEditor(e)) {
-        const cm = this.getCM(this.getActiveView());
-        const stage = this.activeStage();
-        if (cm && cm.state.selection.ranges.some((r) => !r.empty)) this.audio.play("select", false, stage ? stage.pan() : 0);
-        this.scheduleCursorSync(true);
-      }
-    }, true);
-    this.registerDomEvent(document, "compositionstart", (e) => {
-      if (this.isInsideActiveEditor(e)) this.isComposingText = true;
-    }, true);
-    this.registerDomEvent(document, "compositionend", (e) => {
-      if (this.isInsideActiveEditor(e)) {
-        this.isComposingText = false;
-        this.activeStage()?.strike(0.45);
-        this.scheduleCursorSync(true);
-      }
-    }, true);
+    this.registerDomEvent(
+      document,
+      "keyup",
+      (e) => {
+        if (this.isInsideActiveEditor(e)) this.scheduleCursorSync(true);
+      },
+      true
+    );
+    this.registerDomEvent(
+      document,
+      "pointerup",
+      (e) => {
+        if (this.isInsideActiveEditor(e)) {
+          const cm = this.getCM(this.getActiveView());
+          const stage = this.activeStage();
+          if (cm && cm.state.selection.ranges.some((r) => !r.empty))
+            this.audio.play("select", false, stage ? stage.pan() : 0);
+          if (cm && cm.hasFocus) this.scheduleCursorSync(true);
+        }
+      },
+      true
+    );
+    this.registerDomEvent(
+      document,
+      "compositionstart",
+      (e) => {
+        if (this.isInsideActiveEditor(e)) this.isComposingText = true;
+      },
+      true
+    );
+    this.registerDomEvent(
+      document,
+      "compositionend",
+      (e) => {
+        if (this.isInsideActiveEditor(e)) {
+          this.isComposingText = false;
+          this.activeStage()?.strike(0.45);
+          this.scheduleCursorSync(true);
+        }
+      },
+      true
+    );
     this.registerDomEvent(window, "resize", () => this.refreshViews());
     this.refreshViews();
     this.updateStatus();
@@ -24284,17 +29090,19 @@ var TypewriterNocturnePlugin = class extends Plugin {
     this.stages.clear();
     document.querySelectorAll(".tn-view-active").forEach((el) => el.classList.remove("tn-view-active"));
     for (const btn of this.lampButtons.values()) btn.remove();
+    for (const btn of this.modeToggleButtons.values()) btn.remove();
+    this.modeToggleButtons.clear();
     this.lampButtons.clear();
     this.audio.destroy();
-    document.querySelectorAll(".tn-nocturne-active").forEach((el) => el.classList.remove("tn-nocturne-active", "tn-focus-line"));
+    const feedStyleEl = document.getElementById("tn-physical-paper-feed-style");
+    if (feedStyleEl) feedStyleEl.remove();
+    document.querySelectorAll(".tn-nocturne-active").forEach((el) => el.classList.remove("tn-nocturne-active"));
   }
   async saveSettings() {
     await this.saveData(this.settings);
     this.refreshViews();
     this.updateStatus();
-    if (this.settingTab && this.settingTab.lightingToggle && this.settingTab.containerEl && this.settingTab.containerEl.isConnected) {
-      this.settingTab.lightingToggle.setValue(this.settings.lighting);
-    }
+    if (this.lighting) this.lighting.syncUI();
   }
   applyPaperFilter() {
     for (const stage of this.stages.values()) {
@@ -24304,17 +29112,78 @@ var TypewriterNocturnePlugin = class extends Plugin {
   }
   updateStatus() {
     if (!this.status) return;
-    this.status.setText(this.settings.enabled ? "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F" : "\u6253\u5B57\u673A\uFF1A\u5173\u95ED");
+    this.status.setText(
+      this.settings.enabled ? "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F" : "\u6253\u5B57\u673A\uFF1A\u5173\u95ED"
+    );
     this.status.toggleClass("is-active", this.settings.enabled);
+  }
+  async resetSettings() {
+    this.settings = Object.assign({}, DEFAULT_SETTINGS);
+    this.audio.stopTelegraph();
+    await this.saveSettings();
+    if (this.settingTab && this.settingTab.containerEl && this.settingTab.containerEl.isConnected) {
+      this.settingTab.display();
+    }
+    new Notice("Typewriter Prelude \u5DF2\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E");
   }
   async toggleMode() {
     this.settings.enabled = !this.settings.enabled;
     if (!this.settings.enabled) this.audio.stopTelegraph();
     await this.saveSettings();
-    new Notice(this.settings.enabled ? "Typewriter Prelude \u5DF2\u5F00\u542F" : "Typewriter Prelude \u5DF2\u5173\u95ED");
+    new Notice(
+      this.settings.enabled ? "Typewriter Prelude \u5DF2\u5F00\u542F" : "Typewriter Prelude \u5DF2\u5173\u95ED"
+    );
     if (this.settings.enabled) this.scheduleCursorSync(true);
   }
+  getFirstRoomForMachineStyle(style) {
+    const s = this.settings || {};
+    const setMode = s.braunLightSet || "auto";
+    const useBraun = setMode === "braun" || setMode === "auto" && style === "braun";
+    return useBraun ? "braun-cobalt" : "paper-and-ink";
+  }
+  async applyMachineStyleChange(next, { showNotice = false } = {}) {
+    const s = this.settings;
+    const wasLit = !!s.lighting || !!this._relightAfterMachineSwap;
+    const mode = this.lighting ? this.lighting.getLightSource() : s.lightSource || "carriage";
+    const firstRoom = this.getFirstRoomForMachineStyle(next);
+    s.machineStyle = next;
+    s.room = firstRoom;
+    if (wasLit && mode === "carriage") {
+      s.lighting = false;
+      this._relightAfterMachineSwap = true;
+      this._relightTargetRoom = firstRoom;
+    } else {
+      this._relightAfterMachineSwap = false;
+      this._relightTargetRoom = null;
+      s.lighting = wasLit;
+    }
+    this.syncVoiceForMachineStyle(next);
+    await this.saveSettings();
+    const activeStage = this.activeStage();
+    if (this._relightAfterMachineSwap && (!activeStage || activeStage.isReading || !activeStage.pendingMachine)) {
+      this._relightAfterMachineSwap = false;
+      s.room = this._relightTargetRoom || firstRoom;
+      this._relightTargetRoom = null;
+      s.lighting = true;
+      await this.saveSettings();
+    }
+    if (this.settingTab && this.settingTab.containerEl && this.settingTab.containerEl.isConnected) {
+      this.settingTab.display();
+    }
+    if (showNotice) {
+      new Notice(
+        "\u5DF2\u5207\u6362\u6253\u5B57\u673A\uFF1A" + (next === "braun" ? "\u535A\u6717\u7535\u5668" : "\u590D\u53E4\u673A\u68B0")
+      );
+    }
+  }
+  async cycleMachineStyle() {
+    const s = this.settings;
+    const next = (s.machineStyle || "classic") === "braun" ? "classic" : "braun";
+    await this.applyMachineStyleChange(next, { showNotice: true });
+  }
   async toggleLamp() {
+    this._relightAfterMachineSwap = false;
+    this._relightTargetRoom = null;
     this.settings.lighting = !this.settings.lighting;
     try {
       this.audio.play("switch", false, this.activeStage()?.pan() || 0);
@@ -24322,16 +29191,461 @@ var TypewriterNocturnePlugin = class extends Plugin {
     }
     await this.saveSettings();
   }
+  syncVoiceForMachineStyle(style) {
+    const s = this.settings;
+    if (s.voice === "telegraph") return;
+    if (style === "braun") {
+      if (s.voice !== "braun") this._lastClassicVoice = s.voice;
+      s.voice = "braun";
+    } else if (s.voice === "braun") {
+      s.voice = this._lastClassicVoice || "whisper";
+    }
+  }
+  getExistingSixPresets() {
+    if (typeof ROOMS === "undefined" || !ROOMS) return [];
+    return Object.entries(ROOMS).slice(0, 6).map(([id, cfg]) => ({
+      id,
+      name: cfg && cfg.name || id,
+      lamp: cfg && cfg.lamp || "#ffd29a"
+    }));
+  }
+  ensureLampHoverToolbar() {
+    if (this._lampHoverEl && this._lampHoverEl.isConnected)
+      return this._lampHoverEl;
+    const bar = document.createElement("div");
+    bar.className = "tn-lamp-hover-toolbar";
+    bar.style.cssText = [
+      "position:fixed;",
+      "z-index:1000;",
+      "display:none;",
+      "flex-direction:column;",
+      "gap:7px;",
+      "padding:7px 8px;",
+      "border-radius:10px;",
+      "background:rgba(24,26,30,0.95);",
+      "border:1px solid rgba(214,178,106,0.34);",
+      "box-shadow:0 8px 24px rgba(0,0,0,0.45);",
+      "backdrop-filter:blur(8px);",
+      "color:#ece8de;",
+      "user-select:none;"
+    ].join("");
+    const row1 = document.createElement("div");
+    row1.style.cssText = "display:flex;align-items:center;gap:7px;";
+    const row2 = document.createElement("div");
+    row2.style.cssText = "display:flex;align-items:center;gap:7px;";
+    const makeSquareBtn = (title, svgMarkup) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = title;
+      b.setAttribute("aria-label", title);
+      b.innerHTML = svgMarkup;
+      b.style.cssText = [
+        "width:30px;",
+        "height:30px;",
+        "padding:0;",
+        "display:inline-flex;",
+        "align-items:center;",
+        "justify-content:center;",
+        "border-radius:7px;",
+        "border:1px solid rgba(255,255,255,0.12);",
+        "background:rgba(255,255,255,0.04);",
+        "color:#cfc9bc;",
+        "cursor:pointer;",
+        "flex-shrink:0;",
+        "transition:background 140ms ease,border-color 140ms ease,color 140ms ease,opacity 140ms ease;"
+      ].join("");
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      b.addEventListener("pointerenter", () => {
+        b.style.background = "rgba(214,178,106,0.18)";
+        b.style.borderColor = "rgba(214,178,106,0.48)";
+        b.style.color = "#f6e7c1";
+      });
+      b.addEventListener("pointerleave", () => {
+        this.refreshLampHoverDockState();
+      });
+      return b;
+    };
+    const modeDefs = [
+      {
+        id: "carriage",
+        title: "\u6587\u5B57\u805A\u7126",
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 4H8z"/><path d="M8 8l-4 11h16L16 8" fill="currentColor" fill-opacity="0.16"/><line x1="12" y1="11" x2="12" y2="17"/></svg>'
+      },
+      {
+        id: "desk-lamp",
+        title: "\u590D\u53E4\u53F0\u706F",
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-1.5-4h-11z"/><path d="M12 7V4h5v16"/><path d="M13 20h7"/></svg>'
+      },
+      {
+        id: "moonlight",
+        title: "\u7A97\u683C\u65E5\u5F71",
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>'
+      }
+    ];
+    this._lampModeBtns = /* @__PURE__ */ new Map();
+    for (const item of modeDefs) {
+      const b = makeSquareBtn(item.title, item.svg);
+      b.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await this.lighting.setLightSource(item.id, {
+          toggleRealisticLamp: true,
+          playSound: true
+        });
+      });
+      this._lampModeBtns.set(item.id, b);
+      row1.append(b);
+    }
+    this._lampPresetBtns = /* @__PURE__ */ new Map();
+    for (const preset of this.getExistingSixPresets()) {
+      const pb = document.createElement("button");
+      pb.type = "button";
+      pb.title = preset.name;
+      pb.setAttribute("aria-label", preset.name);
+      pb.innerHTML = `<span style="display:block;width:14px;height:14px;border-radius:4px;background:${preset.lamp};box-shadow:0 0 8px ${preset.lamp}66;"></span>`;
+      pb.style.cssText = [
+        "width:30px;",
+        "height:30px;",
+        "padding:0;",
+        "display:inline-flex;",
+        "align-items:center;",
+        "justify-content:center;",
+        "border-radius:7px;",
+        "border:1px solid rgba(255,255,255,0.12);",
+        "background:rgba(255,255,255,0.04);",
+        "cursor:pointer;",
+        "flex-shrink:0;",
+        "transition:background 140ms ease,border-color 140ms ease;"
+      ].join("");
+      pb.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      pb.addEventListener("pointerenter", () => {
+        pb.style.background = "rgba(255,255,255,0.14)";
+        pb.style.borderColor = preset.lamp;
+      });
+      pb.addEventListener("pointerleave", () => {
+        this.refreshLampHoverDockState();
+      });
+      pb.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await this.lighting.setRoom(preset.id, { playSound: true });
+      });
+      this._lampPresetBtns.set(preset.id, pb);
+      row2.append(pb);
+    }
+    if (!document.getElementById("tn-lamp-hover-slider-style")) {
+      const styleEl = document.createElement("style");
+      styleEl.id = "tn-lamp-hover-slider-style";
+      styleEl.textContent = [
+        ".tn-lamp-brightness-range{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:999px;outline:none;cursor:pointer;background:linear-gradient(90deg,#d6b26a var(--tn-pct,78%),rgba(255,255,255,0.16) var(--tn-pct,78%));}",
+        ".tn-lamp-brightness-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#ffe7b3;border:1.5px solid #c99d4c;box-shadow:0 0 6px rgba(214,178,106,0.65);cursor:pointer;transition:transform 120ms ease;}",
+        ".tn-lamp-brightness-range::-webkit-slider-thumb:hover{transform:scale(1.15);}",
+        "body.tn-lamp-popover-open .tooltip{display:none!important;opacity:0!important;visibility:hidden!important;}"
+      ].join("");
+      document.head.appendChild(styleEl);
+    }
+    const row3 = document.createElement("div");
+    row3.style.cssText = "display:flex;align-items:center;gap:7px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);";
+    const sunIcon = document.createElement("span");
+    sunIcon.title = "\u706F\u5149\u4EAE\u5EA6";
+    sunIcon.style.cssText = "display:inline-flex;align-items:center;justify-content:center;color:#d6b26a;opacity:0.9;flex-shrink:0;";
+    sunIcon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = "10";
+    range.max = "100";
+    range.step = "1";
+    range.className = "tn-lamp-brightness-range";
+    range.setAttribute("aria-label", "\u706F\u5149\u4EAE\u5EA6");
+    const initVal = this.lighting ? this.lighting.getIntensity() : clamp(Math.round(Number(this.settings?.lightIntensity ?? 80)), 10, 100);
+    range.value = String(initVal);
+    range.style.setProperty("--tn-pct", (initVal - 10) / 90 * 100 + "%");
+    const valLabel = document.createElement("span");
+    valLabel.style.cssText = "font-size:11px;font-variant-numeric:tabular-nums;color:#dfd7c6;min-width:30px;text-align:right;flex-shrink:0;";
+    valLabel.textContent = initVal + "%";
+    range.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+    range.addEventListener("input", async (e) => {
+      e.stopPropagation();
+      const v = Number(range.value);
+      range.style.setProperty("--tn-pct", (v - 10) / 90 * 100 + "%");
+      valLabel.textContent = v + "%";
+      if (this.lighting) {
+        await this.lighting.setIntensity(v);
+      }
+    });
+    this._lampBrightnessInput = range;
+    this._lampBrightnessVal = valLabel;
+    row3.append(sunIcon, range, valLabel);
+    bar.append(row1, row2, row3);
+    bar.addEventListener("pointerenter", () => {
+      this.clearLampHoverTimer();
+    });
+    bar.addEventListener("pointerleave", () => {
+      this.scheduleHideLampHoverToolbar();
+    });
+    document.body.append(bar);
+    this._lampHoverEl = bar;
+    return bar;
+  }
+  getActiveLampMode() {
+    return this.lighting ? this.lighting.getLightSource() : "desk-lamp";
+  }
+  refreshLampHoverDockState() {
+    if (!this._lampModeBtns) return;
+    const currentMode = this.getActiveLampMode();
+    const isLampHidden = this.settings && this.settings.realisticDeskLamp === false;
+    for (const [id, b] of this._lampModeBtns.entries()) {
+      const selected = id === currentMode;
+      if (id === "desk-lamp") {
+        b.title = selected ? isLampHidden ? "\u590D\u53E4\u53F0\u706F\uFF08\u5F53\u524D\u62DF\u771F\u590D\u53E4\u53F0\u706F\u5DF2\u9690\u85CF\uFF0C\u70B9\u51FB\u6062\u590D\u663E\u793A\uFF09" : "\u590D\u53E4\u53F0\u706F\uFF08\u70B9\u51FB\u9690\u85CF\u62DF\u771F\u590D\u53E4\u53F0\u706F\uFF0C\u4FDD\u7559\u706F\u5149\uFF09" : "\u5207\u6362\u5230\u590D\u53E4\u53F0\u706F\u6A21\u5F0F";
+        b.setAttribute("aria-label", b.title);
+        b.style.opacity = selected && isLampHidden ? "0.58" : "1";
+      }
+      b.style.background = selected ? "rgba(214,178,106,0.26)" : "rgba(255,255,255,0.04)";
+      b.style.borderColor = selected ? "rgba(214,178,106,0.68)" : "rgba(255,255,255,0.12)";
+      b.style.color = selected ? "#ffe9b8" : "#bfb9ac";
+      b.style.boxShadow = selected ? "inset 0 0 0 1px rgba(214,178,106,0.22)" : "none";
+    }
+    if (this._lampPresetBtns) {
+      const curRoom = this.settings && this.settings.room;
+      const anchorLeaf = this._activeLampLeaf || this._hoveredLampLeaf || this.app.workspace.activeLeaf;
+      const anchorStage = anchorLeaf ? this.stages.get(anchorLeaf) : null;
+      const isReadingCtx = anchorStage ? !!anchorStage.isReading : anchorLeaf && anchorLeaf.view && typeof anchorLeaf.view.getMode === "function" && anchorLeaf.view.getMode() === "preview";
+      const allowedIds = this.lighting ? this.lighting.getAllowedRoomIds(isReadingCtx) : [
+        "paper-and-ink",
+        "midnight-study",
+        "moonlit-poetry",
+        "braun-cobalt",
+        "braun-mercury",
+        "braun-amber-orange"
+      ];
+      const allowedSet = new Set(allowedIds);
+      for (const [id, pb] of this._lampPresetBtns.entries()) {
+        const visible = allowedSet.has(id);
+        pb.style.display = visible ? "inline-flex" : "none";
+        if (!visible) continue;
+        const activePreset = id === curRoom;
+        const cfg = typeof ROOMS !== "undefined" && ROOMS[id] || null;
+        const hex = cfg && cfg.lamp || "#ffd29a";
+        pb.style.background = activePreset ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.04)";
+        pb.style.borderColor = activePreset ? hex : "rgba(255,255,255,0.12)";
+        pb.style.boxShadow = activePreset ? "0 0 0 1px " + hex + ", 0 0 10px " + hex + "55" : "none";
+      }
+    }
+    if (this._lampBrightnessInput) {
+      const curIntensity = this.lighting ? this.lighting.getIntensity() : clamp(
+        Math.round(Number(this.settings?.lightIntensity ?? 80)),
+        10,
+        100
+      );
+      this._lampBrightnessInput.value = String(curIntensity);
+      this._lampBrightnessInput.style.setProperty(
+        "--tn-pct",
+        (curIntensity - 10) / 90 * 100 + "%"
+      );
+      if (this._lampBrightnessVal)
+        this._lampBrightnessVal.textContent = curIntensity + "%";
+    }
+  }
+  clearLampHoverTimer() {
+    if (this._lampHoverTimer) {
+      clearTimeout(this._lampHoverTimer);
+      this._lampHoverTimer = null;
+    }
+    if (this._lampOpenDelayTimer) {
+      clearTimeout(this._lampOpenDelayTimer);
+      this._lampOpenDelayTimer = null;
+    }
+  }
+  hideLampHoverToolbarNow() {
+    this.clearLampHoverTimer();
+    document.body.classList.remove("tn-lamp-popover-open");
+    if (this._lampHoverEl) this._lampHoverEl.style.display = "none";
+  }
+  isPointerStillOnLampBtn(btn) {
+    if (!btn || !btn.isConnected) return false;
+    try {
+      if (typeof btn.matches === "function" && btn.matches(":hover"))
+        return true;
+    } catch (_) {
+    }
+    const pt = this._lastPointerPos;
+    if (!pt) return false;
+    const r = btn.getBoundingClientRect();
+    return pt.x >= r.left - 2 && pt.x <= r.right + 2 && pt.y >= r.top - 2 && pt.y <= r.bottom + 2;
+  }
+  openLampHoverToolbarImmediately(anchorBtn, leaf) {
+    if (!anchorBtn || !anchorBtn.isConnected) return;
+    if (!this.settings || !this.settings.enabled || !this.settings.lighting) {
+      this.hideLampHoverToolbarNow();
+      return;
+    }
+    this._activeLampLeaf = leaf || null;
+    if (this._lampHoverTimer) {
+      clearTimeout(this._lampHoverTimer);
+      this._lampHoverTimer = null;
+    }
+    if (this._lampOpenDelayTimer) {
+      clearTimeout(this._lampOpenDelayTimer);
+      this._lampOpenDelayTimer = null;
+    }
+    const bar = this.ensureLampHoverToolbar();
+    this.refreshLampHoverDockState();
+    document.body.classList.add("tn-lamp-popover-open");
+    document.querySelectorAll(".tooltip").forEach((el) => el.remove());
+    bar.style.display = "flex";
+    const r = anchorBtn.getBoundingClientRect();
+    const bw = bar.offsetWidth || 226;
+    const left = Math.max(
+      8,
+      Math.min(window.innerWidth - bw - 8, r.left + r.width * 0.5 - bw * 0.5)
+    );
+    const top = Math.min(window.innerHeight - 122, r.bottom + 6);
+    bar.style.left = `${Math.round(left)}px`;
+    bar.style.top = `${Math.round(top)}px`;
+  }
+  scheduleLampHoverToolbar(anchorBtn, leaf) {
+    if (!anchorBtn || !anchorBtn.isConnected) return;
+    this._hoveredLampBtn = anchorBtn;
+    this._hoveredLampLeaf = leaf || null;
+    if (!this.settings || !this.settings.enabled || !this.settings.lighting) {
+      this.hideLampHoverToolbarNow();
+      return;
+    }
+    if (this._lampHoverTimer) {
+      clearTimeout(this._lampHoverTimer);
+      this._lampHoverTimer = null;
+    }
+    if (this._lampOpenDelayTimer) {
+      clearTimeout(this._lampOpenDelayTimer);
+      this._lampOpenDelayTimer = null;
+    }
+    this._lampOpenDelayTimer = setTimeout(() => {
+      this._lampOpenDelayTimer = null;
+      if (!this.settings || !this.settings.enabled || !this.settings.lighting)
+        return;
+      if (!anchorBtn.isConnected || !this.isPointerStillOnLampBtn(anchorBtn))
+        return;
+      this.openLampHoverToolbarImmediately(anchorBtn, leaf);
+    }, 500);
+  }
+  showLampHoverToolbar(anchorBtn, leaf) {
+    this.scheduleLampHoverToolbar(anchorBtn, leaf);
+  }
+  syncLampHoverWhenLightStateChanges() {
+    if (!this.settings || !this.settings.enabled || !this.settings.lighting) {
+      this.hideLampHoverToolbarNow();
+      return;
+    }
+    let targetBtn = this._hoveredLampBtn;
+    let targetLeaf = this._hoveredLampLeaf;
+    if (!targetBtn || !targetBtn.isConnected || !this.isPointerStillOnLampBtn(targetBtn)) {
+      targetBtn = null;
+      targetLeaf = null;
+      if (this.lampButtons) {
+        for (const [lf, b] of this.lampButtons.entries()) {
+          if (b && b.isConnected && this.isPointerStillOnLampBtn(b)) {
+            targetBtn = b;
+            targetLeaf = lf;
+            break;
+          }
+        }
+      }
+    }
+    if (targetBtn) {
+      this._hoveredLampBtn = targetBtn;
+      this._hoveredLampLeaf = targetLeaf;
+      this.scheduleLampHoverToolbar(targetBtn, targetLeaf);
+    }
+  }
+  scheduleHideLampHoverToolbar() {
+    if (this._lampOpenDelayTimer) {
+      clearTimeout(this._lampOpenDelayTimer);
+      this._lampOpenDelayTimer = null;
+    }
+    if (this._lampHoverTimer) {
+      clearTimeout(this._lampHoverTimer);
+      this._lampHoverTimer = null;
+    }
+    this._lampHoverTimer = setTimeout(() => {
+      this._lampHoverTimer = null;
+      document.body.classList.remove("tn-lamp-popover-open");
+      if (this._lampHoverEl) this._lampHoverEl.style.display = "none";
+    }, 120);
+  }
+  bindLampHoverToolbar(btn, leaf) {
+    if (!this._lampPointerTrackBound) {
+      this._lampPointerTrackBound = true;
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          this._lastPointerPos = { x: e.clientX, y: e.clientY };
+        },
+        { passive: true }
+      );
+    }
+    if (!btn || btn.dataset.tnHoverBound === "1") return;
+    btn.dataset.tnHoverBound = "1";
+    btn.removeAttribute("aria-label");
+    btn.removeAttribute("title");
+    const blockNativeTooltip = (e) => {
+      if (this.settings && this.settings.enabled && this.settings.lighting) {
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === "function")
+          e.stopImmediatePropagation();
+      }
+    };
+    btn.addEventListener("mouseover", blockNativeTooltip, true);
+    btn.addEventListener("mouseenter", blockNativeTooltip, true);
+    btn.addEventListener("pointerenter", (e) => {
+      this._lastPointerPos = { x: e.clientX, y: e.clientY };
+      this.scheduleLampHoverToolbar(btn, leaf);
+    });
+    btn.addEventListener("pointerleave", () => {
+      if (this._hoveredLampBtn === btn) {
+        this._hoveredLampBtn = null;
+        this._hoveredLampLeaf = null;
+      }
+      this.scheduleHideLampHoverToolbar();
+    });
+    btn.addEventListener("click", () => {
+      setTimeout(() => {
+        this.syncLampHoverWhenLightStateChanges();
+      }, 0);
+    });
+  }
+  destroyLampHoverToolbar() {
+    this.clearLampHoverTimer();
+    document.body.classList.remove("tn-lamp-popover-open");
+    this._hoveredLampBtn = null;
+    this._hoveredLampLeaf = null;
+    if (this._lampHoverEl) {
+      this._lampHoverEl.remove();
+      this._lampHoverEl = null;
+      this._lampModeBtns = null;
+      this._lampPresetBtns = null;
+      this._lampBrightnessInput = null;
+      this._lampBrightnessVal = null;
+    }
+    const styleEl = document.getElementById("tn-lamp-hover-slider-style");
+    if (styleEl) styleEl.remove();
+  }
   async toggleSound() {
     this.settings.sound = !this.settings.sound;
     if (this.settings.sound) this.audio.unlock();
     else this.audio.stopTelegraph();
     await this.saveSettings();
-    new Notice(this.settings.sound ? "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F" : "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED");
-  }
-  async toggleFocus() {
-    this.settings.focusLine = !this.settings.focusLine;
-    await this.saveSettings();
+    new Notice(
+      this.settings.sound ? "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F" : "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED"
+    );
   }
   getMarkdownLeaves() {
     return this.app.workspace.getLeavesOfType("markdown");
@@ -24348,23 +29662,56 @@ var TypewriterNocturnePlugin = class extends Plugin {
   }
   isInsideActiveEditor(event) {
     const cm = this.getCM(this.getActiveView());
-    return !!(cm && cm.dom && event && event.target && (cm.dom === event.target || cm.dom.contains(event.target)));
+    const content = cm && cm.contentDOM;
+    return !!(content && event && event.target && (content === event.target || content.contains(event.target)));
   }
   activeStage() {
     const leaf = this.app.workspace.activeLeaf;
     return leaf ? this.stages.get(leaf) || null : null;
   }
+  syncMachineStyleButton(leaf, isReading) {
+    if (!leaf || !leaf.view || typeof leaf.view.addAction !== "function")
+      return;
+    let btn = this.modeToggleButtons.get(leaf);
+    if (!btn || !btn.isConnected) {
+      btn = leaf.view.addAction(
+        "type",
+        "\u5207\u6362\u6253\u5B57\u673A\u6837\u5F0F",
+        () => this.cycleMachineStyle()
+      );
+      btn.addClass("tn-machine-style-action");
+      applyTypewriterOutlineIcon(btn);
+      this.modeToggleButtons.set(leaf, btn);
+    } else if (!btn.querySelector("svg")) {
+      applyTypewriterOutlineIcon(btn);
+    }
+    const show = !!this.settings.enabled && !isReading;
+    const isBraun = (this.settings.machineStyle || "classic") === "braun";
+    btn.style.display = show ? "" : "none";
+    btn.toggleClass("is-active", show && isBraun);
+    btn.setAttr(
+      "aria-label",
+      isBraun ? "\u5207\u6362\u4E3A\u590D\u53E4\u673A\u68B0\u6253\u5B57\u673A" : "\u5207\u6362\u4E3A\u535A\u6717\u7535\u5668\u6253\u5B57\u673A"
+    );
+  }
   syncLampButton(leaf) {
-    if (!leaf || !leaf.view || typeof leaf.view.addAction !== "function") return;
+    if (!leaf || !leaf.view || typeof leaf.view.addAction !== "function")
+      return;
     let btn = this.lampButtons.get(leaf);
     if (!btn || !btn.isConnected) {
-      btn = leaf.view.addAction("lightbulb", "\u5207\u6362\u706F\u5149", () => this.toggleLamp());
+      btn = leaf.view.addAction("lightbulb", "", () => this.toggleLamp());
       btn.addClass("tn-lamp-action");
       this.lampButtons.set(leaf, btn);
+      this.bindLampHoverToolbar(btn, leaf);
     }
     const isOn = this.settings.enabled && this.settings.lighting;
     btn.toggleClass("is-active", isOn);
-    btn.setAttr("aria-label", isOn ? "\u5173\u95ED\u706F\u5149" : "\u5F00\u542F\u706F\u5149");
+    if (isOn) {
+      btn.removeAttribute("aria-label");
+      btn.removeAttribute("title");
+    } else {
+      btn.setAttr("aria-label", "\u5F00\u542F\u706F\u5149");
+    }
     btn.style.display = this.settings.enabled ? "" : "none";
   }
   refreshViews() {
@@ -24378,6 +29725,12 @@ var TypewriterNocturnePlugin = class extends Plugin {
         this.stages.delete(leaf);
       }
     }
+    for (const [leaf, btn] of this.modeToggleButtons) {
+      if (!alive.has(leaf) || !leaf.view || !leaf.view.containerEl.isConnected) {
+        btn.remove();
+        this.modeToggleButtons.delete(leaf);
+      }
+    }
     for (const [leaf, btn] of this.lampButtons) {
       if (!alive.has(leaf) || !leaf.view || !leaf.view.containerEl.isConnected) {
         btn.remove();
@@ -24388,6 +29741,8 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const paper = PAPERS[this.settings.paper] || PAPERS.parchment;
     for (const leaf of leaves) {
       if (!leaf.view || !leaf.view.containerEl) continue;
+      const __isReadingForBtn = typeof leaf.view.getMode === "function" && leaf.view.getMode() === "preview";
+      this.syncMachineStyleButton(leaf, __isReadingForBtn);
       this.syncLampButton(leaf);
       const host = leaf.view.containerEl;
       host.classList.toggle("tn-view-active", this.settings.enabled);
@@ -24417,6 +29772,25 @@ var TypewriterNocturnePlugin = class extends Plugin {
       stage.setActive(true);
       this.stages.set(leaf, stage);
       stage.update(this.settings);
+      if (stage.deskLamp && this.settings.enabled) {
+        stage.renderLight();
+      }
+    }
+    if (this.settings.enabled && this.lighting && typeof this.lighting.ensureRoomCompatibleForEdit === "function") {
+      const activeView = this.getActiveView();
+      const curIsReading = activeView && typeof activeView.getMode === "function" && activeView.getMode() === "preview";
+      if (!curIsReading && this.lighting.ensureRoomCompatibleForEdit()) {
+        this.saveData(this.settings).catch(() => {
+        });
+        for (const st of this.stages.values()) {
+          if (st && !st.destroyed) {
+            st.update(this.settings);
+            st.renderLight();
+            st.renderRail();
+          }
+        }
+      }
+      this.lighting.syncUI();
     }
     this.updateStatus();
     if (this.settings.enabled) this.scheduleCursorSync(true);
@@ -24429,7 +29803,9 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const isSpace = event.key === " " || event.code === "Space";
     const isBackspace = event.key === "Backspace" || event.code === "Backspace";
     const isDelete = event.key === "Delete" || event.code === "Delete";
-    const isImeTextKey = event.key && event.key.length === 1 && event.key !== " " || /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|NumpadAdd|NumpadSubtract|NumpadDivide|NumpadDecimal|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Backquote|Comma|Period|Slash|IntlRo|IntlYen)$/.test(event.code || "");
+    const isImeTextKey = event.key && event.key.length === 1 && event.key !== " " || /^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|NumpadAdd|NumpadSubtract|NumpadDivide|NumpadDecimal|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Backquote|Comma|Period|Slash|IntlRo|IntlYen)$/.test(
+      event.code || ""
+    );
     const isComposing = event.isComposing || this.isComposingText || event.key === "Process" && /^(Key[A-Z]|Digit[0-9])$/.test(event.code || "");
     const char = resolveTelegraphChar(event);
     if (isComposing) {
@@ -24502,26 +29878,31 @@ var TypewriterNocturnePlugin = class extends Plugin {
       });
       this.frames.add(id);
     };
-    add(() => add(() => {
-      const shouldRecenter = this.pendingCaretRecenter;
-      this.pendingCaretRecenter = false;
-      this.alignmentScheduled = false;
-      this.syncCaret(shouldRecenter);
-    }));
+    add(
+      () => add(() => {
+        const shouldRecenter = this.pendingCaretRecenter;
+        this.pendingCaretRecenter = false;
+        this.alignmentScheduled = false;
+        this.syncCaret(shouldRecenter);
+      })
+    );
   }
   syncCaret(recenter) {
     if (!this.settings.enabled) return;
     const view = this.getActiveView();
     const cm = this.getCM(view);
     const leaf = this.app.workspace.activeLeaf;
-    if (!cm || !cm.scrollDOM || !cm.state || !cm.state.selection || !leaf) return;
+    if (!cm || !cm.scrollDOM || !cm.state || !cm.state.selection || !leaf)
+      return;
     const source = view.containerEl.querySelector(".markdown-source-view");
     if (!source) return;
     const stage = this.stages.get(leaf);
     if (!stage) return;
     try {
-      const pos = cm.state.selection.main.head;
-      const initialCaret = cm.coordsAtPos(pos);
+      const sel = cm.state.selection.main;
+      const pos = sel.head;
+      const assoc = sel.assoc || 1;
+      const initialCaret = cm.coordsAtPos(pos, assoc);
       if (!initialCaret) return;
       const viewport = cm.scrollDOM.getBoundingClientRect();
       const editorRect = cm.dom.getBoundingClientRect();
@@ -24531,10 +29912,13 @@ var TypewriterNocturnePlugin = class extends Plugin {
       const target = Math.min(requestedTarget, paperTarget);
       const delta = y - target;
       if (recenter && Math.abs(delta) > 1.25) {
-        const max = Math.max(0, cm.scrollDOM.scrollHeight - cm.scrollDOM.clientHeight);
+        const max = Math.max(
+          0,
+          cm.scrollDOM.scrollHeight - cm.scrollDOM.clientHeight
+        );
         cm.scrollDOM.scrollTop = clamp(cm.scrollDOM.scrollTop + delta, 0, max);
       }
-      const caret = cm.coordsAtPos(pos) || initialCaret;
+      const caret = cm.coordsAtPos(pos, assoc) || initialCaret;
       const x = (caret.left + caret.right) * 0.5 - editorRect.left;
       const caretBottom = caret.bottom - editorRect.top;
       stage.setCursor(x, caretBottom, Math.max(1, caret.bottom - caret.top));
@@ -24551,6 +29935,8 @@ var NocturneStage = class {
     this.isReading = isReading;
     this.active = true;
     this.destroyed = false;
+    this.backdropCanvas = document.createElement("canvas");
+    this.backdropCanvas.className = "tn-backdrop-layer";
     this.paperCanvas = document.createElement("canvas");
     this.paperCanvas.className = "tn-paper-layer";
     this.lightCanvas = document.createElement("canvas");
@@ -24560,31 +29946,319 @@ var NocturneStage = class {
     this.machineCanvas = document.createElement("canvas");
     this.machineCanvas.className = "tn-machine-layer";
     this.machineCanvas.style.visibility = "hidden";
-    this.cursor = { x: editor.clientWidth * 0.5, y: editor.clientHeight * 0.44, lineHeight: 20 };
+    this.cursor = {
+      x: editor.clientWidth * 0.5,
+      y: editor.clientHeight * 0.44,
+      lineHeight: 20
+    };
     this.railPulse = 0;
     this.machineReady = false;
     this.machineAttempted = false;
     this.machineSpool = 0;
     this.machineSway = 0;
     this.platenTurn = 0;
-    this.source.append(this.paperCanvas, this.lightCanvas, this.railCanvas, this.machineCanvas);
+    this.source.append(
+      this.backdropCanvas,
+      this.paperCanvas,
+      this.lightCanvas,
+      this.railCanvas,
+      this.machineCanvas
+    );
+    this.paperBackdrop = new PaperBackdropLayer(this.backdropCanvas);
     this.paperLight = PaperLight.create(this.paperCanvas, () => {
       if (!this.destroyed) this.renderLight();
     });
     this.glowLayer = new GlowLayer(this.lightCanvas);
     this.source.classList.add("tn-nocturne-active");
     this.source.classList.toggle("tn-reading-mode", this.isReading);
+    this.deskLamp = new VictorianDeskLamp({
+      host: leaf.view.containerEl,
+      editor: this.editor,
+      isReading: this.isReading,
+      getLampButton: () => plugin.lampButtons.get(leaf),
+      getPaperBounds: () => {
+        if (!this.machineLayout || !this.editor) return null;
+        const edRect = this.editor.getBoundingClientRect();
+        const hostRect = leaf.view.containerEl.getBoundingClientRect();
+        const s = this.machineLayout.sheet;
+        const ox = edRect.left - hostRect.left;
+        const oy = edRect.top - hostRect.top;
+        return {
+          left: ox + Math.max(0, s.x),
+          right: ox + Math.min(this.machineLayout.width, s.x + s.width),
+          top: oy + Math.max(0, s.y),
+          bottom: oy + Math.min(this.machineLayout.height, s.y + s.height)
+        };
+      },
+      getBottomLimit: () => {
+        if (this.isReading || !this.machineLayout || !this.editor) return null;
+        const edRect = this.editor.getBoundingClientRect();
+        const hostRect = leaf.view.containerEl.getBoundingClientRect();
+        return edRect.top - hostRect.top + this.machineLayout.bailY;
+      },
+      getMemory: () => plugin.deskLampMemory,
+      setMemory: (pos) => {
+        plugin.deskLampMemory = pos;
+      },
+      onMove: () => this.renderLight()
+    });
+    this.focusTracker = this.isReading ? new ReadingFocusTracker({
+      sourceEl: this.source,
+      isReducedMotion: () => !!(this.plugin && this.plugin.settings && this.plugin.settings.reducedMotion),
+      onUpdate: () => {
+        if (this.destroyed || !this.active) return;
+        this.lastDust = performance.now();
+        this.renderLight();
+      }
+    }) : null;
     const cm = this.isReading ? null : plugin.getCM(leaf.view);
     this.scrollDOM = cm && cm.scrollDOM;
-    this.scrollHandler = () => plugin.scheduleCursorSync(false);
-    if (this.scrollDOM) this.scrollDOM.addEventListener("scroll", this.scrollHandler, { passive: true });
-    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.scrollHandler = () => {
+      if (!this.isReading && this.plugin.settings.enabled) {
+        if (!this._scrollLightRaf) {
+          this._scrollLightRaf = requestAnimationFrame(() => {
+            this._scrollLightRaf = 0;
+            if (!this.destroyed && this.active) this.renderLight();
+          });
+        }
+      }
+      plugin.scheduleCursorSync(false);
+    };
+    if (this.scrollDOM)
+      this.scrollDOM.addEventListener("scroll", this.scrollHandler, {
+        passive: true
+      });
+    this.machinePointerDown = (e) => this.onMachinePointerDown(e);
+    this.machinePointerMove = (e) => this.onMachinePointerMove(e);
+    this.source.addEventListener("pointerdown", this.machinePointerDown, true);
+    this.machineMouseDownBlock = (e) => {
+      if (e.button !== 0) return;
+      if (this.isInMachineInteractionZone && this.isInMachineInteractionZone(e.clientX, e.clientY)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === "function")
+          e.stopImmediatePropagation();
+      }
+    };
+    this.source.addEventListener("mousedown", this.machineMouseDownBlock, true);
+    this.source.addEventListener("pointermove", this.machinePointerMove, {
+      passive: true
+    });
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this._modeTransitioning) return;
+      if (this._suppressInitialResize) return;
+      this.resize();
+    });
     this.resizeObserver.observe(this.editor);
-    this.resize();
-    this.update(plugin.settings);
+    this._suppressInitialResize = true;
+    requestAnimationFrame(() => {
+      if (this.destroyed) return;
+      this._suppressInitialResize = false;
+      this.resize();
+      this.update(plugin.settings);
+    });
+  }
+  clearModeAnimTimers() {
+    if (this._modeAnimRaf1) {
+      cancelAnimationFrame(this._modeAnimRaf1);
+      this._modeAnimRaf1 = 0;
+    }
+    if (this._modeAnimRaf2) {
+      cancelAnimationFrame(this._modeAnimRaf2);
+      this._modeAnimRaf2 = 0;
+    }
+    if (this._modeAnimTimer) {
+      clearTimeout(this._modeAnimTimer);
+      this._modeAnimTimer = null;
+    }
+    if (this._modeExitTimer) {
+      clearTimeout(this._modeExitTimer);
+      this._modeExitTimer = null;
+    }
+  }
+  _getExitOverlayHost() {
+    const container = this.leaf && this.leaf.view && this.leaf.view.containerEl;
+    if (!container) return null;
+    const vc = container.querySelector(".view-content");
+    if (vc && vc.isConnected) {
+      try {
+        if (getComputedStyle(vc).position !== "static") return vc;
+      } catch (_) {
+        return vc;
+      }
+    }
+    return container.isConnected ? container : null;
+  }
+  _cacheExitOverlayRect(editorRect) {
+    if (this.isReading || !editorRect || editorRect.width < 10 || editorRect.height < 10)
+      return;
+    const host = this._getExitOverlayHost();
+    if (!host) return;
+    const hostRect = host.getBoundingClientRect();
+    if (hostRect.width < 10 || hostRect.height < 10) return;
+    this._exitOverlayRect = {
+      left: editorRect.left - hostRect.left,
+      top: editorRect.top - hostRect.top,
+      width: editorRect.width,
+      height: editorRect.height
+    };
+  }
+  _resolveMachineDropDistance(canvas) {
+    if (this.machineLayout && Number.isFinite(this.machineLayout.machineHeight) && this.machineLayout.machineHeight > 0) {
+      return Math.round(this.machineLayout.machineHeight + 32);
+    }
+    try {
+      const varVal = parseFloat(
+        getComputedStyle(this.source).getPropertyValue("--tn-machine-height")
+      );
+      if (Number.isFinite(varVal) && varVal > 0) return Math.round(varVal + 32);
+    } catch (_) {
+    }
+    const rectH = canvas && typeof canvas.getBoundingClientRect === "function" ? canvas.getBoundingClientRect().height : 0;
+    return Math.round((rectH > 40 ? rectH : 220) + 32);
+  }
+  restoreMachineCanvasHost() {
+    const canvas = this.machineCanvas;
+    if (!canvas) return;
+    if (this._exitSavedStyle) {
+      const saved = this._exitSavedStyle;
+      this._exitSavedStyle = null;
+      canvas.style.position = saved.position;
+      canvas.style.left = saved.left;
+      canvas.style.top = saved.top;
+      canvas.style.right = saved.right;
+      canvas.style.bottom = saved.bottom;
+      canvas.style.width = saved.width;
+      canvas.style.height = saved.height;
+      canvas.style.zIndex = saved.zIndex;
+      canvas.style.pointerEvents = saved.pointerEvents;
+    }
+    canvas.style.transition = "";
+    canvas.style.transform = "";
+    canvas.style.willChange = "";
+    if (this._machineCanvasReparented) {
+      this._machineCanvasReparented = false;
+      if (this.source && this.source.isConnected && canvas.parentElement !== this.source) {
+        this.source.appendChild(canvas);
+      }
+    }
+  }
+  animateMachineExit() {
+    if (this.destroyed || this.isReading || !this.machineCanvas || !this.machineReady)
+      return;
+    if (this.plugin && this.plugin.settings && this.plugin.settings.reducedMotion) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      return;
+    }
+    const canvas = this.machineCanvas;
+    const overlayHost = this._getExitOverlayHost();
+    const overlayRect = this._exitOverlayRect;
+    const dropDistance = this._resolveMachineDropDistance(canvas);
+    const exitMs = 500;
+    this.clearModeAnimTimers();
+    this._modeTransitioning = true;
+    if (overlayHost && overlayRect && overlayRect.width > 10 && overlayRect.height > 10) {
+      if (!this._exitSavedStyle) {
+        this._exitSavedStyle = {
+          position: canvas.style.position,
+          left: canvas.style.left,
+          top: canvas.style.top,
+          right: canvas.style.right,
+          bottom: canvas.style.bottom,
+          width: canvas.style.width,
+          height: canvas.style.height,
+          zIndex: canvas.style.zIndex,
+          pointerEvents: canvas.style.pointerEvents
+        };
+      }
+      if (canvas.parentElement !== overlayHost) {
+        overlayHost.appendChild(canvas);
+        this._machineCanvasReparented = true;
+      }
+      canvas.style.position = "absolute";
+      canvas.style.left = `${overlayRect.left}px`;
+      canvas.style.top = `${overlayRect.top}px`;
+      canvas.style.right = "auto";
+      canvas.style.bottom = "auto";
+      canvas.style.width = `${overlayRect.width}px`;
+      canvas.style.height = `${overlayRect.height}px`;
+      canvas.style.zIndex = "25";
+      canvas.style.pointerEvents = "none";
+      canvas.style.visibility = "visible";
+    }
+    canvas.style.willChange = "transform";
+    canvas.style.transition = "none";
+    canvas.style.transform = "translate3d(0, 0, 0)";
+    try {
+      this.renderMachine();
+    } catch (_) {
+    }
+    this._modeAnimRaf1 = requestAnimationFrame(() => {
+      this._modeAnimRaf1 = 0;
+      if (this.destroyed || this.machineCanvas !== canvas) return;
+      try {
+        this.renderMachine();
+      } catch (_) {
+      }
+      void canvas.offsetHeight;
+      this._modeAnimRaf2 = requestAnimationFrame(() => {
+        this._modeAnimRaf2 = 0;
+        if (this.destroyed || this.machineCanvas !== canvas) return;
+        canvas.style.transition = `transform ${exitMs}ms cubic-bezier(0.22, 0.61, 0.36, 1)`;
+        canvas.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
+      });
+    });
+    this._modeExitTimer = setTimeout(() => {
+      this._modeExitTimer = null;
+      this._modeTransitioning = false;
+      if (this.destroyed || this.active || this.machineCanvas !== canvas)
+        return;
+      this.restoreMachineCanvasHost();
+    }, exitMs + 60);
+  }
+  animateMachineEnter() {
+    if (this.destroyed || this.isReading || !this.machineCanvas) return;
+    this.clearModeAnimTimers();
+    this.restoreMachineCanvasHost();
+    if (this.plugin && this.plugin.settings && this.plugin.settings.reducedMotion)
+      return;
+    const canvas = this.machineCanvas;
+    const dropDistance = this._resolveMachineDropDistance(canvas);
+    const enterMs = 500;
+    this._modeTransitioning = true;
+    canvas.style.willChange = "transform";
+    canvas.style.transition = "none";
+    canvas.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
+    this._modeAnimRaf1 = requestAnimationFrame(() => {
+      this._modeAnimRaf1 = 0;
+      if (this.destroyed || !this.active || this.machineCanvas !== canvas)
+        return;
+      void canvas.offsetHeight;
+      canvas.style.transition = `transform ${enterMs}ms cubic-bezier(0.18, 0.9, 0.28, 1)`;
+      canvas.style.transform = "translate3d(0, 0, 0)";
+      this._modeAnimTimer = setTimeout(() => {
+        this._modeAnimTimer = null;
+        this._modeTransitioning = false;
+        if (this.destroyed || this.machineCanvas !== canvas) return;
+        canvas.style.transition = "";
+        canvas.style.transform = "";
+        canvas.style.willChange = "";
+        try {
+          this.plugin.audio && this.plugin.audio.play("switch", false, this.pan());
+        } catch (_) {
+        }
+      }, enterMs + 30);
+    });
   }
   setActive(active) {
+    const wasActive = this.active;
     this.active = active;
+    if (!active && this.deskLamp) this.deskLamp.hideImmediate();
+    if (!active && this.paperBackdrop) this.paperBackdrop.pause();
+    if (this.focusTracker) this.focusTracker.setActive(active);
+    if (active && !wasActive) this._skipNextLampAnim = true;
     if (!active) {
       if (this.dustFrame) {
         cancelAnimationFrame(this.dustFrame);
@@ -24598,11 +30272,27 @@ var NocturneStage = class {
         cancelAnimationFrame(this.railFrame);
         this.railFrame = 0;
       }
+      if (this._scrollLightRaf) {
+        cancelAnimationFrame(this._scrollLightRaf);
+        this._scrollLightRaf = 0;
+      }
+      if (wasActive && this._hasMountedOnce && !this.isReading) {
+        this.animateMachineExit();
+      } else {
+        this.clearModeAnimTimers();
+        this._modeTransitioning = false;
+        this.restoreMachineCanvasHost();
+      }
+    } else {
+      if (this._machineCanvasReparented) this.restoreMachineCanvasHost();
+      if (!wasActive && this._hasMountedOnce && !this.isReading) {
+        this.animateMachineEnter();
+      }
     }
+    this._hasMountedOnce = true;
   }
   update(settings) {
     if (this.destroyed) return;
-    this.source.classList.toggle("tn-focus-line", settings.focusLine);
     this.source.classList.toggle("tn-mode-off", !settings.enabled);
     if (settings.reducedMotion && this.cursorFrame) {
       cancelAnimationFrame(this.cursorFrame);
@@ -24617,7 +30307,11 @@ var NocturneStage = class {
     this.source.style.setProperty("--tn-room", room.room);
     this.source.style.setProperty("--tn-metal", room.metal);
     this.source.style.setProperty("--tn-light-color", room.lamp);
-    this.source.classList.toggle("tn-paper-dark", paper.dark);
+    this.source.classList.toggle(
+      "tn-paper-dark",
+      "tn-physical-feed",
+      paper.dark
+    );
     this.source.dataset.paper = settings.paper;
     this.source.dataset.room = settings.room;
     setPaperFilterStyle(this.source, settings.filterStyle);
@@ -24636,7 +30330,11 @@ var NocturneStage = class {
     const w = Math.max(1, Math.floor(rect.width * ratio));
     const h = Math.max(1, Math.floor(rect.height * ratio));
     this.renderRatio = ratio;
-    for (const canvas of [this.paperCanvas, this.lightCanvas, this.railCanvas]) {
+    for (const canvas of [
+      this.paperCanvas,
+      this.lightCanvas,
+      this.railCanvas
+    ]) {
       if (canvas !== this.paperCanvas || !this.paperLight) {
         if (canvas.width !== w) canvas.width = w;
         if (canvas.height !== h) canvas.height = h;
@@ -24654,63 +30352,159 @@ var NocturneStage = class {
     this.machineCanvas.style.bottom = "auto";
     this.machineCanvas.style.width = `${rect.width}px`;
     this.machineCanvas.style.height = `${rect.height}px`;
+    this._cacheExitOverlayRect(rect);
     this.machineLayout = machineLayout(rect.width, rect.height, this.isReading);
-    this.source.style.setProperty("--tn-machine-height", `${this.machineLayout.machineHeight}px`);
+    this.source.style.setProperty(
+      "--tn-machine-height",
+      `${this.machineLayout.machineHeight}px`
+    );
     const paperLeft = clamp(this.machineLayout.sheet.x, 0, rect.width);
-    const paperRight = clamp(this.machineLayout.sheet.x + this.machineLayout.sheet.width, paperLeft, rect.width);
+    const paperRight = clamp(
+      this.machineLayout.sheet.x + this.machineLayout.sheet.width,
+      paperLeft,
+      rect.width
+    );
     const textBottom = clamp(this.machineLayout.text.height, 0, rect.height);
-    const paperBottom = clamp(this.machineLayout.sheet.y + this.machineLayout.sheet.height, textBottom, rect.height);
+    const paperBottom = clamp(
+      this.machineLayout.sheet.y + this.machineLayout.sheet.height,
+      textBottom,
+      rect.height
+    );
     this.source.style.setProperty("--tn-editor-paper-left", `${paperLeft}px`);
     this.source.style.setProperty("--tn-editor-paper-right", `${paperRight}px`);
     this.source.style.setProperty("--tn-paper-text-height", `${textBottom}px`);
-    this.source.style.setProperty("--tn-paper-tail-height", `${paperBottom - textBottom}px`);
+    this.source.style.setProperty(
+      "--tn-paper-tail-height",
+      paperBottom - textBottom + "px"
+    );
+    this.syncPaperFeedMetrics(rect);
+    if (this.backdropCanvas && this.paperBackdrop) {
+      this.backdropCanvas.style.left = offsetX + "px";
+      this.backdropCanvas.style.top = offsetY + "px";
+      this.backdropCanvas.style.right = "auto";
+      this.backdropCanvas.style.bottom = "auto";
+      this.backdropCanvas.style.width = rect.width + "px";
+      this.backdropCanvas.style.height = rect.height + "px";
+      try {
+        const pz = getComputedStyle(this.paperCanvas).zIndex;
+        if (pz && pz !== "auto") this.backdropCanvas.style.zIndex = pz;
+      } catch (_) {
+      }
+      this.paperBackdrop.resize(rect.width, rect.height, ratio);
+    }
     this.glowLayer.resize(rect.width, rect.height, ratio);
     this.configureMachine();
+    if (this.deskLamp) this.deskLamp.resize();
+    if (this.focusTracker)
+      this.focusTracker.updateBounds(
+        this.editor,
+        rect,
+        this.machineLayout.sheet
+      );
     this.renderPaperSurface();
     this.renderLight();
     this.renderRail();
   }
+  syncPaperFeedMetrics(editorRect) {
+    if (this.destroyed || !this.source) return;
+    const settings = this.plugin && this.plugin.settings;
+    if (this.isReading || !settings || !settings.enabled || !this.machineLayout) {
+      this._paperFeedPadTop = 0;
+      this._paperFeedTopMargin = 56;
+      this.source.classList.remove("tn-physical-feed");
+      this.source.style.removeProperty("--tn-paper-feed-pad-top");
+      this.source.style.removeProperty("--tn-paper-feed-pad-bottom");
+      return;
+    }
+    const viewH = this.scrollDOM && this.scrollDOM.clientHeight || editorRect && editorRect.height || this.machineLayout.height;
+    const requestedTargetY = viewH * (clamp(Number(settings.cursorPosition ?? 72), 18, 78) / 100);
+    const paperLimitY = Math.max(64, this.machineLayout.text.height - 20);
+    const typingLineY = clamp(
+      Math.min(requestedTargetY, paperLimitY),
+      64,
+      paperLimitY
+    );
+    const padBottom = Math.max(
+      Math.round((this.machineLayout.machineHeight || 160) + 48),
+      Math.round(viewH - typingLineY + 48)
+    );
+    this.source.style.setProperty(
+      "--tn-paper-feed-pad-bottom",
+      padBottom + "px"
+    );
+    if (settings.physicalPaperFeed !== false) {
+      const topMargin = 56;
+      const padTop = Math.max(0, Math.round(typingLineY - 96));
+      this._paperFeedPadTop = padTop;
+      this._paperFeedTopMargin = topMargin;
+      this.source.style.setProperty("--tn-paper-feed-pad-top", padTop + "px");
+      this.source.classList.add("tn-physical-feed");
+    } else {
+      this._paperFeedPadTop = 0;
+      this._paperFeedTopMargin = 56;
+      this.source.style.setProperty("--tn-paper-feed-pad-top", "0px");
+      this.source.classList.remove("tn-physical-feed");
+    }
+  }
   configureMachine() {
-    if (this.isReading || !this.plugin.settings.enabled || !this.machineLayout) return;
-    this.ensureMachineRenderer();
-    if (!this.machineRenderer) return;
+    if (this.isReading || !this.plugin.settings.enabled || !this.machineLayout)
+      return;
+    const desiredStyle = this.plugin.settings.machineStyle || "classic";
     const settings = this.plugin.settings;
-    const room = ROOMS[settings.room] || ROOMS["paper-and-ink"];
     const paper = PAPERS[settings.paper] || PAPERS.onionskin;
     const cm = this.plugin.getCM(this.leaf.view);
     const rect = this.editor.getBoundingClientRect();
     let cellWidth = 9;
     let gridLeft = this.machineLayout.margin;
+    let gridRight = this.machineLayout.sheet.x + this.machineLayout.sheet.width - 12;
     if (cm) {
       if (Number.isFinite(cm.defaultCharacterWidth) && cm.defaultCharacterWidth > 0) {
         cellWidth = cm.defaultCharacterWidth;
       }
       try {
-        const firstCell = cm.coordsAtPos(0);
-        if (firstCell) gridLeft = firstCell.left - rect.left;
+        if (cm.contentDOM) {
+          const cRect = cm.contentDOM.getBoundingClientRect();
+          const cStyle = getComputedStyle(cm.contentDOM);
+          const padL = parseFloat(cStyle.paddingLeft) || 0;
+          const padR = parseFloat(cStyle.paddingRight) || 0;
+          const innerL = cRect.left + padL - rect.left;
+          const innerR = cRect.right - padR - rect.left;
+          if (innerR - innerL > cellWidth * 4) {
+            gridLeft = innerL;
+            gridRight = innerR;
+          }
+        }
       } catch (_) {
       }
     }
-    const gridRight = this.machineLayout.sheet.x + this.machineLayout.sheet.width - 12;
-    gridLeft = clamp(gridLeft, this.machineLayout.sheet.x + 8, gridRight - cellWidth);
+    gridLeft = clamp(
+      gridLeft,
+      this.machineLayout.sheet.x + 8,
+      this.machineLayout.sheet.x + this.machineLayout.sheet.width - cellWidth * 2
+    );
+    gridRight = clamp(
+      gridRight,
+      gridLeft + cellWidth * 2,
+      this.machineLayout.sheet.x + this.machineLayout.sheet.width - 8
+    );
     const columns = Math.max(1, Math.floor((gridRight - gridLeft) / cellWidth));
-    this.machineGrid = { left: gridLeft, right: gridLeft + columns * cellWidth };
-    const source = settings.lightSource === "theme" ? room.source : settings.lightSource;
+    this.machineGrid = { left: gridLeft, right: gridRight };
     let serif = "serif";
     try {
       serif = getComputedStyle(this.editor).fontFamily || serif;
     } catch (_) {
     }
+    const isBraun = desiredStyle === "braun";
     const spec = {
       layout: this.machineLayout,
       pixelRatio: this.renderRatio || 1,
       quality: "high",
-      grid: { left: gridLeft, cols: columns, cellWidth },
+      grid: { left: gridLeft, right: gridRight, cols: columns, cellWidth },
       theme: {
-        room: room.room,
-        light: room.lamp,
-        source,
-        trim: room.trim,
+        room: isBraun ? "#1a1c20" : "#0b0907",
+        light: "#ffd29a",
+        source: "carriage",
+        trim: isBraun ? "#d5d9de" : "#c9a35c",
         environment: 0.55,
         exposure: 1
       },
@@ -24718,6 +30512,179 @@ var NocturneStage = class {
       serif
     };
     const machineKey = JSON.stringify(spec);
+    if (this.machineStyleKey === desiredStyle && this.pendingMachine) {
+      if (this.pendingMachine.timer) clearTimeout(this.pendingMachine.timer);
+      try {
+        this.pendingMachine.renderer && this.pendingMachine.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
+      this.pendingMachine = null;
+      if (this.machineCanvas) {
+        this.machineCanvas.style.transition = "";
+        this.machineCanvas.style.transform = "";
+        this.machineCanvas.style.willChange = "";
+      }
+    }
+    if (this.machineStyleKey && this.machineStyleKey !== desiredStyle && this.machineRenderer && this.machineReady) {
+      if (this.pendingMachine && this.pendingMachine.style === desiredStyle && this.pendingMachine.specKey === machineKey) {
+        return;
+      }
+      if (this.pendingMachine) {
+        if (this.pendingMachine.timer) clearTimeout(this.pendingMachine.timer);
+        try {
+          this.pendingMachine.renderer && this.pendingMachine.renderer.dispose();
+        } catch (_) {
+        }
+        if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
+        this.pendingMachine = null;
+      }
+      const factory = isBraun && typeof createBraunMachine === "function" ? createBraunMachine : createMachine;
+      const stagingCanvas = document.createElement("canvas");
+      stagingCanvas.className = "tn-machine-layer";
+      stagingCanvas.style.cssText = this.machineCanvas.style.cssText;
+      stagingCanvas.style.visibility = "hidden";
+      this.machineCanvas.after(stagingCanvas);
+      const reduced = !!this.plugin.settings.reducedMotion;
+      const dropDistance = Math.round(
+        (this.machineLayout.machineHeight || 220) + 32
+      );
+      const exitMs = reduced ? 0 : 420;
+      const enterMs = reduced ? 0 : 580;
+      const pending = {
+        style: desiredStyle,
+        canvas: stagingCanvas,
+        renderer: null,
+        specKey: machineKey,
+        compiled: false,
+        exitDone: exitMs === 0,
+        timer: null
+      };
+      this.pendingMachine = pending;
+      const tryCompleteSwap = () => {
+        if (this.destroyed || this.pendingMachine !== pending) return;
+        if (!pending.compiled || !pending.exitDone) return;
+        const oldRenderer = this.machineRenderer;
+        const oldCanvas = this.machineCanvas;
+        this.machineRenderer = pending.renderer;
+        this.machineCanvas = stagingCanvas;
+        this.machineStyleKey = desiredStyle;
+        this.machineSpecKey = machineKey;
+        this.machineReady = true;
+        this.pendingMachine = null;
+        if (enterMs > 0) {
+          stagingCanvas.style.willChange = "transform";
+          stagingCanvas.style.transition = "none";
+          stagingCanvas.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
+        }
+        this.renderLight();
+        this.renderRail();
+        try {
+          oldRenderer && oldRenderer.dispose();
+        } catch (_) {
+        }
+        if (oldCanvas && oldCanvas !== stagingCanvas) oldCanvas.remove();
+        const finishRelightIfNeeded = () => {
+          if (!this.plugin || !this.plugin._relightAfterMachineSwap) return;
+          this.plugin._relightAfterMachineSwap = false;
+          const targetRoom = this.plugin._relightTargetRoom || this.plugin.getFirstRoomForMachineStyle(desiredStyle);
+          this.plugin._relightTargetRoom = null;
+          this.plugin.settings.room = targetRoom;
+          this.plugin.settings.lighting = true;
+          if (this.plugin.lighting && typeof this.plugin.lighting.commit === "function") {
+            this.plugin.lighting.commit({ fullStageUpdate: true }).catch(() => {
+            });
+          } else {
+            this.plugin.saveSettings().catch(() => {
+            });
+          }
+        };
+        if (enterMs > 0) {
+          requestAnimationFrame(() => {
+            if (this.destroyed || this.machineCanvas !== stagingCanvas) return;
+            void stagingCanvas.offsetHeight;
+            stagingCanvas.style.transition = "transform " + enterMs + "ms cubic-bezier(0.18, 0.9, 0.28, 1)";
+            stagingCanvas.style.transform = "translate3d(0, 0, 0)";
+            setTimeout(() => {
+              if (this.destroyed || this.machineCanvas !== stagingCanvas)
+                return;
+              stagingCanvas.style.transition = "";
+              stagingCanvas.style.transform = "";
+              stagingCanvas.style.willChange = "";
+              try {
+                this.plugin.audio && this.plugin.audio.play("switch", false, this.pan());
+              } catch (_) {
+              }
+              finishRelightIfNeeded();
+            }, enterMs + 20);
+          });
+        } else {
+          finishRelightIfNeeded();
+        }
+      };
+      if (exitMs > 0 && this.machineCanvas) {
+        const departing = this.machineCanvas;
+        departing.style.willChange = "transform";
+        departing.style.transition = `transform ${exitMs}ms cubic-bezier(0.32, 0, 0.67, 0.2)`;
+        requestAnimationFrame(() => {
+          if (this.destroyed || this.pendingMachine !== pending) return;
+          departing.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
+        });
+        pending.timer = setTimeout(() => {
+          pending.timer = null;
+          pending.exitDone = true;
+          tryCompleteSwap();
+        }, exitMs);
+      }
+      try {
+        pending.renderer = factory(stagingCanvas, () => {
+          if (this.destroyed || this.pendingMachine !== pending) {
+            try {
+              pending.renderer && pending.renderer.dispose();
+            } catch (_) {
+            }
+            stagingCanvas.remove();
+            return;
+          }
+          pending.compiled = true;
+          tryCompleteSwap();
+        });
+        if (pending.renderer) {
+          pending.renderer.build(spec);
+        } else {
+          if (pending.timer) clearTimeout(pending.timer);
+          stagingCanvas.remove();
+          this.pendingMachine = null;
+        }
+      } catch (error) {
+        console.error("Typewriter Prelude: 3D machine swap failed.", error);
+        if (pending.timer) clearTimeout(pending.timer);
+        try {
+          pending.renderer && pending.renderer.dispose();
+        } catch (_) {
+        }
+        stagingCanvas.remove();
+        this.pendingMachine = null;
+      }
+      return;
+    }
+    if (this.machineStyleKey && this.machineStyleKey !== desiredStyle) {
+      if (this.machineRenderer) {
+        this.machineRenderer.dispose();
+        this.machineRenderer = null;
+      }
+      const freshCanvas = document.createElement("canvas");
+      freshCanvas.className = "tn-machine-layer";
+      freshCanvas.style.cssText = this.machineCanvas.style.cssText;
+      freshCanvas.style.visibility = "hidden";
+      this.machineCanvas.replaceWith(freshCanvas);
+      this.machineCanvas = freshCanvas;
+      this.machineAttempted = false;
+      this.machineReady = false;
+      this.machineSpecKey = null;
+    }
+    this.ensureMachineRenderer();
+    if (!this.machineRenderer) return;
     if (this.machineReady && this.machineSpecKey === machineKey) return;
     this.machineSpecKey = machineKey;
     this.machineCanvas.style.visibility = "hidden";
@@ -24725,22 +30692,32 @@ var NocturneStage = class {
     try {
       this.machineRenderer.build(spec);
     } catch (error) {
-      console.error("Typewriter Prelude: 3D machine build failed; using the 2D rail.", error);
+      console.error(
+        "Typewriter Prelude: 3D machine build failed; using the 2D rail.",
+        error
+      );
       this.machineRenderer.dispose();
       this.machineRenderer = null;
     }
   }
   ensureMachineRenderer() {
-    if (this.isReading || this.machineAttempted || !this.plugin.settings.enabled) return;
+    if (this.isReading || this.machineAttempted || !this.plugin.settings.enabled)
+      return;
     this.machineAttempted = true;
+    const style = this.plugin.settings.machineStyle || "classic";
+    this.machineStyleKey = style;
+    const factory = style === "braun" && typeof createBraunMachine === "function" ? createBraunMachine : createMachine;
     try {
-      this.machineRenderer = createMachine(this.machineCanvas, () => {
+      this.machineRenderer = factory(this.machineCanvas, () => {
         if (this.destroyed) return;
         this.machineReady = true;
         this.renderRail();
       });
     } catch (error) {
-      console.error("Typewriter Prelude: 3D machine initialization failed; using the 2D rail.", error);
+      console.error(
+        "Typewriter Prelude: 3D machine initialization failed; using the 2D rail.",
+        error
+      );
       this.machineRenderer = null;
     }
   }
@@ -24763,13 +30740,22 @@ var NocturneStage = class {
       texture: 0.5,
       rect
     };
-    const key = JSON.stringify([width, height, spec.pixelRatio, paper.surface, rect]);
+    const key = JSON.stringify([
+      width,
+      height,
+      spec.pixelRatio,
+      paper.surface,
+      rect
+    ]);
     if (key === this.paperSurfaceKey) return;
     this.paperSurfaceKey = key;
     try {
       this.paperLight.build(spec);
     } catch (error) {
-      console.error("Typewriter Prelude: paper surface could not be built; using the plain paper colour.", error);
+      console.error(
+        "Typewriter Prelude: paper surface could not be built; using the plain paper colour.",
+        error
+      );
     }
   }
   renderLight() {
@@ -24790,40 +30776,75 @@ var NocturneStage = class {
       this.glowLayer.render({ lamp: false, rect });
       return;
     }
-    const strength = clamp(Number(settings.filterStrength) || 0, 0, 500);
+    const activeFilterStrength = !settings.lighting && !settings.syncFilterWithLamp ? settings.lampOffFilterStrength : settings.filterStrength;
+    const strength = clamp(Number(activeFilterStrength) || 0, 0, 500);
     const filterAmount = settings.filterStyle === "hokkaido-blue-hour" ? strength / 500 : 0;
     const blueTint = toUnit("#a9c1ed");
-    const lampColor = toUnit(room.lamp).map((value, index) => value * (1 - filterAmount) + blueTint[index] * filterAmount);
-    const requestedSource = this.isReading ? settings.readingLightSource || "theme" : settings.lightSource;
-    let source = requestedSource === "theme" ? room.source : requestedSource;
-    if (this.isReading && source === "carriage") source = "desk-lamp";
-    const roomFallbackSource = this.isReading && room.source === "carriage" ? "desk-lamp" : room.source;
-    const roomFallbackPosition = this.isReading && room.source === "carriage" ? ROOMS["midnight-study"].position : room.position;
-    const position = requestedSource === "theme" ? roomFallbackPosition : source === "desk-lamp" ? ROOMS["midnight-study"].position : source === "moonlight" ? ROOMS["moonlit-poetry"].position : ROOMS["paper-and-ink"].position;
+    const lampColor = toUnit(room.lamp).map(
+      (value, index) => value * (1 - filterAmount) + blueTint[index] * filterAmount
+    );
+    const source = this.plugin.lighting ? this.plugin.lighting.getLightSource() : settings.lightSource === "carriage" || settings.lightSource === "moonlight" ? settings.lightSource : "desk-lamp";
+    const roomFallbackSource = room.source;
+    const roomFallbackPosition = room.position;
+    const position = source === "desk-lamp" ? ROOMS["midnight-study"].position : source === "moonlight" ? ROOMS["moonlit-poetry"].position : ROOMS["paper-and-ink"].position;
     const intensity = settings.lighting ? clamp(settings.lightIntensity, 0, 100) / 100 : 0;
-    const rig = buildRig({
-      source: this.isReading ? source : requestedSource,
-      position,
-      intensity,
-      spread: 74,
-      softness: 0.65,
-      aim: 0,
-      reach: 1,
-      window: { x: 0.5, y: 0.38, columns: 3, rows: 2, slant: 0 }
-    }, {
-      light: { source: roomFallbackSource, position: roomFallbackPosition }
-    }, {
-      width: rect.width,
-      height: rect.height,
-      headX: clamp(this.cursorX() - rect.x, 0, rect.width),
-      railY: clamp(layout.bailY - sheet.y + 12 - rect.y, 0, rect.height)
-    });
+    let effectivePosition = position;
+    let effectiveTarget = null;
+    const showDeskLamp = !!(this.active && settings.enabled && settings.lighting && source === "desk-lamp");
+    if (this.deskLamp) {
+      const skipAnim = !!this._skipNextLampAnim;
+      this._skipNextLampAnim = false;
+      this.deskLamp.sync({
+        visible: showDeskLamp,
+        modelHidden: settings.realisticDeskLamp === false,
+        room,
+        intensity,
+        reducedMotion: !!settings.reducedMotion,
+        instant: skipAnim
+      });
+      if (showDeskLamp) {
+        const coords = this.deskLamp.getLightCoords(rect);
+        if (coords) {
+          effectivePosition = coords.position;
+          effectiveTarget = coords.target;
+        }
+      }
+    }
+    const pointerFocus = !!(this.isReading && this.active && settings.enabled && settings.lighting && source === "carriage" && this.focusTracker);
+    if (this.focusTracker) this.focusTracker.setEnabled(pointerFocus);
+    const focusCoords = pointerFocus ? this.focusTracker.getSheetCoords(rect) : null;
+    const rig = buildRig(
+      {
+        source: showDeskLamp ? "desk-lamp" : source,
+        position: effectivePosition,
+        target: effectiveTarget,
+        intensity,
+        spread: 74,
+        softness: 0.65,
+        aim: 0,
+        reach: 1,
+        window: { x: 0.5, y: 0.38, columns: 3, rows: 2, slant: 0 }
+      },
+      {
+        light: { source: roomFallbackSource, position: roomFallbackPosition }
+      },
+      {
+        width: rect.width,
+        height: rect.height,
+        headX: focusCoords ? focusCoords.x : clamp(this.cursorX() - rect.x, 0, rect.width),
+        railY: focusCoords ? focusCoords.y : clamp(layout.bailY - sheet.y + 12 - rect.y, 0, rect.height),
+        pointerFocus
+      }
+    );
     const roomColor = toUnit(room.room);
     const tintStrength = source === "moonlight" ? 0.75 : 0.4;
-    const ambientTint = roomColor.map((value) => 1 + (0.6 + value * 1.5 - 1) * tintStrength);
+    const ambientTint = roomColor.map(
+      (value) => 1 + (0.6 + value * 1.5 - 1) * tintStrength
+    );
     if (filterAmount > 0) {
       const blueShadow = [0.62, 0.73, 0.96];
-      for (let i = 0; i < 3; i++) ambientTint[i] = ambientTint[i] * (1 - filterAmount) + blueShadow[i] * filterAmount;
+      for (let i = 0; i < 3; i++)
+        ambientTint[i] = ambientTint[i] * (1 - filterAmount) + blueShadow[i] * filterAmount;
     }
     const floor = Math.max(
       ambientFloor(toUnit(paper.ink), toUnit(paper.color), 4.5),
@@ -24832,6 +30853,14 @@ var NocturneStage = class {
     const shade = room.shade * strength / 300;
     const shadeIntensity = clamp(settings.lightIntensity, 0, 100) / 100;
     const ambient = clamp(1 - shade * (0.55 + 0.45 * shadeIntensity), floor, 1);
+    const scrollTop = !this.isReading && this.scrollDOM ? Math.max(0, this.scrollDOM.scrollTop || 0) : 0;
+    const usePhysicalFeed = !this.isReading && settings.enabled && settings.physicalPaperFeed !== false;
+    const rawPaperTop = usePhysicalFeed ? Math.max(
+      0,
+      (this._paperFeedPadTop || 0) - (this._paperFeedTopMargin || 56) - scrollTop
+    ) : 0;
+    const maxPaperTop = Math.max(0, rect.y + rect.height - 24);
+    const paperTop = usePhysicalFeed ? clamp(rawPaperTop, 0, maxPaperTop) : 0;
     const frame = {
       rig,
       lamp: settings.enabled,
@@ -24841,11 +30870,32 @@ var NocturneStage = class {
       relief: 1,
       grain: 0.08,
       time: 0,
-      soft: false
+      soft: false,
+      paperTop,
+      scrollY: usePhysicalFeed ? scrollTop : 0
     };
     this.paperLight?.render(frame);
+    if (this.paperBackdrop) {
+      const baseTankH = Math.max(
+        96,
+        Math.round(
+          (this._paperFeedPadTop || 0) - (this._paperFeedTopMargin || 56)
+        ) + 4
+      );
+      this.paperBackdrop.sync({
+        mode: settings.paperBackdrop || "aquarium",
+        visible: usePhysicalFeed && paperTop > 0.5,
+        paperTop,
+        tankHeight: baseTankH,
+        lighting: !!settings.lighting,
+        intensity,
+        reducedMotion: !!settings.reducedMotion
+      });
+    }
     const rgb = lampColor.map((value) => Math.round(value * 255));
-    const pool = paper.dark ? lampColor.map((value, index) => Math.min(255, Math.round(value * toUnit(paper.color)[index] * 600))) : rgb;
+    const pool = paper.dark ? lampColor.map(
+      (value, index) => Math.min(255, Math.round(value * toUnit(paper.color)[index] * 600))
+    ) : rgb;
     this.glowLayer.render({
       rig,
       lamp: settings.enabled && settings.lighting,
@@ -24860,24 +30910,201 @@ var NocturneStage = class {
       rect
     });
   }
+  resolveRoomForMachine() {
+    const s = this.plugin.settings;
+    const isBraun = (s.machineStyle || "classic") === "braun";
+    const setMode = s.braunLightSet || "auto";
+    const useBraunSet = setMode === "braun" || setMode === "auto" && isBraun;
+    const braunRooms = ["braun-cobalt", "braun-mercury", "braun-amber-orange"];
+    const classicRooms = ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+    return {
+      useBraunSet,
+      braunRooms,
+      classicRooms,
+      activeList: useBraunSet ? braunRooms : classicRooms
+    };
+  }
   renderMachine() {
-    if (!this.machineRenderer || !this.machineReady || !this.machineLayout) return false;
+    if (!this.machineRenderer || !this.machineReady || !this.machineLayout)
+      return false;
     const settings = this.plugin.settings;
     const room = ROOMS[settings.room] || ROOMS["paper-and-ink"];
-    const source = settings.lightSource === "theme" ? room.source : settings.lightSource;
-    const grid = this.machineGrid || { left: this.machineLayout.platen.left, right: this.machineLayout.platen.right };
-    const headX = clamp(this.cursorX(), grid.left, grid.right);
+    const source = this.plugin.lighting ? this.plugin.lighting.getLightSource() : settings.lightSource === "carriage" || settings.lightSource === "moonlight" ? settings.lightSource : "desk-lamp";
+    const grid = this.machineGrid || {
+      left: this.machineLayout.platen.left,
+      right: this.machineLayout.platen.right
+    };
+    let textLeft = grid.left;
+    let textRight = grid.right;
+    const cm = this.plugin.getCM(this.leaf.view);
+    if (cm && cm.contentDOM) {
+      try {
+        const eRect = this.editor.getBoundingClientRect();
+        const cRect = cm.contentDOM.getBoundingClientRect();
+        const cStyle = getComputedStyle(cm.contentDOM);
+        const innerL = cRect.left + (parseFloat(cStyle.paddingLeft) || 0) - eRect.left;
+        const innerR = cRect.right - (parseFloat(cStyle.paddingRight) || 0) - eRect.left;
+        if (innerR - innerL > 40) {
+          textLeft = innerL;
+          textRight = innerR;
+        }
+      } catch (_) {
+      }
+    }
+    const headX = clamp(this.cursorX(), textLeft, textRight);
+    const motionScale = clamp(Number(settings.headMotionIntensity ?? 35), 0, 100) / 100;
     return this.machineRenderer.render({
       headX,
-      sway: this.machineSway,
-      strike: this.railPulse || 0,
-      vibrator: Math.min(1, this.railPulse || 0),
+      textLeft,
+      textRight,
+      sway: this.machineSway * motionScale,
+      strike: (this.railPulse || 0) * motionScale,
+      vibrator: Math.min(1, (this.railPulse || 0) * motionScale),
       spool: this.machineSpool,
       platenTurn: this.platenTurn,
       lamp: settings.enabled && settings.lighting && source === "carriage",
       lighting: settings.enabled && settings.lighting,
-      intensity: settings.lighting ? settings.lightIntensity / 100 : 0
+      intensity: settings.lighting ? settings.lightIntensity / 100 : 0,
+      dialBacklight: settings.braunDialBacklight || "amber",
+      activeRoom: settings.room,
+      activeKeySlot: this.resolveRoomForMachine().activeList.indexOf(
+        settings.room
+      ),
+      roomColor: room.room,
+      lightColor: room.lamp,
+      trimColor: room.trim,
+      lightSource: source,
+      leverKick: this.leverKick || 0,
+      ledBreathSpeed: settings.braunLedBreath ?? 30,
+      printheadStyle: this.plugin && this.plugin.settings && this.plugin.settings.printheadStyle || "precision-needle",
+      leverStep: (() => {
+        const list = this.resolveRoomForMachine ? this.resolveRoomForMachine().activeList : ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+        if (!settings.lighting) return 3;
+        const idx = list.indexOf(settings.room);
+        return idx >= 0 ? idx : 0;
+      })()
     });
+  }
+  hitTestMachine(clientX, clientY) {
+    if (this.isReading || !this.plugin.settings.enabled || !this.machineReady || !this.machineRenderer || typeof this.machineRenderer.hitTest !== "function" || !this.machineLayout)
+      return null;
+    const rect = this.machineCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || x > rect.width || y < this.machineLayout.machineTop || y > rect.height)
+      return null;
+    return this.machineRenderer.hitTest(x, y);
+  }
+  isInMachineInteractionZone(clientX, clientY) {
+    if (this.isReading || !this.plugin.settings.enabled || !this.machineLayout)
+      return false;
+    const rect = this.machineCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const boundaryY = Math.max(
+      0,
+      (this.machineLayout.bailY || this.machineLayout.machineTop || 0) - 2
+    );
+    return x >= 0 && x <= rect.width && y >= boundaryY && y <= rect.height;
+  }
+  onMachinePointerMove(e) {
+    if (!this.isInMachineInteractionZone(e.clientX, e.clientY)) {
+      if (this.machineHovering) {
+        this.source.style.cursor = "";
+        this.machineHovering = false;
+      }
+      return;
+    }
+    const hit = this.hitTestMachine(e.clientX, e.clientY);
+    this.source.style.cursor = hit ? "pointer" : "default";
+    this.machineHovering = true;
+  }
+  onMachinePointerDown(e) {
+    if (e.button !== 0) return;
+    const hit = this.hitTestMachine(e.clientX, e.clientY);
+    if (!hit) {
+      if (this.isInMachineInteractionZone && this.isInMachineInteractionZone(e.clientX, e.clientY)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === "function")
+          e.stopImmediatePropagation();
+      }
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function")
+      e.stopImmediatePropagation();
+    const s = this.plugin.settings;
+    try {
+      this.plugin.audio.play("switch", false, this.pan());
+    } catch (_) {
+    }
+    if (hit === "classic-light-lever") {
+      const list = this.resolveRoomForMachine ? this.resolveRoomForMachine().activeList : ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+      const curIdx = list.indexOf(s.room);
+      if (!s.lighting || curIdx === -1) {
+        s.room = list[0] || "paper-and-ink";
+        s.lighting = true;
+        new Notice(
+          "\u706F\u5149\u5207\u6362\uFF1A" + (ROOMS[s.room]?.name || s.room) + "\uFF08\u5DF2\u5F00\u542F\uFF09"
+        );
+      } else if (curIdx < list.length - 1) {
+        s.room = list[curIdx + 1];
+        new Notice("\u706F\u5149\u5207\u6362\uFF1A" + (ROOMS[s.room]?.name || s.room));
+      } else {
+        s.lighting = false;
+        new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A\u5DF2\u5173\u95ED");
+      }
+      this.leverKick = 1;
+      if (this.leverKickTimer) cancelAnimationFrame(this.leverKickTimer);
+      const springBack = () => {
+        this.leverKick = (this.leverKick || 0) * 0.84;
+        for (const st of this.plugin.stages.values()) st.renderRail();
+        if ((this.leverKick || 0) > 0.015) {
+          this.leverKickTimer = requestAnimationFrame(springBack);
+        } else {
+          this.leverKick = 0;
+          this.leverKickTimer = null;
+          for (const st of this.plugin.stages.values()) st.renderRail();
+        }
+      };
+      this.leverKickTimer = requestAnimationFrame(springBack);
+      this.plugin.saveSettings();
+      if (this.plugin.lighting && typeof this.plugin.lighting.syncUI === "function") {
+        this.plugin.lighting.syncUI();
+      }
+    } else if (hit === "dial-backlight") {
+      const order = ["amber", "cool", "off"];
+      const cur = order.includes(s.braunDialBacklight) ? s.braunDialBacklight : "amber";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      s.braunDialBacklight = next;
+      const labels = { amber: "\u6696\u7425\u73C0", cool: "\u51B7\u767D", off: "\u5173\u95ED" };
+      new Notice("\u523B\u5EA6\u80CC\u5149\uFF1A" + labels[next]);
+      for (const st of this.plugin.stages.values()) st.renderRail();
+      this.plugin.saveData(s);
+    } else if (hit.startsWith("braun-key:")) {
+      const slot = Number(hit.slice(10));
+      const targetRoom = this.resolveRoomForMachine().activeList[slot];
+      if (targetRoom && ROOMS[targetRoom]) {
+        if (s.room === targetRoom && s.lighting) {
+          s.lighting = false;
+          new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A\u5DF2\u5173\u95ED");
+        } else {
+          s.room = targetRoom;
+          s.lighting = true;
+          new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A" + ROOMS[targetRoom].name + "\uFF08\u5DF2\u5F00\u542F\uFF09");
+        }
+        this.plugin.saveSettings();
+      }
+    } else if (hit.startsWith("room:")) {
+      const roomKey = hit.slice(5);
+      if (ROOMS[roomKey] && s.room !== roomKey) {
+        s.room = roomKey;
+        this.plugin.saveSettings();
+        new Notice("\u706F\u5149\u4E3B\u9898\uFF1A" + ROOMS[roomKey].name);
+      }
+    }
   }
   renderRail() {
     const ctx = this.railCanvas.getContext("2d");
@@ -24902,7 +31129,11 @@ var NocturneStage = class {
     const railWidth = Math.max(48, width - 24);
     const left = (width - railWidth) / 2;
     const right = left + railWidth;
-    const y = clamp(this.machineLayout ? this.machineLayout.headRailY : height - 48, 20, height - 36);
+    const y = clamp(
+      this.machineLayout ? this.machineLayout.headRailY : height - 48,
+      20,
+      height - 36
+    );
     const carriageX = clamp(this.cursorX(), left + 34, right - 34);
     const pulse = this.railPulse || 0;
     const metal = ctx.createLinearGradient(0, y - 5, 0, y + 5);
@@ -24956,15 +31187,35 @@ var NocturneStage = class {
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(left + 8, ribbonY + 7);
-    ctx.quadraticCurveTo((left + carriageX) / 2, ribbonY + 10, carriageX, ribbonY);
-    ctx.quadraticCurveTo((carriageX + right) / 2, ribbonY + 10, right - 8, ribbonY + 7);
+    ctx.quadraticCurveTo(
+      (left + carriageX) / 2,
+      ribbonY + 10,
+      carriageX,
+      ribbonY
+    );
+    ctx.quadraticCurveTo(
+      (carriageX + right) / 2,
+      ribbonY + 10,
+      right - 8,
+      ribbonY + 7
+    );
     ctx.stroke();
     ctx.strokeStyle = "#8a2924";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(left + 8, ribbonY + 6);
-    ctx.quadraticCurveTo((left + carriageX) / 2, ribbonY + 8, carriageX, ribbonY - 1);
-    ctx.quadraticCurveTo((carriageX + right) / 2, ribbonY + 8, right - 8, ribbonY + 6);
+    ctx.quadraticCurveTo(
+      (left + carriageX) / 2,
+      ribbonY + 8,
+      carriageX,
+      ribbonY - 1
+    );
+    ctx.quadraticCurveTo(
+      (carriageX + right) / 2,
+      ribbonY + 8,
+      right - 8,
+      ribbonY + 6
+    );
     ctx.stroke();
     ctx.shadowColor = "rgba(0,0,0,.62)";
     ctx.shadowBlur = 7;
@@ -24996,7 +31247,11 @@ var NocturneStage = class {
     ctx.lineTo(right - 4, y + 2.2);
     ctx.stroke();
     const cm = this.plugin.getCM(this.leaf.view);
-    const toothPitch = clamp(cm && cm.defaultCharacterWidth ? cm.defaultCharacterWidth : width / 100, 5, 14);
+    const toothPitch = clamp(
+      cm && cm.defaultCharacterWidth ? cm.defaultCharacterWidth : width / 100,
+      5,
+      14
+    );
     ctx.strokeStyle = "rgba(205,211,211,.88)";
     ctx.lineWidth = 1;
     for (let tx = left + 4; tx < right - 3; tx += toothPitch) {
@@ -25021,12 +31276,21 @@ var NocturneStage = class {
     }
     ctx.strokeStyle = `rgba(255,218,158,${0.38 + pulse * 0.48})`;
     ctx.lineWidth = 1.4;
-    const bulbY = clamp(this.machineLayout ? this.machineLayout.lampY : y - 72, 12, y - 18);
+    const bulbY = clamp(
+      this.machineLayout ? this.machineLayout.lampY : y - 72,
+      12,
+      y - 18
+    );
     ctx.beginPath();
     ctx.moveTo(carriageX, y - 13);
     ctx.lineTo(carriageX, bulbY + 8);
     ctx.stroke();
-    const block = ctx.createLinearGradient(carriageX - 28, y - 15, carriageX + 28, y + 25);
+    const block = ctx.createLinearGradient(
+      carriageX - 28,
+      y - 15,
+      carriageX + 28,
+      y + 25
+    );
     block.addColorStop(0, "#181b1e");
     block.addColorStop(0.16, "#d7dcda");
     block.addColorStop(0.32, "#676e71");
@@ -25064,7 +31328,14 @@ var NocturneStage = class {
     ctx.fillStyle = "#8a2924";
     ctx.fillRect(carriageX - 11, y + 8, 22, 3);
     if (railSettings.lighting) {
-      const bulb = ctx.createRadialGradient(carriageX, bulbY, 0, carriageX, bulbY, 11 + pulse * 5);
+      const bulb = ctx.createRadialGradient(
+        carriageX,
+        bulbY,
+        0,
+        carriageX,
+        bulbY,
+        11 + pulse * 5
+      );
       bulb.addColorStop(0, "rgba(255,246,211,.95)");
       bulb.addColorStop(0.22, `${room.lamp}d9`);
       bulb.addColorStop(1, `${room.lamp}00`);
@@ -25079,6 +31350,10 @@ var NocturneStage = class {
   }
   syncDustAnimation() {
     if (this.dustFrame) cancelAnimationFrame(this.dustFrame);
+    if (this._scrollLightRaf) {
+      cancelAnimationFrame(this._scrollLightRaf);
+      this._scrollLightRaf = 0;
+    }
     this.dustFrame = 0;
     if (!this.active) return;
     const tick = (now) => {
@@ -25092,12 +31367,17 @@ var NocturneStage = class {
       this.dustFrame = requestAnimationFrame(tick);
     };
     const s = this.plugin.settings;
-    if (s.enabled && s.lighting && s.dust && !s.reducedMotion) this.dustFrame = requestAnimationFrame(tick);
+    if (s.enabled && s.lighting && s.dust && !s.reducedMotion)
+      this.dustFrame = requestAnimationFrame(tick);
   }
   setCursor(x, y, lineHeight) {
     const width = this.machineLayout ? this.machineLayout.width : this.editor.clientWidth;
     const height = this.machineLayout ? this.machineLayout.height : this.editor.clientHeight;
-    this.cursorTarget = { x: clamp(x, 0, width), y: clamp(y, 0, height), lineHeight };
+    this.cursorTarget = {
+      x: clamp(x, 0, width),
+      y: clamp(y, 0, height),
+      lineHeight
+    };
     if (this.plugin.settings.reducedMotion) {
       this.cursor = this.cursorTarget;
       this.machineSway = 0;
@@ -25130,7 +31410,11 @@ var NocturneStage = class {
     return (this.cursorTarget || this.cursor).x;
   }
   pan() {
-    return clamp(this.cursor.x / Math.max(1, this.editor.clientWidth) * 1.4 - 0.7, -0.7, 0.7);
+    return clamp(
+      this.cursor.x / Math.max(1, this.editor.clientWidth) * 1.4 - 0.7,
+      -0.7,
+      0.7
+    );
   }
   strike(force) {
     this.railPulse = Math.max(this.railPulse || 0, force);
@@ -25152,26 +31436,105 @@ var NocturneStage = class {
   carriageReturn() {
     if (this.machineLayout) {
       const circumference = 2 * Math.PI * this.machineLayout.platenRadius;
-      this.platenTurn += clamp(this.cursor.lineHeight / Math.max(1, circumference), 0.02, 0.16);
+      this.platenTurn += clamp(
+        this.cursor.lineHeight / Math.max(1, circumference),
+        0.02,
+        0.16
+      );
     }
     this.strike(0.8);
   }
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    if (this.deskLamp) {
+      this.deskLamp.destroy();
+      this.deskLamp = null;
+    }
+    if (this.focusTracker) {
+      this.focusTracker.destroy();
+      this.focusTracker = null;
+    }
     if (this.resizeObserver) this.resizeObserver.disconnect();
     if (this.cursorFrame) cancelAnimationFrame(this.cursorFrame);
-    if (this.scrollDOM) this.scrollDOM.removeEventListener("scroll", this.scrollHandler);
+    if (this.scrollDOM)
+      this.scrollDOM.removeEventListener("scroll", this.scrollHandler);
+    if (this.machinePointerDown)
+      this.source.removeEventListener(
+        "pointerdown",
+        this.machinePointerDown,
+        true
+      );
+    if (this.machineMouseDownBlock)
+      this.source.removeEventListener(
+        "mousedown",
+        this.machineMouseDownBlock,
+        true
+      );
+    if (this.machinePointerMove)
+      this.source.removeEventListener("pointermove", this.machinePointerMove);
+    this.source.style.cursor = "";
     if (this.railFrame) cancelAnimationFrame(this.railFrame);
     if (this.dustFrame) cancelAnimationFrame(this.dustFrame);
+    this.clearModeAnimTimers();
+    this.restoreMachineCanvasHost();
+    if (this.source) {
+      this.source.style.transition = "";
+      this.source.style.opacity = "";
+    }
+    if (this.pendingMachine) {
+      try {
+        this.pendingMachine.renderer && this.pendingMachine.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
+      this.pendingMachine = null;
+    }
     if (this.machineRenderer) this.machineRenderer.dispose();
+    if (this.paperBackdrop) {
+      this.paperBackdrop.destroy();
+      this.paperBackdrop = null;
+    }
     if (this.paperLight) this.paperLight.dispose();
-    for (const el of [this.paperCanvas, this.lightCanvas, this.railCanvas, this.machineCanvas]) el.remove();
-    this.source.classList.remove("tn-nocturne-active", "tn-reading-mode", "tn-focus-line", "tn-mode-off", "tn-paper-dark");
+    for (const el of [
+      this.backdropCanvas,
+      this.paperCanvas,
+      this.lightCanvas,
+      this.railCanvas,
+      this.machineCanvas
+    ])
+      el.remove();
+    this.source.classList.remove(
+      "tn-nocturne-active",
+      "tn-reading-mode",
+      "tn-mode-off",
+      "tn-paper-dark"
+    );
     delete this.source.dataset.paper;
     delete this.source.dataset.room;
     delete this.source.dataset.filterStyle;
-    for (const v of ["--tn-paper", "--tn-ink", "--tn-accent", "--tn-room", "--tn-metal", "--tn-light-color", "--tn-filter-wash-alpha", "--tn-filter-center-alpha", "--tn-filter-vignette-alpha", "--tn-filter-edge-alpha", "--tn-filter-top-alpha", "--tn-filter-bottom-alpha", "--tn-machine-height", "--tn-editor-paper-left", "--tn-editor-paper-right", "--tn-paper-text-height", "--tn-paper-tail-height"]) this.source.style.removeProperty(v);
+    for (const v of [
+      "--tn-paper",
+      "--tn-ink",
+      "--tn-accent",
+      "--tn-room",
+      "--tn-metal",
+      "--tn-light-color",
+      "--tn-filter-wash-alpha",
+      "--tn-filter-center-alpha",
+      "--tn-filter-vignette-alpha",
+      "--tn-filter-edge-alpha",
+      "--tn-filter-top-alpha",
+      "--tn-filter-bottom-alpha",
+      "--tn-machine-height",
+      "--tn-editor-paper-left",
+      "--tn-editor-paper-right",
+      "--tn-paper-text-height",
+      "--tn-paper-tail-height",
+      "--tn-paper-feed-pad-top",
+      "--tn-paper-feed-pad-bottom"
+    ])
+      this.source.style.removeProperty(v);
   }
 };
 var TypewriterAudio = class {
@@ -25195,7 +31558,9 @@ var TypewriterAudio = class {
       if (!this.ctx) {
         const C = window.AudioContext || window.webkitAudioContext;
         if (!C) {
-          console.warn("Typewriter sounds unavailable: AudioContext is not supported.");
+          console.warn(
+            "Typewriter sounds unavailable: AudioContext is not supported."
+          );
           return;
         }
         this.ctx = new C({ latencyHint: "interactive" });
@@ -25211,7 +31576,10 @@ var TypewriterAudio = class {
       if (this.ctx.state === "suspended") void this.ctx.resume();
       void this.prepare(this.getSettings().voice);
     } catch (error) {
-      console.warn("Typewriter sounds could not be initialized:", error.message);
+      console.warn(
+        "Typewriter sounds could not be initialized:",
+        error.message
+      );
     }
   }
   prepare(voiceName) {
@@ -25220,17 +31588,35 @@ var TypewriterAudio = class {
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!Offline) {
       if (!this.offlineWarningShown) {
-        console.warn("Offline sound variations unavailable; using live synthesis.");
+        console.warn(
+          "Offline sound variations unavailable; using live synthesis."
+        );
         this.offlineWarningShown = true;
       }
       return Promise.resolve();
     }
-    const work = Promise.all(Object.keys(SOUND_DURATIONS).map(async (kind) => {
-      const variants = [];
-      for (let i = 0; i < 4; i++) variants.push(await renderOfflineSound(kind, SOUND_VOICES[voiceName] || SOUND_VOICES.standard, i * 7919 + kind.length));
-      this.buffers.set(`${voiceName}:${kind}`, variants);
-    })).then(() => void 0).catch((error) => {
-      console.warn("Pre-rendered typewriter sounds unavailable; using live synthesis:", error.message);
+    const work = Promise.all(
+      Object.keys(SOUND_DURATIONS).map(async (kind) => {
+        const variants = [];
+        for (let i = 0; i < 4; i++)
+          variants.push(
+            voiceName === "braun" ? await renderBraunOfflineSound(
+              kind,
+              i * 7919 + kind.length,
+              SOUND_DURATIONS[kind]
+            ) : await renderOfflineSound(
+              kind,
+              SOUND_VOICES[voiceName] || SOUND_VOICES.standard,
+              i * 7919 + kind.length
+            )
+          );
+        this.buffers.set(`${voiceName}:${kind}`, variants);
+      })
+    ).then(() => void 0).catch((error) => {
+      console.warn(
+        "Pre-rendered typewriter sounds unavailable; using live synthesis:",
+        error.message
+      );
     });
     this.preparing.set(voiceName, work);
     return work;
@@ -25239,12 +31625,17 @@ var TypewriterAudio = class {
     const len = Math.floor(0.34 * this.ctx.sampleRate), b = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
       const d = b.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (this.rand() * 2 - 1) * Math.pow(1 - i / len, 3.8);
+      for (let i = 0; i < len; i++)
+        d[i] = (this.rand() * 2 - 1) * Math.pow(1 - i / len, 3.8);
     }
     return b;
   }
   noiseBuffer(seconds) {
-    const b = this.ctx.createBuffer(1, Math.ceil(seconds * this.ctx.sampleRate), this.ctx.sampleRate), d = b.getChannelData(0);
+    const b = this.ctx.createBuffer(
+      1,
+      Math.ceil(seconds * this.ctx.sampleRate),
+      this.ctx.sampleRate
+    ), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = this.rand() * 2 - 1;
     return b;
   }
@@ -25354,10 +31745,7 @@ var TypewriterAudio = class {
       level * 0.88,
       Math.max(at + 6e-3, at + duration - 8e-3)
     );
-    gain.gain.linearRampToValueAtTime(
-      1e-4,
-      at + duration + 8e-3
-    );
+    gain.gain.linearRampToValueAtTime(1e-4, at + duration + 8e-3);
     const panner = c.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, pan));
     osc.connect(filter).connect(gain).connect(panner).connect(bus);
@@ -25448,14 +31836,7 @@ var TypewriterAudio = class {
     const scale = repeat ? 0.62 : 1;
     this.pan = pan;
     if (kind === "space") {
-      this.filteredNoise(
-        900,
-        0.055,
-        0.16 * scale,
-        "lowpass",
-        now,
-        0.7
-      );
+      this.filteredNoise(900, 0.055, 0.16 * scale, "lowpass", now, 0.7);
       this.thump(175, 0.22 * scale, 0.055, now);
     } else if (kind === "return") {
       for (let i = 0; i < 4; i++) {
@@ -25468,21 +31849,9 @@ var TypewriterAudio = class {
           3
         );
       }
-      this.filteredNoise(
-        720,
-        0.24,
-        0.23 * scale,
-        "lowpass",
-        now + 0.12,
-        0.7
-      );
+      this.filteredNoise(720, 0.24, 0.23 * scale, "lowpass", now + 0.12, 0.7);
       this.thump(115, 0.72 * scale, 0.11, now + 0.38);
-      this.telegraphPulse(
-        now + 0.47,
-        0.06,
-        pan,
-        0.45 * scale
-      );
+      this.telegraphPulse(now + 0.47, 0.06, pan, 0.45 * scale);
       this.telegraphNextAt = Math.max(this.telegraphNextAt || 0, now + 0.58);
     } else if (kind === "backspace" || kind === "nudge" || kind === "history" || kind === "tab") {
       const frequency = {
@@ -25491,20 +31860,8 @@ var TypewriterAudio = class {
         backspace: 1250,
         nudge: 2100
       }[kind];
-      this.filteredNoise(
-        frequency,
-        0.018,
-        0.2 * scale,
-        "bandpass",
-        now,
-        2.6
-      );
-      this.thump(
-        kind === "tab" ? 150 : 210,
-        0.24 * scale,
-        0.035,
-        now + 8e-3
-      );
+      this.filteredNoise(frequency, 0.018, 0.6 * scale, "bandpass", now, 2.6);
+      this.thump(kind === "tab" ? 150 : 210, 0.72 * scale, 0.035, now + 8e-3);
     } else if (kind === "bell") {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -25516,39 +31873,13 @@ var TypewriterAudio = class {
       osc.stop(now + 0.52);
     } else if (kind === "cord" || kind === "switch") {
       [0, 0.025, 0.048].forEach((t) => {
-        this.filteredNoise(
-          3400,
-          0.012,
-          0.15 * scale,
-          "bandpass",
-          now + t,
-          5
-        );
+        this.filteredNoise(3400, 0.012, 0.15 * scale, "bandpass", now + t, 5);
       });
       this.thump(165, 0.42 * scale, 0.045, now + 0.07);
-      this.filteredNoise(
-        850,
-        0.08,
-        0.12 * scale,
-        "lowpass",
-        now + 0.1,
-        0.8
-      );
+      this.filteredNoise(850, 0.08, 0.12 * scale, "lowpass", now + 0.1, 0.8);
     } else if (kind === "select" || kind === "commit") {
-      this.filteredNoise(
-        2200,
-        0.012,
-        0.16 * scale,
-        "bandpass",
-        now,
-        2
-      );
-      this.telegraphPulse(
-        now + 0.025,
-        0.075,
-        pan,
-        0.72 * scale
-      );
+      this.filteredNoise(2200, 0.012, 0.16 * scale, "bandpass", now, 2);
+      this.telegraphPulse(now + 0.025, 0.075, pan, 0.72 * scale);
     }
   }
   play(kind, repeat = false, pan = 0, char = "") {
@@ -25581,58 +31912,189 @@ var TypewriterAudio = class {
       source.start();
       return;
     }
-    const v = s.voice === "portable" ? { body: 185, bodyGain: 0.48, click: 3400, clickGain: 0.72, ring: 4200, ringGain: 0.13 } : s.voice === "electric" ? { body: 112, bodyGain: 0.66, click: 1850, clickGain: 0.38, ring: 2550, ringGain: 0.045 } : s.voice === "whisper" ? { body: 155, bodyGain: 0.28, click: 2850, clickGain: 0.26, ring: 3600, ringGain: 0.03 } : { body: 138, bodyGain: 0.72, click: 2450, clickGain: 0.56, ring: 3150, ringGain: 0.095 };
+    if (s.voice === "braun") {
+      playBraunLive(this.ctx, this.master, this.pan, kind, repeat, this.rand);
+      return;
+    }
+    const v = s.voice === "portable" ? {
+      body: 185,
+      bodyGain: 0.48,
+      click: 3400,
+      clickGain: 0.72,
+      ring: 4200,
+      ringGain: 0.13
+    } : s.voice === "electric" ? {
+      body: 112,
+      bodyGain: 0.66,
+      click: 1850,
+      clickGain: 0.38,
+      ring: 2550,
+      ringGain: 0.045
+    } : s.voice === "whisper" ? {
+      body: 155,
+      bodyGain: 0.28,
+      click: 2850,
+      clickGain: 0.26,
+      ring: 3600,
+      ringGain: 0.03
+    } : {
+      body: 138,
+      bodyGain: 0.72,
+      click: 2450,
+      clickGain: 0.56,
+      ring: 3150,
+      ringGain: 0.095
+    };
     const weight = repeat ? 0.52 + 0.1 * this.rand() : 0.9 + 0.1 * this.rand(), variation = 0.88 + this.rand() * 0.24;
     if (kind === "key" || kind === "space" || kind === "backspace" || kind === "commit") {
       const mul = kind === "space" ? 1.12 : kind === "backspace" ? 0.72 : kind === "commit" ? 1.22 : 1;
       const click = v.click * variation, body = v.body * (0.92 + this.rand() * 0.18);
-      this.filteredNoise(click, 6e-3 + this.rand() * 4e-3, v.clickGain * (kind === "space" ? 0.42 : 1) * weight, "highpass", now, 1.2);
-      this.thump(body * (2 - mul), v.bodyGain * mul * weight, 0.042 + this.rand() * 0.024, now);
+      this.filteredNoise(
+        click,
+        6e-3 + this.rand() * 4e-3,
+        v.clickGain * (kind === "space" ? 0.42 : 1) * weight,
+        "highpass",
+        now,
+        1.2
+      );
+      this.thump(
+        body * (2 - mul),
+        v.bodyGain * mul * weight,
+        0.042 + this.rand() * 0.024,
+        now
+      );
       if (kind !== "space") {
-        this.filteredNoise(v.ring * (0.91 + this.rand() * 0.18), 0.045 + this.rand() * 0.045, v.ringGain * weight, "bandpass", now + 3e-3, 11 + this.rand() * 7);
-        this.tone(v.ring * (0.96 + this.rand() * 0.08), v.ringGain * 0.17 * weight, 0.045 + this.rand() * 0.035, now + 4e-3, "triangle");
+        this.filteredNoise(
+          v.ring * (0.91 + this.rand() * 0.18),
+          0.045 + this.rand() * 0.045,
+          v.ringGain * weight,
+          "bandpass",
+          now + 3e-3,
+          11 + this.rand() * 7
+        );
+        this.tone(
+          v.ring * (0.96 + this.rand() * 0.08),
+          v.ringGain * 0.17 * weight,
+          0.045 + this.rand() * 0.035,
+          now + 4e-3,
+          "triangle"
+        );
       }
-      this.filteredNoise(click * 0.68, 8e-3, v.clickGain * 0.2 * weight, "bandpass", now + 0.018 + this.rand() * 8e-3, 2.4);
+      this.filteredNoise(
+        click * 0.68,
+        8e-3,
+        v.clickGain * 0.2 * weight,
+        "bandpass",
+        now + 0.018 + this.rand() * 8e-3,
+        2.4
+      );
       if (kind === "commit") {
         this.thump(body * 0.68, 0.2 * weight, 0.045, now + 0.045);
-        this.filteredNoise(click * 0.82, 6e-3, 0.2 * weight, "highpass", now + 0.051);
+        this.filteredNoise(
+          click * 0.82,
+          6e-3,
+          0.2 * weight,
+          "highpass",
+          now + 0.051
+        );
       }
     } else if (kind === "return") {
       for (let i = 0; i < 5; i++) {
         const t = i * 0.024 + this.rand() * 4e-3;
-        this.filteredNoise(1850 + i * 95, 7e-3, 0.28 - i * 0.035, "bandpass", now + t, 2.5 + this.rand() * 1.5);
+        this.filteredNoise(
+          1850 + i * 95,
+          7e-3,
+          0.28 - i * 0.035,
+          "bandpass",
+          now + t,
+          2.5 + this.rand() * 1.5
+        );
       }
       this.filteredNoise(920, 0.24, 0.17, "bandpass", now + 0.105, 1.2);
       this.filteredNoise(1550, 0.09, 0.12, "lowpass", now + 0.16, 0.7);
       this.thump(v.body * 0.72, v.bodyGain * 0.72, 0.085, now + 0.39);
       this.filteredNoise(1800, 0.018, 0.28, "highpass", now + 0.395, 1.4);
     } else if (kind === "nudge") {
-      this.filteredNoise(3050 + this.rand() * 700, 5e-3, 0.2, "bandpass", now, 4 + this.rand() * 2);
-      this.filteredNoise(v.click * 0.86, 35e-4, v.clickGain * 0.12, "highpass", now + 4e-3);
-      this.tone(v.ring, 0.035, 0.022, now + 6e-3, "triangle");
+      this.filteredNoise(
+        3050 + this.rand() * 700,
+        5e-3,
+        0.6,
+        "bandpass",
+        now,
+        4 + this.rand() * 2
+      );
+      this.filteredNoise(
+        v.click * 0.86,
+        35e-4,
+        v.clickGain * 0.36,
+        "highpass",
+        now + 4e-3
+      );
+      this.tone(v.ring, 0.105, 0.022, now + 6e-3, "triangle");
     } else if (kind === "history") {
-      this.filteredNoise(2450 + this.rand() * 300, 8e-3, 0.23, "bandpass", now, 3.5);
-      this.thump(v.body * 1.35, v.bodyGain * 0.2, 0.032, now + 6e-3);
-      this.filteredNoise(2800 + this.rand() * 400, 9e-3, 0.2, "bandpass", now + 0.028, 3);
+      this.filteredNoise(
+        2450 + this.rand() * 300,
+        8e-3,
+        0.69,
+        "bandpass",
+        now,
+        3.5
+      );
+      this.thump(v.body * 1.35, v.bodyGain * 0.6, 0.032, now + 6e-3);
+      this.filteredNoise(
+        2800 + this.rand() * 400,
+        9e-3,
+        0.6,
+        "bandpass",
+        now + 0.028,
+        3
+      );
     } else if (kind === "tab") {
       this.thump(v.body * 0.92, v.bodyGain * 0.48, 0.045, now);
-      for (let i = 0; i < 5; i++) this.filteredNoise(2650 + i * 95, 5e-3, 0.14, "bandpass", now + 0.025 + i * 0.014, 3.4);
+      for (let i = 0; i < 5; i++)
+        this.filteredNoise(
+          2650 + i * 95,
+          5e-3,
+          0.14,
+          "bandpass",
+          now + 0.025 + i * 0.014,
+          3.4
+        );
       this.thump(v.body * 0.78, v.bodyGain * 0.62, 0.055, now + 0.11);
       this.tone(v.ring * 0.72, 0.035, 0.045, now + 0.115, "triangle");
     } else if (kind === "switch") {
-      this.filteredNoise(3400 + this.rand() * 500, 7e-3, 0.1, "bandpass", now, 5);
+      this.filteredNoise(
+        3400 + this.rand() * 500,
+        7e-3,
+        0.1,
+        "bandpass",
+        now,
+        5
+      );
       this.thump(205, 0.22, 0.035, now + 0.012);
       this.filteredNoise(1450, 0.018, 0.08, "bandpass", now + 0.045, 1.8);
     } else if (kind === "bell") {
-      [[1960, 0.3, 0.92], [2790, 0.105, 0.48], [3970, 0.055, 0.26]].forEach(([freq, gain, decay], i) => {
-        this.tone(freq * (0.995 + this.rand() * 0.01), gain, decay, now + i * 15e-4, "sine");
+      [
+        [1960, 0.3, 0.92],
+        [2790, 0.105, 0.48],
+        [3970, 0.055, 0.26]
+      ].forEach(([freq, gain, decay], i) => {
+        this.tone(
+          freq * (0.995 + this.rand() * 0.01),
+          gain,
+          decay,
+          now + i * 15e-4,
+          "sine"
+        );
       });
     }
   }
   destroy() {
     this.stopTelegraph();
     if (this.ctx) {
-      this.ctx.close().catch((error) => console.warn("Typewriter audio could not be closed:", error.message));
+      this.ctx.close().catch(
+        (error) => console.warn("Typewriter audio could not be closed:", error.message)
+      );
       this.ctx = null;
       this.master = null;
     }
@@ -25648,101 +32110,248 @@ var TypewriterSettingTab = class extends PluginSettingTab {
   display() {
     const c = this.containerEl;
     c.empty();
-    c.createEl("h2", { text: "Typewriter Prelude \xB7 \u673A\u68B0\u6ED1\u8F68\u5199\u4F5C\u73AF\u5883" });
+    {
+      const h = c.createDiv({
+        cls: "setting-item tn-title-card",
+        attr: {
+          style: "display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px;margin:0 0 14px;gap:8px;"
+        }
+      });
+      h.createEl("h2", {
+        text: "Typewriter Prelude",
+        attr: {
+          style: "margin:0;font-size:1.7em;letter-spacing:0.04em;line-height:1.25;"
+        }
+      });
+      h.createDiv({
+        text: "\u201C\u6211\u5728\u706F\u4E0B\u5199\u5B57\uFF0C\u5149\u5728\u7EB8\u4E0A\u547C\u5438\u3002\u201D",
+        attr: { style: "font-size:1.05em;letter-spacing:0.06em;opacity:0.85;" }
+      });
+    }
     const p = this.plugin, s = p.settings, save = () => p.saveSettings();
-    new Setting(c).setName("\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883").setDesc("\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5149\u6807\u4E0B\u65B9\u7684\u673A\u68B0\u6ED1\u8F68\u548C\u52A8\u6001\u706F\u5149\u3002").addToggle((t) => t.setValue(s.enabled).onChange(async (v) => {
-      s.enabled = v;
-      if (!v) p.audio.stopTelegraph();
-      await save();
-    }));
-    new Setting(c).setName("\u7EB8\u5F20\u6750\u8D28").setDesc("\u7F8A\u76AE\u7EB8\u4E3A\u9ED8\u8BA4\u6696\u8272\u7EB8\u9762\uFF1B\u5176\u4ED6\u6750\u8D28\u4FDD\u7559\u5404\u81EA\u7684\u9897\u7C92\u3001\u7EA4\u7EF4\u3001\u6761\u7EB9\u4E0E\u7EC7\u7EB9\u3002").addDropdown((d) => {
+    new Setting(c).setName("\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883").setDesc("\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5149\u6807\u4E0B\u65B9\u7684\u673A\u68B0\u6ED1\u8F68\u548C\u52A8\u6001\u706F\u5149\u3002").addToggle(
+      (t) => t.setValue(s.enabled).onChange(async (v) => {
+        s.enabled = v;
+        if (!v) p.audio.stopTelegraph();
+        await save();
+      })
+    );
+    new Setting(c).setName("\u7EB8\u5F20\u6750\u8D28").setDesc(
+      "\u7F8A\u76AE\u7EB8\u4E3A\u9ED8\u8BA4\u6696\u8272\u7EB8\u9762\uFF1B\u5176\u4ED6\u6750\u8D28\u4FDD\u7559\u5404\u81EA\u7684\u9897\u7C92\u3001\u7EA4\u7EF4\u3001\u6761\u7EB9\u4E0E\u7EC7\u7EB9\u3002"
+    ).addDropdown((d) => {
       for (const [k, v] of Object.entries(PAPERS)) d.addOption(k, v.name);
       d.setValue(s.paper).onChange(async (v) => {
         s.paper = v;
         await save();
       });
     });
-    new Setting(c).setName("\u7EB8\u9762\u6EE4\u955C").setDesc("\u7EAF\u51C0\u4FDD\u7559\u4E2D\u6027\u6696\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u65F6\u5206\u4E3A\u7EB8\u9762\u52A0\u5165\u51B7\u84DD\u66AE\u8272\u3002\u6EE4\u955C\u53EA\u4F5C\u7528\u4E8E\u7EB8\u9762\uFF0C\u4E0D\u538B\u6697\u6253\u5B57\u673A\u6A21\u578B\u3002").addDropdown((d) => d.addOption("clean", "\u7EAF\u51C0\u6EE4\u955C").addOption("hokkaido-blue-hour", "\u5317\u6D77\u9053\u84DD\u8C03\u65F6\u5206").setValue(s.filterStyle).onChange(async (v) => {
-      s.filterStyle = v;
-      p.applyPaperFilter();
-      await p.saveData(s);
-    }));
-    new Setting(c).setName("\u6EE4\u955C\u5F3A\u5EA6").setDesc("\u8C03\u6574\u6240\u9009\u7EB8\u9762\u6EE4\u955C\u7684\u660E\u6697\u4E0E\u8272\u8C03\u5E45\u5EA6\uFF0C\u53EF\u8FB9\u62D6\u52A8\u8FB9\u9884\u89C8\u3002").addSlider((sl) => sl.setLimits(0, 500, 1).setValue(s.filterStrength).setDynamicTooltip().onChange(async (v) => {
-      s.filterStrength = v;
-      p.applyPaperFilter();
-      await p.saveData(s);
-    }));
-    new Setting(c).setName("\u73AF\u5883\u4E3B\u9898").setDesc("\u51B3\u5B9A\u7EB8\u9762\u5149\u8272\u548C\u91D1\u5C5E\u6ED1\u8F68\u8272\u8C03\u3002").addDropdown((d) => {
+    new Setting(c).setName("\u7EB8\u9762\u6EE4\u955C").setDesc(
+      "\u7EAF\u51C0\u4FDD\u7559\u4E2D\u6027\u6696\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u4E3A\u7EB8\u9762\u52A0\u5165\u51B7\u84DD\u66AE\u8272\u3002\u6EE4\u955C\u53EA\u4F5C\u7528\u4E8E\u7EB8\u9762\uFF0C\u4E0D\u538B\u6697\u6253\u5B57\u673A\u6A21\u578B\u3002"
+    ).addDropdown(
+      (d) => d.addOption("clean", "\u7EAF\u51C0\u6EE4\u955C").addOption("hokkaido-blue-hour", "\u5317\u6D77\u9053\u84DD\u8C03").setValue(s.filterStyle).onChange(async (v) => {
+        s.filterStyle = v;
+        p.applyPaperFilter();
+        await p.saveData(s);
+      })
+    );
+    new Setting(c).setName("\u6EE4\u955C\u5F3A\u5EA6").setDesc(
+      "\u8C03\u6574\u5F00\u706F\u6A21\u5F0F\uFF08\u53CA\u540C\u6B65\u5F00\u542F\u65F6\uFF09\u6240\u9009\u7EB8\u9762\u6EE4\u955C\u7684\u660E\u6697\u4E0E\u8272\u8C03\u5E45\u5EA6\uFF0C\u53EF\u8FB9\u62D6\u52A8\u8FB9\u9884\u89C8\u3002"
+    ).addSlider(
+      (sl) => sl.setLimits(0, 500, 1).setValue(s.filterStrength).setDynamicTooltip().onChange(async (v) => {
+        s.filterStrength = v;
+        p.applyPaperFilter();
+        await p.saveData(s);
+      })
+    );
+    let lampOffFilterSetting, lampOffFilterSlider;
+    const syncLampOffControl = () => {
+      if (lampOffFilterSlider)
+        lampOffFilterSlider.setDisabled(s.syncFilterWithLamp);
+      if (lampOffFilterSetting)
+        lampOffFilterSetting.settingEl.style.opacity = s.syncFilterWithLamp ? "0.5" : "";
+    };
+    new Setting(c).setName("\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C").setDesc(
+      "\u5F00\u542F\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u6CBF\u7528\u4E0A\u65B9\u201C\u6EE4\u955C\u5F3A\u5EA6\u201D\uFF1B\u5173\u95ED\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u7684\u9634\u5F71\u6EE4\u955C\u7531\u4E0B\u65B9\u6ED1\u52A8\u6761\u72EC\u7ACB\u8C03\u63A7\u3002"
+    ).addToggle(
+      (t) => t.setValue(s.syncFilterWithLamp).onChange(async (v) => {
+        s.syncFilterWithLamp = v;
+        syncLampOffControl();
+        p.applyPaperFilter();
+        await p.saveData(s);
+      })
+    );
+    lampOffFilterSetting = new Setting(c).setName("\u5173\u706F\u9634\u5F71\u6EE4\u955C\u5F3A\u5EA6").setDesc(
+      "\u4EC5\u5728\u5173\u95ED\u201C\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C\u201D\u65F6\u751F\u6548\uFF0C\u72EC\u7ACB\u8C03\u8282\u5173\u706F\u6A21\u5F0F\u4E0B\u7684\u7EB8\u9762\u9634\u5F71\u4E0E\u6EE4\u955C\u5E45\u5EA6\u3002"
+    ).addSlider((sl) => {
+      lampOffFilterSlider = sl;
+      sl.setLimits(0, 500, 1).setValue(s.lampOffFilterStrength).setDynamicTooltip().onChange(async (v) => {
+        s.lampOffFilterStrength = v;
+        p.applyPaperFilter();
+        await p.saveData(s);
+      });
+    });
+    syncLampOffControl();
+    new Setting(c).setName("\u6253\u5B57\u673A\u6837\u5F0F").setDesc("\u5207\u6362\u5E95\u90E8 3D \u6253\u5B57\u673A\u6A21\u578B\u9020\u578B\u4E0E\u6750\u8D28\u98CE\u683C\u3002").addDropdown(
+      (d) => d.addOption("classic", "\u590D\u53E4\u673A\u68B0").addOption("braun", "\u535A\u6717\u7535\u5668").setValue(s.machineStyle || "classic").onChange(async (v) => {
+        await p.applyMachineStyleChange(v, { showNotice: false });
+      })
+    );
+    new Setting(c).setName("\u6253\u5B57\u9488\u5934\u96F6\u4EF6").setDesc("\u5207\u6362\u535A\u6717\u6253\u5B57\u673A\u7684 3D \u51FB\u6253\u9488\u5934\u96F6\u4EF6\uFF0C\u652F\u6301\u5B9E\u65F6\u70ED\u63D2\u62D4\u66F4\u6362\u3002").addDropdown(
+      (d) => d.addOption("precision-needle", "\u7CBE\u5BC6\u649E\u9488").addOption("standard-block", "\u6807\u51C6\u4EEA\u5668").setValue(s.printheadStyle || "standard-block").onChange(async (v) => {
+        s.printheadStyle = v;
+        await save();
+        for (const st of p.stages.values()) st.renderRail();
+      })
+    );
+    new Setting(c).setName("\u914D\u5957\u706F\u6548\u7EC4").setDesc(
+      "\u9009\u62E9\u4E09\u8272\u6309\u952E\u4E0E\u706F\u5149\u6548\u679C\u914D\u5957\u7684\u706F\u6548\u7EC4\uFF08\u81EA\u52A8\u6A21\u5F0F\uFF1A\u539F\u7248\u9ED8\u8BA4\u7ECF\u5178\u706F\u7EC4\uFF0C\u535A\u6717\u9ED8\u8BA4\u535A\u6717\u706F\u7EC4\uFF09\u3002"
+    ).addDropdown(
+      (d) => d.addOption("auto", "\u81EA\u52A8\u8DDF\u968F\u673A\u578B").addOption("braun", "\u535A\u6717\u5DE5\u4E1A\u706F\u7EC4").addOption("classic", "\u7ECF\u5178\u590D\u53E4\u706F\u7EC4").setValue(s.braunLightSet || "auto").onChange(async (v) => {
+        s.braunLightSet = v;
+        const useBraun = v === "braun" || v === "auto" && (s.machineStyle || "classic") === "braun";
+        const b = ["braun-cobalt", "braun-mercury", "braun-amber-orange"], cl = ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+        if (useBraun && !b.includes(s.room)) s.room = b[2];
+        else if (!useBraun && !cl.includes(s.room)) s.room = cl[0];
+        await save();
+        this.display();
+      })
+    );
+    new Setting(c).setName("\u706F\u5149\u6548\u679C").setDesc("\u51B3\u5B9A\u7EB8\u9762\u5149\u8272\u548C\u91D1\u5C5E\u6ED1\u8F68\u8272\u8C03\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002").addDropdown((d) => {
+      this.roomDropdown = d;
       for (const [k, v] of Object.entries(ROOMS)) d.addOption(k, v.name);
       d.setValue(s.room).onChange(async (v) => {
-        s.room = v;
-        await save();
+        await p.lighting.setRoom(v);
       });
     });
-    new Setting(c).setName("\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6").setDesc("\u8C03\u8282\u5149\u6807\u9AD8\u5EA6\uFF1B\u9ED8\u8BA4\u8D34\u8FD1\u7EB8\u9762\u6253\u5B57\u7EBF\uFF0C\u4E14\u4E0D\u4F1A\u8FDB\u5165\u673A\u5668\u906E\u6321\u533A\u3002").addSlider((sl) => sl.setLimits(18, 78, 1).setValue(s.cursorPosition).setDynamicTooltip().onChange(async (v) => {
-      s.cursorPosition = v;
-      await save();
-    }));
-    new Setting(c).setName("\u53F0\u706F\u4E0E\u7EB8\u9762\u5149\u7167").setDesc("\u5F00\u542F\u968F\u5149\u6807\u79FB\u52A8\u7684\u6696\u8272\u805A\u5149\u675F\u3001\u7EB8\u9762\u6E10\u6655\u53CA\u6ED1\u8F68\u5C40\u90E8\u9AD8\u5149\u3002").addToggle((t) => {
+    new Setting(c).setName("\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6").setDesc("\u8C03\u8282\u5149\u6807\u9AD8\u5EA6\uFF1B\u9ED8\u8BA4\u8D34\u8FD1\u7EB8\u9762\u6253\u5B57\u7EBF\uFF0C\u4E14\u4E0D\u4F1A\u8FDB\u5165\u673A\u5668\u906E\u6321\u533A\u3002").addSlider(
+      (sl) => sl.setLimits(18, 78, 1).setValue(s.cursorPosition).setDynamicTooltip().onChange(async (v) => {
+        s.cursorPosition = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F").setDesc(
+      "\u7F16\u8F91\u89C6\u56FE\u4E0B\u6A21\u62DF\u6253\u5B57\u673A\u4ECE\u6EDA\u7B52\u5411\u4E0A\u51FA\u7EB8\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0E\u7EB8\u9762\u7EB9\u7406\u968F\u6EDA\u52A8\u540C\u6B65\u4E0A\u79FB\uFF0C\u5E76\u81EA\u52A8\u8865\u9F50\u5E95\u90E8\u9632\u906E\u6321\u7559\u767D\u3002"
+    ).addToggle(
+      (t) => t.setValue(s.physicalPaperFeed !== false).onChange(async (v) => {
+        s.physicalPaperFeed = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u9876\u90E8\u7559\u767D\u80CC\u666F").setDesc(
+      "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F\u4E0B\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0A\u65B9\u9732\u51FA\u7684\u52A8\u6001\u573A\u666F\u80CC\u666F\uFF08\u7EB8\u5F20\u4E0A\u5347\u65F6\u81EA\u7136\u906E\u6321\uFF0C\u6EE1\u5C4F\u81EA\u52A8\u4F11\u7720\uFF09\u3002"
+    ).addDropdown(
+      (d) => d.addOption("aquarium", "\u591C\u665A\u7684\u6F5C\u6C34\u8247").addOption("cyberpunk", "\u8D5B\u535A\u670B\u514B 2077").addOption("none", "\u5173\u95ED\uFF08\u7EAF\u8272\u7559\u767D\uFF09").setValue(
+        s.paperBackdrop === "none" || s.paperBackdrop === "cyberpunk" ? s.paperBackdrop : "aquarium"
+      ).onChange(async (v) => {
+        s.paperBackdrop = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u590D\u53E4\u53F0\u706F\u4E0E\u7EB8\u9762\u5149\u7167").setDesc("\u5F00\u542F\u968F\u5149\u6807\u6216\u9F20\u6807\u79FB\u52A8\u7684\u805A\u5149\u675F\u3001\u7EB8\u9762\u6E10\u6655\u53CA\u6ED1\u8F68\u5C40\u90E8\u9AD8\u5149\u3002").addToggle((t) => {
       this.lightingToggle = t;
       t.setValue(s.lighting).onChange(async (v) => {
-        if (s.lighting === v) return;
-        s.lighting = v;
-        await save();
+        await p.lighting.setLighting(v);
       });
     });
-    new Setting(c).setName("\u706F\u5149\u98CE\u683C").setDesc("\u5207\u6362\u805A\u5149\u8303\u56F4\u548C\u8272\u8C03\uFF1B\u5149\u6591\u59CB\u7EC8\u8DDF\u968F\u5F53\u524D\u5149\u6807\u3002").addDropdown((d) => d.addOption("theme", "\u8DDF\u968F\u73AF\u5883\u4E3B\u9898").addOption("carriage", "\u805A\u7126").addOption("desk-lamp", "\u53F0\u706F").addOption("moonlight", "\u7A97\u683C\u65E5\u5F71").setValue(s.lightSource).onChange(async (v) => {
-      s.lightSource = v;
-      await save();
-    }));
-    new Setting(c).setName("\u9605\u8BFB\u6A21\u5F0F\u706F\u5149\u98CE\u683C").setDesc("\u9605\u8BFB\u6A21\u5F0F\u65E0\u6253\u5B57\u673A\u5B57\u67B6\uFF0C\u4EC5\u63D0\u4F9B\u4EE5\u4E0B\u4E09\u79CD\u706F\u5149\u6548\u679C\u3002").addDropdown((d) => d.addOption("theme", "\u8DDF\u968F\u73AF\u5883\u4E3B\u9898").addOption("desk-lamp", "\u53F0\u706F").addOption("moonlight", "\u7A97\u683C\u65E5\u5F71").setValue(s.readingLightSource).onChange(async (v) => {
-      s.readingLightSource = v;
-      await save();
-    }));
-    new Setting(c).setName("\u706F\u5149\u4EAE\u5EA6").addSlider((sl) => sl.setLimits(10, 100, 1).setValue(s.lightIntensity).setDynamicTooltip().onChange(async (v) => {
-      s.lightIntensity = v;
-      await save();
-    }));
-    new Setting(c).setName("\u6D6E\u5C18\u7C92\u5B50").setDesc("\u5728\u5149\u675F\u4E2D\u663E\u793A\u8F7B\u5FAE\u6F02\u6D6E\u7684\u5C18\u57C3\u3002").addToggle((t) => t.setValue(s.dust).onChange(async (v) => {
-      s.dust = v;
-      await save();
-    }));
-    new Setting(c).setName("\u673A\u68B0\u6253\u5B57\u97F3\u6548").setDesc("\u79BB\u7EBF\u5408\u6210\u952E\u6746\u6572\u51FB\u3001\u6EDA\u7B52\u56DE\u8F66\u3001\u64D2\u7EB5\u673A\u6784\u3001\u8FB9\u94C3\u548C\u706F\u5149\u5F00\u5173\u58F0\u3002").addToggle((t) => t.setValue(s.sound).onChange(async (v) => {
-      s.sound = v;
-      if (v) p.audio.unlock();
-      else p.audio.stopTelegraph();
-      await save();
-    }));
-    new Setting(c).setName("\u97F3\u91CF").addSlider((sl) => sl.setLimits(0, 100, 1).setValue(s.volume).setDynamicTooltip().onChange(async (v) => {
-      s.volume = v;
-      await save();
-    }));
-    new Setting(c).setName("\u6253\u5B57\u673A\u97F3\u8272").addDropdown((d) => d.addOption("standard", "\u6807\u51C6\u673A\u68B0").addOption("whisper", "\u67D4\u548C\u673A\u68B0").addOption("telegraph", "\u7535\u62A5\u673A").addOption("portable", "\u4FBF\u643A\u5F0F\u6253\u5B57\u673A").addOption("electric", "\u7535\u52A8\u6253\u5B57\u673A").setValue(s.voice).onChange(async (v) => {
-      s.voice = v;
-      if (v !== "telegraph") p.audio.stopTelegraph();
-      await save();
-    }));
-    new Setting(c).setName("\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09").setDesc("\u4EC5\u5728\u201C\u6253\u5B57\u673A\u97F3\u8272\u201D\u9009\u62E9\u201C\u7535\u62A5\u673A\u201D\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002").addSlider((sl) => sl.setLimits(12, 40, 1).setValue(s.telegraphWpm).setDynamicTooltip().onChange(async (v) => {
-      s.telegraphWpm = v;
-      await save();
-    }));
-    new Setting(c).setName("\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3").setDesc("\u5F00\u542F\u540E\uFF0C\u6309\u4E0B\u65B0\u6309\u952E\u4F1A\u7ACB\u5373\u4E2D\u6B62\u5C1A\u672A\u64AD\u5B8C\u7684\u83AB\u5C14\u65AF\u7535\u7801\u5E76\u64AD\u62A5\u5F53\u524D\u6309\u952E\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u4E25\u683C\u6392\u961F\u64AD\u653E\u3002").addToggle((t) => t.setValue(s.telegraphInterrupt).onChange(async (v) => {
-      s.telegraphInterrupt = v;
-      if (v) p.audio.stopTelegraph();
-      await save();
-    }));
-    new Setting(c).setName("\u5F53\u524D\u884C\u805A\u7126").setDesc("\u964D\u4F4E\u975E\u5F53\u524D\u884C\u7684\u89C6\u89C9\u6743\u91CD\u3002").addToggle((t) => t.setValue(s.focusLine).onChange(async (v) => {
-      s.focusLine = v;
-      await save();
-    }));
-    new Setting(c).setName("\u51CF\u5C11\u52A8\u753B").setDesc("\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u548C\u6D6E\u5C18\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002").addToggle((t) => t.setValue(s.reducedMotion).onChange(async (v) => {
-      s.reducedMotion = v;
-      await save();
-    }));
+    new Setting(c).setName("\u706F\u5149\u6A21\u5F0F").setDesc(
+      "\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u7EDF\u4E00\u8C03\u63A7\uFF08\u9605\u8BFB\u89C6\u56FE\u4E0B\u6587\u5B57\u805A\u7126\u81EA\u52A8\u7ED1\u5B9A\u9F20\u6807\u6307\u9488\uFF09\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002"
+    ).addDropdown((d) => {
+      this.lightSourceDropdown = d;
+      d.addOption("carriage", "\u6587\u5B57\u805A\u7126").addOption("desk-lamp", "\u590D\u53E4\u53F0\u706F").addOption("moonlight", "\u7A97\u683C\u65E5\u5F71").setValue(p.lighting.getLightSource()).onChange(async (v) => {
+        await p.lighting.setLightSource(v);
+      });
+    });
+    new Setting(c).setName("\u706F\u5149\u4EAE\u5EA6").setDesc(
+      "\u5168\u5C40\u7EDF\u4E00\u8C03\u63A7\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u4E0B\u6240\u6709\u706F\u5149\u6A21\u5F0F\u7684\u4EAE\u5EA6\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002"
+    ).addSlider((sl) => {
+      this.lightIntensitySlider = sl;
+      sl.setLimits(10, 100, 1).setValue(p.lighting ? p.lighting.getIntensity() : s.lightIntensity).setDynamicTooltip().onChange(async (v) => {
+        await p.lighting.setIntensity(v);
+      });
+    });
+    new Setting(c).setName("\u6D6E\u5C18\u7C92\u5B50").setDesc("\u5728\u5149\u675F\u4E2D\u663E\u793A\u8F7B\u5FAE\u6F02\u6D6E\u7684\u5C18\u57C3\u3002").addToggle(
+      (t) => t.setValue(s.dust).onChange(async (v) => {
+        s.dust = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u673A\u68B0\u6253\u5B57\u97F3\u6548").setDesc("\u79BB\u7EBF\u5408\u6210\u952E\u6746\u6572\u51FB\u3001\u6EDA\u7B52\u56DE\u8F66\u3001\u64D2\u7EB5\u673A\u6784\u3001\u8FB9\u94C3\u548C\u706F\u5149\u5F00\u5173\u58F0\u3002").addToggle(
+      (t) => t.setValue(s.sound).onChange(async (v) => {
+        s.sound = v;
+        if (v) p.audio.unlock();
+        else p.audio.stopTelegraph();
+        await save();
+      })
+    );
+    new Setting(c).setName("\u97F3\u91CF").addSlider(
+      (sl) => sl.setLimits(0, 100, 1).setValue(s.volume).setDynamicTooltip().onChange(async (v) => {
+        s.volume = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u6253\u5B57\u673A\u97F3\u8272").addDropdown(
+      (d) => d.addOption("standard", "\u6807\u51C6\u673A\u68B0").addOption("whisper", "\u67D4\u548C\u673A\u68B0").addOption("braun", "\u535A\u6717\u673A\u5668").addOption("telegraph", "\u7535\u62A5\u673A").addOption("portable", "\u4FBF\u643A\u5F0F\u6253\u5B57\u673A").addOption("electric", "\u7535\u52A8\u6253\u5B57\u673A").setValue(s.voice).onChange(async (v) => {
+        s.voice = v;
+        if (v !== "telegraph") p.audio.stopTelegraph();
+        await save();
+      })
+    );
+    new Setting(c).setName("\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09").setDesc("\u4EC5\u5728\u201C\u6253\u5B57\u673A\u97F3\u8272\u201D\u9009\u62E9\u201C\u7535\u62A5\u673A\u201D\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002").addSlider(
+      (sl) => sl.setLimits(12, 40, 1).setValue(s.telegraphWpm).setDynamicTooltip().onChange(async (v) => {
+        s.telegraphWpm = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3").setDesc(
+      "\u5F00\u542F\u540E\uFF0C\u6309\u4E0B\u65B0\u6309\u952E\u4F1A\u7ACB\u5373\u4E2D\u6B62\u5C1A\u672A\u64AD\u5B8C\u7684\u83AB\u5C14\u65AF\u7535\u7801\u5E76\u64AD\u62A5\u5F53\u524D\u6309\u952E\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u4E25\u683C\u6392\u961F\u64AD\u653E\u3002"
+    ).addToggle(
+      (t) => t.setValue(s.telegraphInterrupt).onChange(async (v) => {
+        s.telegraphInterrupt = v;
+        if (v) p.audio.stopTelegraph();
+        await save();
+      })
+    );
+    new Setting(c).setName("\u6253\u5B57\u9488\u52A8\u753B\u5F3A\u5EA6").setDesc(
+      "\u8C03\u8282\u6253\u5B57\u65F6\u5B57\u67B6\u7684\u6643\u52A8\u4E0E\u6572\u51FB\u56DE\u5F39\u5E45\u5EA6\uFF080 \u4E3A\u5B8C\u5168\u5E73\u7A33\u65E0\u6643\u52A8\uFF0C100 \u4E3A\u539F\u59CB\u6700\u5927\u5E45\u5EA6\uFF09\u3002"
+    ).addSlider(
+      (sl) => sl.setLimits(0, 100, 1).setValue(s.headMotionIntensity ?? 35).setDynamicTooltip().onChange(async (v) => {
+        s.headMotionIntensity = v;
+        await p.saveData(s);
+        for (const st of p.stages.values()) st.renderRail();
+      })
+    );
+    new Setting(c).setName("\u6307\u793A\u706F\u547C\u5438\u9891\u7387").setDesc(
+      "\u8C03\u8282\u535A\u6717\u673A\u8EAB\u6307\u793A\u706F\u7684\u547C\u5438\u8282\u594F\uFF080 \u4E3A\u5E38\u4EAE\u4E0D\u547C\u5438\uFF0C\u6570\u503C\u8D8A\u5927\u547C\u5438\u8D8A\u5FEB\uFF09\u3002"
+    ).addSlider(
+      (sl) => sl.setLimits(0, 100, 1).setValue(s.braunLedBreath ?? 30).setDynamicTooltip().onChange(async (v) => {
+        s.braunLedBreath = v;
+        await p.saveData(s);
+        for (const st of p.stages.values()) st.renderRail();
+      })
+    );
+    new Setting(c).setName("\u51CF\u5C11\u52A8\u753B").setDesc("\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u548C\u6D6E\u5C18\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002").addToggle(
+      (t) => t.setValue(s.reducedMotion).onChange(async (v) => {
+        s.reducedMotion = v;
+        await save();
+      })
+    );
+    new Setting(c).setName("\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E").setDesc("\u5C06\u7EB8\u5F20\u3001\u6EE4\u955C\u3001\u706F\u5149\u3001\u97F3\u6548\u4E0E\u5149\u6807\u9AD8\u5EA6\u7B49\u5168\u90E8\u8BBE\u7F6E\u6062\u590D\u4E3A\u521D\u59CB\u9ED8\u8BA4\u503C\u3002").addButton(
+      (b) => b.setButtonText("\u4E00\u952E\u8FD8\u539F").setWarning().onClick(async () => {
+        await p.resetSettings();
+      })
+    );
     c.createEl("h3", { text: "\u4EA4\u4E92\u547D\u4EE4" });
     const ul = c.createEl("ul");
-    ["\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F", "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149", "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548", "\u5207\u6362\u5F53\u524D\u884C\u805A\u7126", "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E"].forEach((x) => ul.createEl("li", { text: x }));
-    c.createEl("p", { text: "\u53EF\u4EE5\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u4E0A\u8FF0\u547D\u4EE4\u5206\u914D\u5FEB\u6377\u952E\u3002", cls: "tn-settings-footnote" });
+    [
+      "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
+      "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149",
+      "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+      "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E"
+    ].forEach((x) => ul.createEl("li", { text: x }));
+    c.createEl("p", {
+      text: "\u53EF\u4EE5\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u4E0A\u8FF0\u547D\u4EE4\u5206\u914D\u5FEB\u6377\u952E\u3002",
+      cls: "tn-settings-footnote"
+    });
   }
 };
 module.exports = TypewriterNocturnePlugin;

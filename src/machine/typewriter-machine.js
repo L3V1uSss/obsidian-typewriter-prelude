@@ -109,6 +109,8 @@ export function createMachine(canvas, onReady) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = studyEnvironment(pmrem);
   const shared = {knurl: knurlTexture(60), grain: grainTexture(6, 40), halo: haloTexture()};
+  const raycaster = new THREE.Raycaster();
+  const hitInvisible = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false});
 
   let scene = null;
   let camera = null;
@@ -137,12 +139,16 @@ export function createMachine(canvas, onReady) {
     return {
       chrome: new THREE.MeshStandardMaterial({color: 0xf0f0f2, metalness: 1, roughness: 0.1, envMapIntensity: 1.7}),
       steel: new THREE.MeshStandardMaterial({color: 0xb7bcc3, metalness: 1, roughness: 0.32, envMapIntensity: 1.2}),
-      brass: new THREE.MeshStandardMaterial({
-        color: new THREE.Color(spec.theme.trim),
-        metalness: 1,
-        roughness: 0.22,
-        envMapIntensity: 1.4
-      }),
+      brass: (() => {
+        const mBrass = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(spec.theme.trim),
+          metalness: 1,
+          roughness: 0.22,
+          envMapIntensity: 1.4
+        });
+        parts.trimMat = mBrass;
+        return mBrass;
+      })(),
       enamel: new THREE.MeshPhysicalMaterial({
         color: 0x0a0908,
         roughness: 0.4,
@@ -336,6 +342,7 @@ export function createMachine(canvas, onReady) {
     grip.position.copy(leverCurve.getPoint(1));
     grip.position.x -= 10;
     scene.add(part(new THREE.TubeGeometry(leverCurve, 48, 3.2, 12), mat.chrome), grip);
+    parts.hitTargets = [];
   }
 
   // The paper bail with its knurled rubber rollers, resting on the sheet below the text.
@@ -578,10 +585,15 @@ export function createMachine(canvas, onReady) {
     parts.vibrator = vibrator;
     parts.vibratorY = vibrator.position.y;
 
+    const probeGroup = new THREE.Group();
     const needle = part(new THREE.CylinderGeometry(0.7, 0.7, holderH * 0.55, 12), mat.brass);
     needle.position.set(0, -(headTop + holderH * 0.28), 15.5);
     const tip = part(new THREE.ConeGeometry(2.6, 7, 16), mat.brass);
     tip.position.set(0, -(headTop - 4), 15.5);
+    probeGroup.add(needle, tip);
+    parts.probeGroup = probeGroup;
+    parts.probeBaseY = 0;
+
     const wire = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-cw * 0.55, -(bailY + 8), 4),
       new THREE.Vector3(-cw * 0.55, -(bailY - 6), 2.4),
@@ -589,7 +601,7 @@ export function createMachine(canvas, onReady) {
       new THREE.Vector3(cw * 0.55, -(bailY - 6), 2.4),
       new THREE.Vector3(cw * 0.55, -(bailY + 8), 4)
     ]);
-    strikeGroup.add(vibrator, needle, tip, part(new THREE.TubeGeometry(wire, 40, 0.9, 8), mat.chrome));
+    strikeGroup.add(vibrator, probeGroup, part(new THREE.TubeGeometry(wire, 40, 0.9, 8), mat.chrome));
 
     const light = new THREE.Color(spec.theme.light);
     const bulb = part(new THREE.SphereGeometry(3.4, 24, 16), mat.bulb, {cast: false, receive: false});
@@ -726,6 +738,54 @@ export function createMachine(canvas, onReady) {
       slot.rotation.z = side * 0.6;
       group.add(screw, slot);
     }
+
+    // 针座中央纵向小孔内嵌微凸灯效按钮（静态微微凸出孔口，按压下沉并回弹）
+    const slotCenterY = -(holderBottom - (windowBottom + windowTop) / 2);
+    const slotBacking = part(
+      new THREE.BoxGeometry(windowHalf * 2.1, Math.max(6, windowTop - windowBottom + windowHalf * 1.8), 1.0),
+      mat.enamelDeep,
+      {cast: false}
+    );
+    slotBacking.position.set(0, slotCenterY, 15.0);
+    group.add(slotBacking);
+
+    const btnHalfW = 1.65;
+    const btnHalfSpan = Math.max(1.8, (windowTop - windowBottom) * 0.42);
+    const btnShape = new THREE.Shape();
+    btnShape.moveTo(-btnHalfW, -btnHalfSpan);
+    btnShape.absarc(0, -btnHalfSpan, btnHalfW, Math.PI, 0, false);
+    btnShape.lineTo(btnHalfW, btnHalfSpan);
+    btnShape.absarc(0, btnHalfSpan, btnHalfW, 0, Math.PI, false);
+    btnShape.closePath();
+
+    const btnGeo = new THREE.ExtrudeGeometry(btnShape, {
+      depth: 2.2,
+      bevelEnabled: true,
+      bevelThickness: 0.85,
+      bevelSize: 0.55,
+      bevelSegments: 4,
+      curveSegments: 16
+    });
+    const btnMat = mat.gold.clone();
+    btnMat.emissive = new THREE.Color(0xffb84d);
+    btnMat.emissiveIntensity = 0.18;
+    parts.headBtnMat = btnMat;
+
+    const headLightBtn = part(btnGeo, btnMat);
+    const headBtnBaseZ = 16.05; // 按钮前端面位于 Z ≈ 19.1，微微凸出于 Z = 17.4 的镍板表面
+    headLightBtn.position.set(0, slotCenterY, headBtnBaseZ);
+    group.add(headLightBtn);
+    parts.headLightBtn = headLightBtn;
+    parts.headBtnBaseZ = headBtnBaseZ;
+
+    const btnHit = new THREE.Mesh(
+      new THREE.BoxGeometry(22, Math.max(22, holderH * 0.46), 18),
+      hitInvisible
+    );
+    btnHit.position.set(0, slotCenterY, 18.2);
+    btnHit.userData.controlId = 'classic-light-lever';
+    group.add(btnHit);
+    parts.hitTargets = [btnHit];
   }
 
   // Model-only fill and edge lights keep the mechanics readable without affecting paper lighting.
@@ -733,7 +793,9 @@ export function createMachine(canvas, onReady) {
     const {W, H} = m;
     const {theme} = spec;
     const sky = new THREE.Color(theme.room).lerp(new THREE.Color(0xffffff), 0.35);
-    scene.add(new THREE.HemisphereLight(sky, 0x050403, theme.source === 'carriage' ? 0.55 : 0.4));
+    const hemi = new THREE.HemisphereLight(sky, 0x050403, theme.source === 'carriage' ? 0.55 : 0.4);
+    scene.add(hemi);
+    parts.hemi = hemi;
     const key = new THREE.DirectionalLight(0xfff2e0, 2.4);
     let direction = [-0.35, 0.8, 0.75];
     if (theme.source === 'desk-lamp') {
@@ -761,6 +823,8 @@ export function createMachine(canvas, onReady) {
     key.shadow.blurSamples = 20;
     scene.add(key, key.target);
     parts.key = key;
+    parts.stageW = W;
+    parts.stageH = H;
     const rim = new THREE.DirectionalLight(0xffffff, 1.1);
     rim.position.set(W / 2, 400, -900);
     const fill = new THREE.DirectionalLight(theme.source === 'carriage' ? 0xd8e0ff : 0x9aa4c8, 0.45);
@@ -829,9 +893,12 @@ export function createMachine(canvas, onReady) {
       if (current !== generation || !scene) {
         return;
       }
+      const gl = renderer.getContext();
       const compiling = compiled.some((material) => {
         const program = renderer.properties.get(material).currentProgram;
-        return program && !program.isReady();
+        if (!program || !program.program) return false;
+        if (gl && typeof gl.isProgram === 'function' && !gl.isProgram(program.program)) return false;
+        return typeof program.isReady === 'function' && !program.isReady();
       });
       if (compiling) {
         setTimeout(poll, 32);
@@ -882,14 +949,70 @@ export function createMachine(canvas, onReady) {
       band.geometry.dispose();
       band.geometry = ribbonBand(curve, i === 0 ? 1.8 : -1.8, 3.6, 160);
     });
-    const lampOn = state.lamp && parts.source === 'carriage';
+    const activeSource = state.lightSource || parts.source || 'carriage';
+    parts.source = activeSource;
+    const lampHex = state.lightColor || '#ffd29a';
+    const roomHex = state.roomColor || '#241a14';
+    if (state.trimColor && parts.trimMat) {
+      parts.trimMat.color.set(state.trimColor);
+    }
+    if (parts.hemi) {
+      parts.hemi.color.set(roomHex).lerp(new THREE.Color(0xffffff), 0.35);
+      parts.hemi.intensity = activeSource === 'carriage' ? 0.55 : 0.4;
+    }
+    if (parts.key) {
+      const W = parts.stageW || 800;
+      const H = parts.stageH || 600;
+      let dir = [-0.35, 0.8, 0.75];
+      if (activeSource === 'desk-lamp') {
+        dir = [0.55, 0.75, 0.6];
+        parts.key.color.set(lampHex).lerp(new THREE.Color(0xffffff), 0.35);
+      } else if (activeSource === 'moonlight') {
+        dir = [-0.6, 0.7, 0.55];
+        parts.key.color.set(lampHex);
+      } else {
+        parts.key.color.setHex(0xfff2e0);
+      }
+      parts.key.position.set(W / 2 + dir[0] * 1500, -H * 0.7 + dir[1] * 1500, dir[2] * 1500);
+    }
+    if (parts.lamp) parts.lamp.color.set(lampHex);
+    if (parts.bulb && parts.bulb.material) parts.bulb.material.emissive.set(lampHex);
+    if (parts.halo && parts.halo.material) parts.halo.material.color.set(lampHex);
+
+    const lampOn = state.lamp && activeSource === 'carriage';
     parts.lamp.intensity = lampOn ? 26000 * state.intensity : 0;
     parts.bulb.visible = lampOn;
     parts.halo.visible = lampOn;
     parts.halo.material.opacity = 0.55 * Math.min(1.5, state.intensity);
-    parts.key.intensity = (parts.source === 'carriage' ? 3 : 2.2) * (state.lamp ? 1 : 0.6);
+    const kick = clamp(Number(state.leverKick || 0), 0, 1);
+    if (parts.headLightBtn) {
+      parts.headLightBtn.position.z = (parts.headBtnBaseZ ?? 16.05) - kick * 1.55;
+    }
+    if (parts.probeGroup) {
+      parts.probeGroup.position.y = (parts.probeBaseY ?? 0) - kick * 3.6;
+    }
+    if (parts.headBtnMat) {
+      const isLit = !!(state.lighting || state.lamp);
+      parts.headBtnMat.emissive.set(isLit ? lampHex : '#3a2d1c');
+      parts.headBtnMat.emissiveIntensity = isLit ? (0.35 + kick * 0.5) : 0.06;
+    }
+    const intensityNorm = clamp(Number(state.intensity ?? 0.8), 0, 1.2);
+    const levelScale = state.lighting ? (0.55 + 0.55 * intensityNorm) : 0.55;
+    if (parts.hemi) {
+      parts.hemi.intensity = (activeSource === 'carriage' ? 0.55 : 0.4) * (state.lighting ? (0.75 + 0.35 * intensityNorm) : 0.7);
+    }
+    parts.key.intensity = (activeSource === 'carriage' ? 2.8 : 2.2) * levelScale;
     renderer.render(scene, camera);
     return true;
+  }
+
+  function hitTest(x, y) {
+    if (!scene || !camera || lost || !ready || !parts.hitTargets || !parts.hitTargets.length || !lastSpec) return null;
+    const {width, height} = lastSpec.layout;
+    const ndc = new THREE.Vector2((x / width) * 2 - 1, -(y / height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(parts.hitTargets, false);
+    return hits.length ? hits[0].object.userData.controlId || null : null;
   }
 
   const onLost = (event) => {
@@ -906,6 +1029,7 @@ export function createMachine(canvas, onReady) {
   canvas.addEventListener('webglcontextrestored', onRestored);
 
   function dispose() {
+    hitInvisible.dispose();
     canvas.removeEventListener('webglcontextlost', onLost);
     canvas.removeEventListener('webglcontextrestored', onRestored);
     disposeScene();
@@ -915,5 +1039,5 @@ export function createMachine(canvas, onReady) {
     renderer.dispose();
   }
 
-  return {build, render, dispose};
+  return {build, render, hitTest, dispose};
 }

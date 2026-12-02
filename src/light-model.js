@@ -111,19 +111,31 @@ function buildRig(settings, theme, sheet) {
       Math.sin(azimuth) * Math.cos(elevation),
       -Math.sin(elevation)
     ]);
+    /* tn-patch:moonlight-shift-clean-right-v2 */
     const frame = settings.window;
     const pane = Math.max(60, Math.min(width * .62, height * .7) * settings.reach / 2);
+    const softness = 4 + 40 * settings.softness;
+    const baseWinY = height * frame.y;
+    const winH = pane * frame.rows;
+    let winY = baseWinY;
+    if (!sheet.isReading && Number.isFinite(sheet.typingBottomY) && sheet.typingBottomY > 0) {
+      const targetBottom = Math.min(
+        height,
+        Math.max(baseWinY + winH * 0.5, sheet.typingBottomY + softness * 0.65)
+      );
+      winY = targetBottom - winH * 0.5;
+    }
     rig = {
       ...base,
       direction,
       window: {
         x: width * frame.x,
-        y: height * frame.y,
+        y: winY,
         width: pane * frame.columns,
-        height: pane * frame.rows,
+        height: winH,
         columns: frame.columns,
         rows: frame.rows,
-        softness: 4 + 40 * settings.softness,
+        softness,
         skew: Math.tan(clamp(frame.slant, -35, 35) * Math.PI / 180)
       }
     };

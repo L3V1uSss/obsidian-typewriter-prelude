@@ -206,8 +206,11 @@ class PaperLight {
     this.pending = null;
     this.textures = [];
     this.framebuffer = null;
+    /* tn-patch:shared-surface-no-flash-v2 */
     this.spec = null;
-    this.pollTimer = 0;
+    this.pollRaf = 0;
+    this._targetWidth = 0;
+    this._targetHeight = 0;
     this.parallel = gl.getExtension('KHR_parallel_shader_compile');
     this.handleContextLost = event => {
       event.preventDefault();
@@ -235,7 +238,7 @@ class PaperLight {
 
   initialize() {
     const gl = this.gl;
-    window.clearTimeout(this.pollTimer);
+    if (this.pollRaf) { cancelAnimationFrame(this.pollRaf); this.pollRaf = 0; }
     this.pending = this.spec || this.pending;
     this.spec = null;
     this.state = 'compiling';
@@ -262,7 +265,7 @@ class PaperLight {
       const complete = [this.surfaceProgram, this.lightProgram].every(program =>
         gl.getProgramParameter(program, this.parallel.COMPLETION_STATUS_KHR) === true);
       if (!complete) {
-        this.pollTimer = window.setTimeout(() => this.poll(), 32);
+        this.pollRaf = requestAnimationFrame(() => { this.pollRaf = 0; this.poll(); });
         return;
       }
     }
@@ -298,27 +301,41 @@ class PaperLight {
     this.spec = spec;
     const width = Math.max(1, Math.round(spec.width * spec.pixelRatio));
     const height = Math.max(1, Math.round(spec.height * spec.pixelRatio));
-    this.canvas.width = width;
-    this.canvas.height = height;
-    this.releaseTargets();
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
+    const canReuseTargets =
+      this.framebuffer &&
+      this.textures.length === 2 &&
+      this._targetWidth === width &&
+      this._targetHeight === height;
+    if (!canReuseTargets) {
+      this.releaseTargets();
+    }
     try {
-      const framebuffer = gl.createFramebuffer();
-      if (!framebuffer) throw new Error('Could not create the paper surface framebuffer.');
-      this.framebuffer = framebuffer;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      for (let i = 0; i < 2; i++) {
-        const texture = gl.createTexture();
-        if (!texture) throw new Error('Could not create a paper surface texture.');
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
-        this.textures.push(texture);
-      }
-      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-        throw new Error('The WebGL paper surface framebuffer is incomplete.');
+      if (!canReuseTargets) {
+        const framebuffer = gl.createFramebuffer();
+        if (!framebuffer) throw new Error("Could not create the paper surface framebuffer.");
+        this.framebuffer = framebuffer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        for (let i = 0; i < 2; i++) {
+          const texture = gl.createTexture();
+          if (!texture) throw new Error("Could not create a paper surface texture.");
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
+          this.textures.push(texture);
+        }
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+          throw new Error("The WebGL paper surface framebuffer is incomplete.");
+        }
+        this._targetWidth = width;
+        this._targetHeight = height;
+      } else {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       }
       const u = this.surfaceUniforms;
       const rect = spec.rect;
@@ -402,10 +419,12 @@ class PaperLight {
     this.textures = [];
     if (this.framebuffer) gl.deleteFramebuffer(this.framebuffer);
     this.framebuffer = null;
+    this._targetWidth = 0;
+    this._targetHeight = 0;
   }
 
   dispose() {
-    window.clearTimeout(this.pollTimer);
+    if (this.pollRaf) { cancelAnimationFrame(this.pollRaf); this.pollRaf = 0; }
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored);
     if (!this.gl.isContextLost()) {

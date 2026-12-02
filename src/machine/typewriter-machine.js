@@ -11,6 +11,7 @@
 //
 // Plain JavaScript because three.js ships without TypeScript types; the API is typed in types.ts.
 
+/* tn-patch:classic-symmetric-levers-v1 */
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -330,19 +331,64 @@ export function createMachine(canvas, onReady) {
       collar.position.set(knobX - side * (knobW / 2 + 5), -platenY, -platenR);
       scene.add(cap, ear, knob, hub, collar);
     }
-    const leverReach = clamp(m.margin * 0.45, 22, 70);
-    const leverX = m.platenLeft - earW;
-    const leverCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(m.platenLeft - earW / 2, -(platenY - platenR * 0.5), 6),
-      new THREE.Vector3(leverX - leverReach * 0.1, -(platenY - platenR * 1.8), 22),
-      new THREE.Vector3(leverX - leverReach * 0.55, -(platenY - platenR * 2.5), 30),
-      new THREE.Vector3(leverX - leverReach, -(platenY - platenR * 2.6), 26)
-    ]);
-    const grip = part(new THREE.CapsuleGeometry(6.5, 16, 8, 16).rotateZ(Math.PI / 2), mat.bakelite);
-    grip.position.copy(leverCurve.getPoint(1));
-    grip.position.x -= 10;
-    scene.add(part(new THREE.TubeGeometry(leverCurve, 48, 3.2, 12), mat.chrome), grip);
-    parts.hitTargets = [];
+    // 左右严格镜像的可交互拨杆：左侧控制灯光、右侧控制墨水，并按两侧最小可用边距自动收束避免裁切
+    const halfPlaten = m.platenLen * 0.5;
+    const availOut = Math.max(0, Math.min(m.platenLeft, m.W - m.platenRight));
+    const gripR = clamp(availOut * 0.14, 4.8, 6.2);
+    const gripLen = clamp(availOut * 0.24, 7, 15);
+    const gripHalfW = gripLen * 0.5 + gripR;
+    const desiredReach = clamp(m.margin * 0.42, 20, 66);
+    const baseOut = Math.min(earW * 0.45, Math.max(2, availOut - 8));
+    const maxTipOut = Math.max(-4, availOut - 4 - gripHalfW);
+    const tipOut = Math.min(earW + desiredReach, maxTipOut);
+    const spanOut = tipOut - baseOut;
+    const leverRise = platenR * 2.05;
+    const pivotY = -(platenY - platenR * 0.5);
+    const pivotZ = 6;
+
+    const buildSideLever = (side, controlId) => {
+      const pivotX = m.platenCx + side * (halfPlaten + baseOut);
+      const leverGroup = new THREE.Group();
+      leverGroup.position.set(pivotX, pivotY, pivotZ);
+
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(side * (spanOut * 0.22), leverRise * 0.54, 15),
+        new THREE.Vector3(side * (spanOut * 0.68), leverRise * 0.92, 23),
+        new THREE.Vector3(side * spanOut, leverRise, 20)
+      ]);
+      const tube = part(new THREE.TubeGeometry(curve, 48, 3.2, 12), mat.chrome);
+      const grip = part(
+        new THREE.CapsuleGeometry(gripR, gripLen, 8, 16).rotateZ(Math.PI / 2),
+        mat.bakelite
+      );
+      const tipPt = curve.getPoint(1);
+      const gripOffset = Math.min(gripHalfW * 0.45, Math.max(0, maxTipOut - tipOut));
+      grip.position.set(tipPt.x + side * gripOffset, tipPt.y, tipPt.z);
+
+      const hitBox = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          Math.max(32, Math.abs(tipPt.x) + gripHalfW * 2 + 16),
+          Math.max(46, leverRise + 28),
+          42
+        ),
+        hitInvisible
+      );
+      hitBox.position.set(tipPt.x * 0.55, leverRise * 0.55, 16);
+      hitBox.userData.controlId = controlId;
+
+      leverGroup.add(tube, grip, hitBox);
+      scene.add(leverGroup);
+      return { group: leverGroup, hitBox, baseY: pivotY };
+    };
+
+    const leftLever = buildSideLever(-1, 'classic-light-lever');
+    const rightLever = buildSideLever(1, 'classic-ink-lever');
+    parts.lightLever = leftLever.group;
+    parts.lightLeverBaseY = leftLever.baseY;
+    parts.inkLever = rightLever.group;
+    parts.inkLeverBaseY = rightLever.baseY;
+    parts.hitTargets = [leftLever.hitBox, rightLever.hitBox];
   }
 
   // The paper bail with its knurled rubber rollers, resting on the sheet below the text.
@@ -768,24 +814,12 @@ export function createMachine(canvas, onReady) {
     });
     const btnMat = mat.gold.clone();
     btnMat.emissive = new THREE.Color(0xffb84d);
-    btnMat.emissiveIntensity = 0.18;
-    parts.headBtnMat = btnMat;
+    btnMat.emissiveIntensity = 0.14;
 
     const headLightBtn = part(btnGeo, btnMat);
-    const headBtnBaseZ = 16.05; // 按钮前端面位于 Z ≈ 19.1，微微凸出于 Z = 17.4 的镍板表面
+    const headBtnBaseZ = 16.05; // 静态保留针座装饰件，已移除点击交互与控制逻辑
     headLightBtn.position.set(0, slotCenterY, headBtnBaseZ);
     group.add(headLightBtn);
-    parts.headLightBtn = headLightBtn;
-    parts.headBtnBaseZ = headBtnBaseZ;
-
-    const btnHit = new THREE.Mesh(
-      new THREE.BoxGeometry(22, Math.max(22, holderH * 0.46), 18),
-      hitInvisible
-    );
-    btnHit.position.set(0, slotCenterY, 18.2);
-    btnHit.userData.controlId = 'classic-light-lever';
-    group.add(btnHit);
-    parts.hitTargets = [btnHit];
   }
 
   // Model-only fill and edge lights keep the mechanics readable without affecting paper lighting.
@@ -985,16 +1019,14 @@ export function createMachine(canvas, onReady) {
     parts.halo.visible = lampOn;
     parts.halo.material.opacity = 0.55 * Math.min(1.5, state.intensity);
     const kick = clamp(Number(state.leverKick || 0), 0, 1);
-    if (parts.headLightBtn) {
-      parts.headLightBtn.position.z = (parts.headBtnBaseZ ?? 16.05) - kick * 1.55;
+    if (parts.lightLever) {
+      parts.lightLever.position.y = (parts.lightLeverBaseY ?? 0) - kick * 3.2;
+      parts.lightLever.rotation.z = kick * 0.14;
     }
-    if (parts.probeGroup) {
-      parts.probeGroup.position.y = (parts.probeBaseY ?? 0) - kick * 3.6;
-    }
-    if (parts.headBtnMat) {
-      const isLit = !!(state.lighting || state.lamp);
-      parts.headBtnMat.emissive.set(isLit ? lampHex : '#3a2d1c');
-      parts.headBtnMat.emissiveIntensity = isLit ? (0.35 + kick * 0.5) : 0.06;
+    const inkKick = clamp(Number(state.inkKnobKick || 0), 0, 1);
+    if (parts.inkLever) {
+      parts.inkLever.position.y = (parts.inkLeverBaseY ?? 0) - inkKick * 3.2;
+      parts.inkLever.rotation.z = -inkKick * 0.14;
     }
     const intensityNorm = clamp(Number(state.intensity ?? 0.8), 0, 1.2);
     const levelScale = state.lighting ? (0.55 + 0.55 * intensityNorm) : 0.55;

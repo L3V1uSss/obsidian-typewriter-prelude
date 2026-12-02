@@ -982,7 +982,7 @@ export function createBraunMachine(canvas, onReady) {
 
     const dialHit = new THREE.Mesh(new THREE.BoxGeometry(dialR * 2.8, dialR * 2.8, 8), mat.hitInvisible);
     dialHit.position.set(dialX, rowY, 3.0);
-    dialHit.userData.controlId = 'dial-backlight';
+    dialHit.userData.controlId = 'braun-ink-dial';
     body.add(dialHit);
     parts.hitTargets.push(dialHit);
 
@@ -1259,20 +1259,16 @@ export function createBraunMachine(canvas, onReady) {
     if (parts.bulb && parts.bulb.material) parts.bulb.material.emissive.set(lampHex);
     if (parts.halo && parts.halo.material) parts.halo.material.color.set(lampHex);
 
-    const bl = state.dialBacklight || 'amber';
+    // 刻度屏背光跟随当前灯效组的灯光颜色（不再单独控制）
     if (parts.dialMat) {
-      if (bl === 'amber') {
-        parts.dialMat.emissive.setHex(0xff9a38);
-        parts.dialMat.emissiveIntensity = 1.25;
-      } else if (bl === 'cool') {
-        parts.dialMat.emissive.setHex(0xd6ecff);
-        parts.dialMat.emissiveIntensity = 1.15;
-      } else {
-        parts.dialMat.emissiveIntensity = 0;
-      }
+      parts.dialMat.emissive.set(lampHex);
+      parts.dialMat.emissiveIntensity = state.lighting ? 1.1 : 0.14;
     }
     if (parts.dialKnob) {
-      parts.dialKnob.rotation.z = bl === 'amber' ? 0.65 : bl === 'cool' ? 0 : -0.65;
+      // 旋钮指针指示当前墨水颜色：经典碳墨居中、红左、蓝右
+      const ink = state.inkColor || 'default';
+      const target = ink === 'victorian-red' ? -0.55 : ink === 'klein-blue' ? 0.55 : 0;
+      parts.dialKnob.rotation.z = target + (state.inkKnobKick || 0) * 0.22;
     }
 
     // Distinct physical depression travel (1.65px travel: 2.35 raised vs 0.70 pressed)

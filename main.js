@@ -1,34 +1,54 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // machine-bundle.js
 var require_machine_bundle = __commonJS({
   "machine-bundle.js"(exports2, module2) {
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var entry_exports = {};
-    __export(entry_exports, {
+    __export2(entry_exports, {
       createBraunMachine: () => createBraunMachine2,
+      createHermesMachine: () => createHermesMachine2,
       createMachine: () => createMachine2
     });
-    module2.exports = __toCommonJS(entry_exports);
+    module2.exports = __toCommonJS2(entry_exports);
     /**
      * @license
      * Copyright 2010-2023 Three.js Authors
@@ -235,6 +255,7 @@ var require_machine_bundle = __commonJS({
       }
     };
     var _lut = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0a", "0b", "0c", "0d", "0e", "0f", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "1a", "1b", "1c", "1d", "1e", "1f", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "2a", "2b", "2c", "2d", "2e", "2f", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "3a", "3b", "3c", "3d", "3e", "3f", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "4a", "4b", "4c", "4d", "4e", "4f", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "5a", "5b", "5c", "5d", "5e", "5f", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "6a", "6b", "6c", "6d", "6e", "6f", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "7a", "7b", "7c", "7d", "7e", "7f", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "8a", "8b", "8c", "8d", "8e", "8f", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "9a", "9b", "9c", "9d", "9e", "9f", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "aa", "ab", "ac", "ad", "ae", "af", "b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "ba", "bb", "bc", "bd", "be", "bf", "c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "ca", "cb", "cc", "cd", "ce", "cf", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "da", "db", "dc", "dd", "de", "df", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "ea", "eb", "ec", "ed", "ee", "ef", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "fa", "fb", "fc", "fd", "fe", "ff"];
+    var _seed = 1234567;
     var DEG2RAD = Math.PI / 180;
     var RAD2DEG = 180 / Math.PI;
     function generateUUID() {
@@ -251,14 +272,101 @@ var require_machine_bundle = __commonJS({
     function euclideanModulo(n, m) {
       return (n % m + m) % m;
     }
+    function mapLinear(x, a1, a2, b1, b2) {
+      return b1 + (x - a1) * (b2 - b1) / (a2 - a1);
+    }
+    function inverseLerp(x, y, value) {
+      if (x !== y) {
+        return (value - x) / (y - x);
+      } else {
+        return 0;
+      }
+    }
     function lerp(x, y, t) {
       return (1 - t) * x + t * y;
+    }
+    function damp(x, y, lambda, dt) {
+      return lerp(x, y, 1 - Math.exp(-lambda * dt));
+    }
+    function pingpong(x, length = 1) {
+      return length - Math.abs(euclideanModulo(x, length * 2) - length);
+    }
+    function smoothstep(x, min, max) {
+      if (x <= min) return 0;
+      if (x >= max) return 1;
+      x = (x - min) / (max - min);
+      return x * x * (3 - 2 * x);
+    }
+    function smootherstep(x, min, max) {
+      if (x <= min) return 0;
+      if (x >= max) return 1;
+      x = (x - min) / (max - min);
+      return x * x * x * (x * (x * 6 - 15) + 10);
+    }
+    function randInt(low, high) {
+      return low + Math.floor(Math.random() * (high - low + 1));
+    }
+    function randFloat(low, high) {
+      return low + Math.random() * (high - low);
+    }
+    function randFloatSpread(range) {
+      return range * (0.5 - Math.random());
+    }
+    function seededRandom(s) {
+      if (s !== void 0) _seed = s;
+      let t = _seed += 1831565813;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    function degToRad(degrees) {
+      return degrees * DEG2RAD;
+    }
+    function radToDeg(radians) {
+      return radians * RAD2DEG;
     }
     function isPowerOfTwo(value) {
       return (value & value - 1) === 0 && value !== 0;
     }
+    function ceilPowerOfTwo(value) {
+      return Math.pow(2, Math.ceil(Math.log(value) / Math.LN2));
+    }
     function floorPowerOfTwo(value) {
       return Math.pow(2, Math.floor(Math.log(value) / Math.LN2));
+    }
+    function setQuaternionFromProperEuler(q, a, b, c, order) {
+      const cos = Math.cos;
+      const sin = Math.sin;
+      const c2 = cos(b / 2);
+      const s2 = sin(b / 2);
+      const c13 = cos((a + c) / 2);
+      const s13 = sin((a + c) / 2);
+      const c1_3 = cos((a - c) / 2);
+      const s1_3 = sin((a - c) / 2);
+      const c3_1 = cos((c - a) / 2);
+      const s3_1 = sin((c - a) / 2);
+      switch (order) {
+        case "XYX":
+          q.set(c2 * s13, s2 * c1_3, s2 * s1_3, c2 * c13);
+          break;
+        case "YZY":
+          q.set(s2 * s1_3, c2 * s13, s2 * c1_3, c2 * c13);
+          break;
+        case "ZXZ":
+          q.set(s2 * c1_3, s2 * s1_3, c2 * s13, c2 * c13);
+          break;
+        case "XZX":
+          q.set(c2 * s13, s2 * s3_1, s2 * c3_1, c2 * c13);
+          break;
+        case "YXY":
+          q.set(s2 * c3_1, c2 * s13, s2 * s3_1, c2 * c13);
+          break;
+        case "ZYZ":
+          q.set(s2 * s3_1, s2 * c3_1, c2 * s13, c2 * c13);
+          break;
+        default:
+          console.warn("THREE.MathUtils: .setQuaternionFromProperEuler() encountered an unknown order: " + order);
+      }
     }
     function denormalize(value, array) {
       switch (array.constructor) {
@@ -300,6 +408,32 @@ var require_machine_bundle = __commonJS({
           throw new Error("Invalid component type.");
       }
     }
+    var MathUtils = {
+      DEG2RAD,
+      RAD2DEG,
+      generateUUID,
+      clamp: clamp2,
+      euclideanModulo,
+      mapLinear,
+      inverseLerp,
+      lerp,
+      damp,
+      pingpong,
+      smoothstep,
+      smootherstep,
+      randInt,
+      randFloat,
+      randFloatSpread,
+      seededRandom,
+      degToRad,
+      radToDeg,
+      isPowerOfTwo,
+      ceilPowerOfTwo,
+      floorPowerOfTwo,
+      setQuaternionFromProperEuler,
+      normalize,
+      denormalize
+    };
     var Vector2 = class _Vector2 {
       constructor(x = 0, y = 0) {
         _Vector2.prototype.isVector2 = true;
@@ -22702,19 +22836,58 @@ var require_machine_bundle = __commonJS({
           collar.position.set(knobX - side * (knobW / 2 + 5), -platenY, -platenR);
           scene.add(cap, ear, knob, hub, collar);
         }
-        const leverReach = clamp22(m.margin * 0.45, 22, 70);
-        const leverX = m.platenLeft - earW;
-        const leverCurve = new CatmullRomCurve3([
-          new Vector3(m.platenLeft - earW / 2, -(platenY - platenR * 0.5), 6),
-          new Vector3(leverX - leverReach * 0.1, -(platenY - platenR * 1.8), 22),
-          new Vector3(leverX - leverReach * 0.55, -(platenY - platenR * 2.5), 30),
-          new Vector3(leverX - leverReach, -(platenY - platenR * 2.6), 26)
-        ]);
-        const grip = part(new CapsuleGeometry(6.5, 16, 8, 16).rotateZ(Math.PI / 2), mat.bakelite);
-        grip.position.copy(leverCurve.getPoint(1));
-        grip.position.x -= 10;
-        scene.add(part(new TubeGeometry(leverCurve, 48, 3.2, 12), mat.chrome), grip);
-        parts.hitTargets = [];
+        const halfPlaten = m.platenLen * 0.5;
+        const availOut = Math.max(0, Math.min(m.platenLeft, m.W - m.platenRight));
+        const gripR = clamp22(availOut * 0.14, 4.8, 6.2);
+        const gripLen = clamp22(availOut * 0.24, 7, 15);
+        const gripHalfW = gripLen * 0.5 + gripR;
+        const desiredReach = clamp22(m.margin * 0.42, 20, 66);
+        const baseOut = Math.min(earW * 0.45, Math.max(2, availOut - 8));
+        const maxTipOut = Math.max(-4, availOut - 4 - gripHalfW);
+        const tipOut = Math.min(earW + desiredReach, maxTipOut);
+        const spanOut = tipOut - baseOut;
+        const leverRise = platenR * 2.05;
+        const pivotY = -(platenY - platenR * 0.5);
+        const pivotZ = 6;
+        const buildSideLever = (side, controlId) => {
+          const pivotX = m.platenCx + side * (halfPlaten + baseOut);
+          const leverGroup = new Group();
+          leverGroup.position.set(pivotX, pivotY, pivotZ);
+          const curve = new CatmullRomCurve3([
+            new Vector3(0, 0, 0),
+            new Vector3(side * (spanOut * 0.22), leverRise * 0.54, 15),
+            new Vector3(side * (spanOut * 0.68), leverRise * 0.92, 23),
+            new Vector3(side * spanOut, leverRise, 20)
+          ]);
+          const tube = part(new TubeGeometry(curve, 48, 3.2, 12), mat.chrome);
+          const grip = part(
+            new CapsuleGeometry(gripR, gripLen, 8, 16).rotateZ(Math.PI / 2),
+            mat.bakelite
+          );
+          const tipPt = curve.getPoint(1);
+          const gripOffset = Math.min(gripHalfW * 0.45, Math.max(0, maxTipOut - tipOut));
+          grip.position.set(tipPt.x + side * gripOffset, tipPt.y, tipPt.z);
+          const hitBox = new Mesh(
+            new BoxGeometry(
+              Math.max(32, Math.abs(tipPt.x) + gripHalfW * 2 + 16),
+              Math.max(46, leverRise + 28),
+              42
+            ),
+            hitInvisible
+          );
+          hitBox.position.set(tipPt.x * 0.55, leverRise * 0.55, 16);
+          hitBox.userData.controlId = controlId;
+          leverGroup.add(tube, grip, hitBox);
+          scene.add(leverGroup);
+          return { group: leverGroup, hitBox, baseY: pivotY };
+        };
+        const leftLever = buildSideLever(-1, "classic-light-lever");
+        const rightLever = buildSideLever(1, "classic-ink-lever");
+        parts.lightLever = leftLever.group;
+        parts.lightLeverBaseY = leftLever.baseY;
+        parts.inkLever = rightLever.group;
+        parts.inkLeverBaseY = rightLever.baseY;
+        parts.hitTargets = [leftLever.hitBox, rightLever.hitBox];
       }
       function buildBail(m, mat) {
         const { sheet, bailY, platenY, platenR } = m;
@@ -23108,22 +23281,11 @@ var require_machine_bundle = __commonJS({
         });
         const btnMat = mat.gold.clone();
         btnMat.emissive = new Color(16758861);
-        btnMat.emissiveIntensity = 0.18;
-        parts.headBtnMat = btnMat;
+        btnMat.emissiveIntensity = 0.14;
         const headLightBtn = part(btnGeo, btnMat);
         const headBtnBaseZ = 16.05;
         headLightBtn.position.set(0, slotCenterY, headBtnBaseZ);
         group.add(headLightBtn);
-        parts.headLightBtn = headLightBtn;
-        parts.headBtnBaseZ = headBtnBaseZ;
-        const btnHit = new Mesh(
-          new BoxGeometry(22, Math.max(22, holderH * 0.46), 18),
-          hitInvisible
-        );
-        btnHit.position.set(0, slotCenterY, 18.2);
-        btnHit.userData.controlId = "classic-light-lever";
-        group.add(btnHit);
-        parts.hitTargets = [btnHit];
       }
       function buildLights(m, spec) {
         const { W, H } = m;
@@ -23311,16 +23473,14 @@ var require_machine_bundle = __commonJS({
         parts.halo.visible = lampOn;
         parts.halo.material.opacity = 0.55 * Math.min(1.5, state.intensity);
         const kick = clamp22(Number(state.leverKick || 0), 0, 1);
-        if (parts.headLightBtn) {
-          parts.headLightBtn.position.z = (parts.headBtnBaseZ ?? 16.05) - kick * 1.55;
+        if (parts.lightLever) {
+          parts.lightLever.position.y = (parts.lightLeverBaseY ?? 0) - kick * 3.2;
+          parts.lightLever.rotation.z = kick * 0.14;
         }
-        if (parts.probeGroup) {
-          parts.probeGroup.position.y = (parts.probeBaseY ?? 0) - kick * 3.6;
-        }
-        if (parts.headBtnMat) {
-          const isLit = !!(state.lighting || state.lamp);
-          parts.headBtnMat.emissive.set(isLit ? lampHex : "#3a2d1c");
-          parts.headBtnMat.emissiveIntensity = isLit ? 0.35 + kick * 0.5 : 0.06;
+        const inkKick = clamp22(Number(state.inkKnobKick || 0), 0, 1);
+        if (parts.inkLever) {
+          parts.inkLever.position.y = (parts.inkLeverBaseY ?? 0) - inkKick * 3.2;
+          parts.inkLever.rotation.z = -inkKick * 0.14;
         }
         const intensityNorm = clamp22(Number(state.intensity ?? 0.8), 0, 1.2);
         const levelScale = state.lighting ? 0.55 + 0.55 * intensityNorm : 0.55;
@@ -24630,7 +24790,7 @@ var require_machine_bundle = __commonJS({
         parts.dialKnob = dialKnob;
         const dialHit = new Mesh(new BoxGeometry(dialR * 2.8, dialR * 2.8, 8), mat.hitInvisible);
         dialHit.position.set(dialX, rowY, 3);
-        dialHit.userData.controlId = "dial-backlight";
+        dialHit.userData.controlId = "braun-ink-dial";
         body.add(dialHit);
         parts.hitTargets.push(dialHit);
         const keyConfigs = [
@@ -24878,20 +25038,14 @@ var require_machine_bundle = __commonJS({
         if (parts.lamp) parts.lamp.color.set(lampHex);
         if (parts.bulb && parts.bulb.material) parts.bulb.material.emissive.set(lampHex);
         if (parts.halo && parts.halo.material) parts.halo.material.color.set(lampHex);
-        const bl = state.dialBacklight || "amber";
         if (parts.dialMat) {
-          if (bl === "amber") {
-            parts.dialMat.emissive.setHex(16751160);
-            parts.dialMat.emissiveIntensity = 1.25;
-          } else if (bl === "cool") {
-            parts.dialMat.emissive.setHex(14085375);
-            parts.dialMat.emissiveIntensity = 1.15;
-          } else {
-            parts.dialMat.emissiveIntensity = 0;
-          }
+          parts.dialMat.emissive.set(lampHex);
+          parts.dialMat.emissiveIntensity = state.lighting ? 1.1 : 0.14;
         }
         if (parts.dialKnob) {
-          parts.dialKnob.rotation.z = bl === "amber" ? 0.65 : bl === "cool" ? 0 : -0.65;
+          const ink = state.inkColor || "default";
+          const target = ink === "victorian-red" ? -0.55 : ink === "klein-blue" ? 0.55 : 0;
+          parts.dialKnob.rotation.z = target + (state.inkKnobKick || 0) * 0.22;
         }
         if (parts.roomKeys) {
           const activeSlot = state.lamp ? state.activeKeySlot : -1;
@@ -24958,6 +25112,1219 @@ var require_machine_bundle = __commonJS({
         Object.values(shared).forEach((texture) => texture.dispose());
         environment.dispose();
         pmrem.dispose();
+        renderer.dispose();
+      }
+      return { build, render, hitTest, dispose };
+    }
+    var clamp5 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    function makeEnvMap(renderer) {
+      const pmrem = new PMREMGenerator(renderer);
+      const envScene = new Scene();
+      envScene.add(new Mesh(
+        new BoxGeometry(30, 20, 30),
+        new MeshBasicMaterial({ color: 2498844, side: BackSide })
+      ));
+      const addPanel = (w, h, color, power, pos) => {
+        const m = new MeshBasicMaterial({ side: DoubleSide });
+        m.color = new Color(color).multiplyScalar(power);
+        const p = new Mesh(new PlaneGeometry(w, h), m);
+        p.position.set(pos[0], pos[1], pos[2]);
+        p.lookAt(0, 0, 0);
+        envScene.add(p);
+      };
+      addPanel(16, 8, 16775406, 2.8, [0, 9.5, 4]);
+      addPanel(10, 8, 16773596, 2, [-12, 4, 8]);
+      addPanel(8, 8, 14740472, 1.55, [12, 5, 5]);
+      addPanel(14, 5, 16777215, 1.3, [0, 3, 13]);
+      const target = pmrem.fromScene(envScene, 0.035);
+      envScene.traverse((o) => {
+        if (o.geometry) {
+          o.geometry.dispose();
+          o.material.dispose();
+        }
+      });
+      pmrem.dispose();
+      return target;
+    }
+    function makeEnamelRoughnessTex() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(256, 256);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = 90 + Math.floor(Math.random() * 28);
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new CanvasTexture(c);
+      tex.wrapS = tex.wrapT = RepeatWrapping;
+      tex.repeat.set(8, 8);
+      return tex;
+    }
+    function makeWovenRibbonTextures(baseHex) {
+      const w = 256;
+      const h = 64;
+      const diffCanvas = document.createElement("canvas");
+      diffCanvas.width = w;
+      diffCanvas.height = h;
+      const dctx = diffCanvas.getContext("2d");
+      const bumpCanvas = document.createElement("canvas");
+      bumpCanvas.width = w;
+      bumpCanvas.height = h;
+      const bctx = bumpCanvas.getContext("2d");
+      const base = new Color(baseHex);
+      const br = Math.round(base.r * 255);
+      const bg = Math.round(base.g * 255);
+      const bb = Math.round(base.b * 255);
+      const dImg = dctx.createImageData(w, h);
+      const bImg = bctx.createImageData(w, h);
+      const hash2 = (x, y) => {
+        const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      for (let y = 0; y < h; y++) {
+        const selvedge = y < 4 || y >= h - 4;
+        const weftPhase = Math.sin(y / 3 * Math.PI * 2);
+        for (let x = 0; x < w; x++) {
+          const warpPhase = Math.sin(x / 3 * Math.PI * 2);
+          const cell = (Math.floor(x / 2) + Math.floor(y / 2) & 1) === 0 ? 1 : -1;
+          const threadRidge = 0.52 * warpPhase + 0.48 * weftPhase;
+          const weave = cell * 0.11 + threadRidge * 0.08;
+          const fiberNoise = (hash2(x, y) - 0.5) * 0.075;
+          const edgeDark = selvedge ? -0.14 + (x % 3 === 0 ? 0.06 : 0) : 0;
+          const shade = clamp5(1 + weave + fiberNoise + edgeDark, 0.62, 1.24);
+          const idx = (y * w + x) * 4;
+          dImg.data[idx] = clamp5(Math.round(br * shade), 0, 255);
+          dImg.data[idx + 1] = clamp5(Math.round(bg * shade), 0, 255);
+          dImg.data[idx + 2] = clamp5(Math.round(bb * shade), 0, 255);
+          dImg.data[idx + 3] = 255;
+          const bv = clamp5(Math.round(128 + cell * 48 + threadRidge * 38 + (hash2(x + 17, y) - 0.5) * 20), 0, 255);
+          bImg.data[idx] = bv;
+          bImg.data[idx + 1] = bv;
+          bImg.data[idx + 2] = bv;
+          bImg.data[idx + 3] = 255;
+        }
+      }
+      dctx.putImageData(dImg, 0, 0);
+      bctx.putImageData(bImg, 0, 0);
+      const map = new CanvasTexture(diffCanvas);
+      map.colorSpace = SRGBColorSpace;
+      map.wrapS = RepeatWrapping;
+      map.wrapT = ClampToEdgeWrapping;
+      map.anisotropy = 8;
+      const bumpMap = new CanvasTexture(bumpCanvas);
+      bumpMap.wrapS = RepeatWrapping;
+      bumpMap.wrapT = ClampToEdgeWrapping;
+      bumpMap.anisotropy = 8;
+      return { map, bumpMap };
+    }
+    function makePreludeBadgeTex() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 112;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 512, 112);
+      const grad = ctx.createLinearGradient(0, 22, 0, 88);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      grad.addColorStop(0.48, "rgba(232, 238, 234, 0.96)");
+      grad.addColorStop(1, "rgba(182, 194, 186, 0.92)");
+      ctx.fillStyle = grad;
+      ctx.font = '600 54px Georgia, "Times New Roman", serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(18, 28, 21, 0.52)";
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 2.5;
+      const letters = Array.from("Prelude");
+      const spacing = 11;
+      const widths = letters.map((ch) => ctx.measureText(ch).width);
+      const total = widths.reduce((sum, w) => sum + w, 0) + spacing * (letters.length - 1);
+      let x = (512 - total) * 0.5;
+      for (let i = 0; i < letters.length; i++) {
+        ctx.fillText(letters[i], x + widths[i] * 0.5, 56);
+        x += widths[i] + spacing;
+      }
+      const tex = new CanvasTexture(c);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+    function makeBailRulerTex() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#c8cec9";
+      ctx.fillRect(0, 0, 1024, 64);
+      const g = ctx.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, "rgba(255,255,255,0.45)");
+      g.addColorStop(0.5, "rgba(255,255,255,0.05)");
+      g.addColorStop(1, "rgba(0,0,0,0.22)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 64);
+      ctx.fillStyle = "#1b1f1c";
+      ctx.font = '600 18px "Helvetica Neue", Arial, sans-serif';
+      ctx.textAlign = "center";
+      const cols = 60;
+      const pad = 42;
+      const span = 1024 - pad * 2;
+      for (let i = 0; i <= cols; i++) {
+        const x = pad + i / cols * span;
+        const major = i % 10 === 0;
+        const mid = i % 5 === 0;
+        const h = major ? 24 : mid ? 17 : 10;
+        ctx.fillRect(x - 1, 64 - h, 2, h);
+        if (major && i > 0 && i < cols) ctx.fillText(String(i), x, 26);
+      }
+      const tex = new CanvasTexture(c);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+    function makeKeycapTex(mainLabel, subLabel = "") {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#bfe0b5";
+      ctx.fillRect(0, 0, 128, 128);
+      const rad = ctx.createRadialGradient(64, 58, 10, 64, 64, 66);
+      rad.addColorStop(0, "rgba(255,255,255,0.24)");
+      rad.addColorStop(0.75, "rgba(0,0,0,0)");
+      rad.addColorStop(1, "rgba(30,55,32,0.18)");
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = "#1c241d";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (subLabel) {
+        ctx.font = '600 34px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(subLabel, 64, 40);
+        ctx.font = '700 42px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(mainLabel, 64, 86);
+      } else {
+        const fs = mainLabel.length > 2 ? 28 : 48;
+        ctx.font = "700 " + fs + 'px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(mainLabel, 64, 66);
+      }
+      const tex = new CanvasTexture(c);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+    function makeUpwardHaloTex() {
+      const size = 128;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const cx = size / 2;
+      const cy = size * 0.56;
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.48);
+      grad.addColorStop(0, "rgba(255,255,255,0.92)");
+      grad.addColorStop(0.24, "rgba(255,255,255,0.4)");
+      grad.addColorStop(0.62, "rgba(255,255,255,0.08)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      ctx.globalCompositeOperation = "destination-in";
+      const mask = ctx.createLinearGradient(0, cy - 10, 0, cy + 4);
+      mask.addColorStop(0, "rgba(255,255,255,1)");
+      mask.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new CanvasTexture(c);
+      tex.colorSpace = SRGBColorSpace;
+      return tex;
+    }
+    function makeVAnvilWingGeo(side) {
+      const shape = new Shape();
+      shape.moveTo(side * 0.055, -0.17);
+      shape.lineTo(side * 0.165, 0.15);
+      shape.quadraticCurveTo(side * 0.21, 0.185, side * 0.31, 0.145);
+      shape.quadraticCurveTo(side * 0.35, 0.03, side * 0.28, -0.11);
+      shape.quadraticCurveTo(side * 0.19, -0.19, side * 0.055, -0.17);
+      const geo = new ExtrudeGeometry(shape, {
+        depth: 0.048,
+        bevelEnabled: true,
+        bevelThickness: 0.018,
+        bevelSize: 0.014,
+        bevelSegments: 3
+      });
+      geo.translate(0, 0, -0.024);
+      return geo;
+    }
+    function makeCardHolderGeo() {
+      const shape = new Shape();
+      shape.moveTo(-0.78, -0.14);
+      shape.lineTo(-0.72, 0.06);
+      shape.quadraticCurveTo(-0.46, 0.11, -0.24, 0.04);
+      shape.lineTo(-0.14, -0.04);
+      shape.lineTo(0.14, -0.04);
+      shape.lineTo(0.24, 0.04);
+      shape.quadraticCurveTo(0.46, 0.11, 0.72, 0.06);
+      shape.lineTo(0.78, -0.14);
+      shape.closePath();
+      const geo = new ExtrudeGeometry(shape, {
+        depth: 0.024,
+        bevelEnabled: true,
+        bevelThickness: 8e-3,
+        bevelSize: 8e-3,
+        bevelSegments: 2
+      });
+      geo.translate(0, 0, -0.012);
+      return geo;
+    }
+    function makeBraunRibbonBand(curve, yOff, width, segments = 128, uRepeat = 14) {
+      const pos = [];
+      const norm = [];
+      const uvs = [];
+      const idx = [];
+      const worldUp = new Vector3(0, 1, 0);
+      const front = new Vector3(0, 0.24, 0.97).normalize();
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        const point = curve.getPoint(u);
+        const tangent = curve.getTangent(u);
+        const side = worldUp.clone().addScaledVector(tangent, -worldUp.dot(tangent)).normalize();
+        const centre = point.clone().addScaledVector(side, yOff);
+        const a = centre.clone().addScaledVector(side, width * 0.5);
+        const b = centre.clone().addScaledVector(side, -width * 0.5);
+        const na = front.clone().addScaledVector(side, 0.34).normalize();
+        const nb = front.clone().addScaledVector(side, -0.34).normalize();
+        pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        norm.push(na.x, na.y, na.z, nb.x, nb.y, nb.z);
+        uvs.push(u * uRepeat, 1, u * uRepeat, 0);
+      }
+      for (let i = 0; i < segments; i++) {
+        const k = i * 2;
+        idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new Float32BufferAttribute(norm, 3));
+      g.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+      g.setIndex(idx);
+      return g;
+    }
+    function createHermesMachine2(canvas, onReady) {
+      let renderer;
+      try {
+        renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+      } catch (error) {
+        console.warn("Hermes 3000 typewriter model disabled: WebGL is not available.", error);
+        return null;
+      }
+      renderer.setClearColor(0, 0);
+      renderer.outputColorSpace = SRGBColorSpace;
+      renderer.toneMapping = ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1;
+      renderer.shadowMap.enabled = false;
+      const envTarget = makeEnvMap(renderer);
+      const blackCloth = makeWovenRibbonTextures(1776928);
+      const redCloth = makeWovenRibbonTextures(12067876);
+      const shared = {
+        enamelRough: makeEnamelRoughnessTex(),
+        badgeTex: makePreludeBadgeTex(),
+        bailTex: makeBailRulerTex(),
+        haloTex: makeUpwardHaloTex(),
+        ribbonBlackMap: blackCloth.map,
+        ribbonBlackBump: blackCloth.bumpMap,
+        ribbonRedMap: redCloth.map,
+        ribbonRedBump: redCloth.bumpMap
+      };
+      const raycaster = new Raycaster();
+      let scene = null;
+      let camera = null;
+      let parts = {};
+      let ownedTextures = [];
+      let lastSpec = null;
+      let lastBuildSig = null;
+      let cachedStrikeAnchor = null;
+      let lost = false;
+      let ready = false;
+      let generation = 0;
+      let prevStrike = 0;
+      let strikePeak = 0;
+      let activeBarIndex = -1;
+      let activeKeyIndex = -1;
+      const ownTex = (t) => {
+        ownedTextures.push(t);
+        return t;
+      };
+      function makeMesh(geo, mat) {
+        return new Mesh(geo, mat);
+      }
+      function createMaterials(spec) {
+        return {
+          sageBody: new MeshPhysicalMaterial({
+            color: 10137758,
+            roughness: 0.34,
+            metalness: 0.08,
+            clearcoat: 0.54,
+            clearcoatRoughness: 0.24,
+            roughnessMap: shared.enamelRough,
+            envMapIntensity: 0.9
+          }),
+          sageDark: new MeshPhysicalMaterial({
+            color: 7768955,
+            roughness: 0.42,
+            metalness: 0.1,
+            clearcoat: 0.34,
+            clearcoatRoughness: 0.3,
+            envMapIntensity: 0.75
+          }),
+          mintPlastic: new MeshPhysicalMaterial({
+            color: 12443828,
+            roughness: 0.28,
+            metalness: 0.02,
+            clearcoat: 0.45,
+            clearcoatRoughness: 0.22,
+            envMapIntensity: 0.7
+          }),
+          chrome: new MeshStandardMaterial({
+            color: 15660016,
+            metalness: 0.96,
+            roughness: 0.11,
+            envMapIntensity: 1.6
+          }),
+          steelBar: new MeshStandardMaterial({
+            color: 13160652,
+            metalness: 0.88,
+            roughness: 0.25,
+            envMapIntensity: 1.18
+          }),
+          brushedSlot: new MeshStandardMaterial({
+            color: 9081742,
+            metalness: 0.82,
+            roughness: 0.34,
+            envMapIntensity: 1
+          }),
+          darkMetal: new MeshStandardMaterial({
+            color: 1974816,
+            metalness: 0.56,
+            roughness: 0.48,
+            envMapIntensity: 0.6
+          }),
+          wellBlack: new MeshStandardMaterial({
+            color: 1053201,
+            metalness: 0.14,
+            roughness: 0.9
+          }),
+          rubber: new MeshStandardMaterial({
+            color: 2105892,
+            roughness: 0.84,
+            metalness: 0.04
+          }),
+          feltPad: new MeshStandardMaterial({
+            color: 2699307,
+            roughness: 0.96,
+            metalness: 0
+          }),
+          ribbonBlack: new MeshStandardMaterial({
+            color: 16777215,
+            map: shared.ribbonBlackMap,
+            bumpMap: shared.ribbonBlackBump,
+            bumpScale: 0.036,
+            roughness: 0.93,
+            metalness: 0,
+            envMapIntensity: 0.32,
+            side: DoubleSide
+          }),
+          ribbonRed: new MeshStandardMaterial({
+            color: 16777215,
+            map: shared.ribbonRedMap,
+            bumpMap: shared.ribbonRedBump,
+            bumpScale: 0.036,
+            roughness: 0.9,
+            metalness: 0,
+            envMapIntensity: 0.34,
+            side: DoubleSide
+          }),
+          bulbMat: new MeshStandardMaterial({
+            color: 16775920,
+            emissive: new Color(spec.theme.light || "#ffd29a"),
+            emissiveIntensity: 2.2,
+            roughness: 0.25
+          }),
+          hitInvisible: new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        };
+      }
+      function buildShoulderSelector({ side, centerX, y, z, scale, dots, controlId, mat }) {
+        const group = new Group();
+        group.position.set(centerX, y, z);
+        group.rotation.x = -Math.PI * 0.46;
+        group.scale.setScalar(scale);
+        const selBezel = makeMesh(new RoundedBoxGeometry(1.12, 1.82, 0.12, 2, 0.08), mat.sageDark);
+        const slotX = side * 0.16;
+        const dotX = -side * 0.24;
+        const selSlot = makeMesh(new BoxGeometry(0.24, 1.42, 0.16), mat.wellBlack);
+        selSlot.position.set(slotX, 0, 0.04);
+        group.add(selBezel, selSlot);
+        dots.forEach((d) => {
+          const dot = makeMesh(
+            new CylinderGeometry(0.115, 0.115, 0.08, 16).rotateX(Math.PI / 2),
+            new MeshStandardMaterial({ color: d.color, roughness: 0.32, metalness: 0.05 })
+          );
+          dot.position.set(dotX, d.y, 0.07);
+          group.add(dot);
+        });
+        const lever = makeMesh(new RoundedBoxGeometry(0.4, 0.26, 0.5, 2, 0.08), mat.chrome);
+        lever.position.set(slotX, 0, 0.22);
+        group.add(lever);
+        const hitBox = new Mesh(new BoxGeometry(1.85, 2.35, 1.4), mat.hitInvisible);
+        hitBox.position.set(0, 0, 0.32);
+        hitBox.userData.controlId = controlId;
+        group.add(hitBox);
+        return { group, lever, hitBox };
+      }
+      function buildModel(spec, mat, metrics) {
+        const machine = new Group();
+        scene.add(machine);
+        const {
+          STRIKE_Y,
+          STRIKE_Z,
+          PLATEN_R,
+          PLATEN_Y,
+          PLATEN_Z,
+          sheetCx,
+          shoulderOuterHalfW,
+          cheekInnerHalfW,
+          cheekWidth,
+          cellWorldW
+        } = metrics;
+        const bodyCx = sheetCx;
+        const bodyHalfW = shoulderOuterHalfW;
+        const bodyW = bodyHalfW * 2;
+        const shoulderW = clamp5(bodyHalfW * 0.24, 1.5, 2.15);
+        const wellHalfW = Math.max(2.8, bodyHalfW - shoulderW);
+        const wellLeft = bodyCx - wellHalfW;
+        const wellRight = bodyCx + wellHalfW;
+        const wellSpan = wellRight - wellLeft;
+        const platenLen = cheekInnerHalfW * 2;
+        const lowerBase = makeMesh(new RoundedBoxGeometry(bodyW, 2.32, 15.4, 5, 0.78), mat.sageBody);
+        lowerBase.position.set(bodyCx, 1.38, 0.35);
+        machine.add(lowerBase);
+        const keyWellW = Math.max(7.2, bodyW - 1.3);
+        const keyWell = makeMesh(new RoundedBoxGeometry(keyWellW, 1, 7.2, 3, 0.3), mat.wellBlack);
+        keyWell.position.set(bodyCx, 1.62, 4.1);
+        machine.add(keyWell);
+        const sideProfile = new Shape();
+        sideProfile.moveTo(-6.9, 0);
+        sideProfile.lineTo(6.9, 0);
+        sideProfile.quadraticCurveTo(7.4, 0.2, 7.3, 1.25);
+        sideProfile.quadraticCurveTo(6.5, 2.25, 3.8, 2.88);
+        sideProfile.quadraticCurveTo(0.5, 4.22, -2.9, 4.46);
+        sideProfile.quadraticCurveTo(-5.9, 4.42, -6.9, 2.95);
+        sideProfile.closePath();
+        const sideExtrude = new ExtrudeGeometry(sideProfile, {
+          depth: 0.76,
+          bevelEnabled: true,
+          bevelThickness: 0.18,
+          bevelSize: 0.18,
+          bevelSegments: 4
+        });
+        sideExtrude.rotateY(Math.PI / 2);
+        sideExtrude.translate(-0.38, 0, 0);
+        for (const side of [-1, 1]) {
+          const cowl = makeMesh(sideExtrude, mat.sageBody);
+          cowl.position.set(bodyCx + side * (bodyHalfW - 0.18), 1.15, 0.22);
+          machine.add(cowl);
+        }
+        const outerFlankGeo = new RoundedBoxGeometry(0.96, 2.65, 13.8, 5, 0.44);
+        const outerShoulderFlareGeo = new RoundedBoxGeometry(0.76, 1.54, 4.5, 4, 0.34);
+        const outerFootRailGeo = new RoundedBoxGeometry(0.92, 0.36, 13, 3, 0.14);
+        for (const side of [-1, 1]) {
+          const flank = makeMesh(outerFlankGeo, mat.sageBody);
+          flank.position.set(bodyCx + side * (bodyHalfW + 0.38), 1.62, 0.18);
+          const shoulderFlare = makeMesh(outerShoulderFlareGeo, mat.sageBody);
+          shoulderFlare.position.set(bodyCx + side * (bodyHalfW + 0.22), 4.28, -1.12);
+          const footRail = makeMesh(outerFootRailGeo, mat.rubber);
+          footRail.position.set(bodyCx + side * (bodyHalfW + 0.32), 0.26, 0.18);
+          machine.add(flank, shoulderFlare, footRail);
+        }
+        const hoodGroup = new Group();
+        machine.add(hoodGroup);
+        const frontLipZ = 0.14;
+        const noseH = 1.48;
+        const noseD = 1.48;
+        const noseY = 3.58;
+        const noseZ = frontLipZ + 0.74;
+        const noseRotX = 0.2;
+        const frontNose = makeMesh(new RoundedBoxGeometry(bodyW - 0.16, noseH, noseD, 5, 0.34), mat.sageBody);
+        frontNose.position.set(bodyCx, noseY, noseZ);
+        frontNose.rotation.x = noseRotX;
+        hoodGroup.add(frontNose);
+        const frontLip = makeMesh(new RoundedBoxGeometry(wellSpan + 0.2, 0.22, 0.24, 2, 0.06), mat.brushedSlot);
+        frontLip.position.set(bodyCx, 4.24, frontLipZ);
+        hoodGroup.add(frontLip);
+        const deckOffset = noseH * 0.5 + 0.024;
+        const badgeY = noseY + deckOffset * Math.cos(noseRotX);
+        const badgeZ = noseZ + deckOffset * Math.sin(noseRotX);
+        const badgeW = clamp5(wellSpan * 0.34, 2.8, 4);
+        const badgeH = badgeW * (112 / 512);
+        const badgePlate = makeMesh(
+          new PlaneGeometry(badgeW, badgeH),
+          new MeshStandardMaterial({
+            map: shared.badgeTex,
+            transparent: true,
+            roughness: 0.22,
+            metalness: 0.65,
+            depthWrite: false
+          })
+        );
+        badgePlate.position.set(bodyCx, badgeY, badgeZ);
+        badgePlate.rotation.x = -Math.PI * 0.5 + noseRotX;
+        hoodGroup.add(badgePlate);
+        const shoulderZFront = frontLipZ + 0.44;
+        const shoulderZBack = -2.62;
+        const shoulderDepth = shoulderZFront - shoulderZBack;
+        const shoulderCz = (shoulderZFront + shoulderZBack) * 0.5;
+        for (const side of [-1, 1]) {
+          const shCx = side < 0 ? wellLeft - shoulderW * 0.5 : wellRight + shoulderW * 0.5;
+          const shoulder = makeMesh(
+            new RoundedBoxGeometry(shoulderW, 1.56, shoulderDepth, 5, 0.38),
+            mat.sageBody
+          );
+          shoulder.position.set(shCx, 4.58, shoulderCz);
+          hoodGroup.add(shoulder);
+          const innerWall = makeMesh(new BoxGeometry(0.11, 1.46, shoulderDepth - 0.38), mat.sageDark);
+          innerWall.position.set(side < 0 ? wellLeft + 0.04 : wellRight - 0.04, 4.3, shoulderCz);
+          hoodGroup.add(innerWall);
+          const exitSlit = makeMesh(new BoxGeometry(0.13, 0.56, 0.4), mat.darkMetal);
+          exitSlit.position.set(side < 0 ? wellLeft + 0.06 : wellRight - 0.06, 4.8, STRIKE_Z + 0.42);
+          hoodGroup.add(exitSlit);
+        }
+        const wellFloor = makeMesh(new BoxGeometry(wellSpan + 0.24, 0.42, 3.35), mat.wellBlack);
+        wellFloor.position.set(bodyCx, 2.9, -1.52);
+        machine.add(wellFloor);
+        const wellBackWall = makeMesh(new BoxGeometry(wellSpan + 0.24, 1.88, 0.22), mat.wellBlack);
+        wellBackWall.position.set(bodyCx, 3.56, -3.06);
+        machine.add(wellBackWall);
+        const hitTargets = [];
+        const selScale = clamp5(shoulderW / 2.05, 0.74, 0.96);
+        const switchOffsetX = wellHalfW + shoulderW * 0.5;
+        const switchY = 5.36;
+        const switchZ = -0.68;
+        const rightSwitch = buildShoulderSelector({
+          side: 1,
+          centerX: bodyCx + switchOffsetX,
+          y: switchY,
+          z: switchZ,
+          scale: selScale,
+          dots: [
+            { y: 0.46, color: 2236446 },
+            { y: 0, color: 9314086 },
+            { y: -0.46, color: 12199 }
+          ],
+          controlId: "hermes-ink-knob",
+          mat
+        });
+        machine.add(rightSwitch.group);
+        parts.inkLever = rightSwitch.lever;
+        hitTargets.push(rightSwitch.hitBox);
+        const leftSwitch = buildShoulderSelector({
+          side: -1,
+          centerX: bodyCx - switchOffsetX,
+          y: switchY,
+          z: switchZ,
+          scale: selScale,
+          dots: [
+            { y: 0.46, color: 16054004 },
+            { y: 0, color: 2515896 },
+            { y: -0.46, color: 14233124 }
+          ],
+          controlId: "classic-light-lever",
+          mat
+        });
+        machine.add(leftSwitch.group);
+        parts.colorLever = leftSwitch.lever;
+        hitTargets.push(leftSwitch.hitBox);
+        parts.hitTargets = hitTargets;
+        const bankGroup = new Group();
+        machine.add(bankGroup);
+        const PIVOT_DIST = 1.44;
+        const PIVOT_DROP = 1.28;
+        const BAR_LEN = Math.hypot(PIVOT_DIST, PIVOT_DROP);
+        const REST_ANGLE = 0.36;
+        const STRIKE_ANGLE = Math.PI - Math.atan2(PIVOT_DROP, PIVOT_DIST);
+        const pivotY = STRIKE_Y - PIVOT_DROP;
+        const pivotZ = STRIKE_Z + PIVOT_DIST;
+        const fulcrumBeam = makeMesh(new RoundedBoxGeometry(wellSpan - 0.14, 0.42, 0.52, 2, 0.06), mat.brushedSlot);
+        fulcrumBeam.position.set(bodyCx, pivotY - 0.16, pivotZ - 0.06);
+        bankGroup.add(fulcrumBeam);
+        const pivotAxle = makeMesh(
+          new CylinderGeometry(0.08, 0.08, wellSpan - 0.08, 16).rotateZ(Math.PI / 2),
+          mat.chrome
+        );
+        pivotAxle.position.set(bodyCx, pivotY, pivotZ);
+        bankGroup.add(pivotAxle);
+        const restZ = pivotZ + BAR_LEN * Math.cos(REST_ANGLE) * 0.72;
+        const restY = pivotY + BAR_LEN * Math.sin(REST_ANGLE) * 0.72 - 0.16;
+        const restRail = makeMesh(new RoundedBoxGeometry(wellSpan - 0.16, 0.22, 0.44, 2, 0.06), mat.darkMetal);
+        restRail.position.set(bodyCx, restY - 0.12, restZ);
+        const feltStrip = makeMesh(new RoundedBoxGeometry(wellSpan - 0.22, 0.16, 0.34, 2, 0.07), mat.feltPad);
+        feltStrip.position.set(bodyCx, restY + 0.04, restZ);
+        bankGroup.add(restRail, feltStrip);
+        const bankSpan = Math.max(4.4, wellSpan - 0.44);
+        const targetPitch = clamp5(cellWorldW, 0.21, 0.32);
+        const barCount = clamp5(Math.round(bankSpan / targetPitch), 20, 96);
+        const actualPitch = bankSpan / barCount;
+        const barStartX = bodyCx - bankSpan * 0.5 + actualPitch * 0.5;
+        const barSpanX = Math.max(1e-3, (barCount - 1) * actualPitch);
+        const armW = clamp5(actualPitch * 0.34, 0.055, 0.095);
+        const slugW = clamp5(actualPitch * 0.7, 0.13, 0.21);
+        const barArmGeo = new BoxGeometry(armW, 0.15, BAR_LEN - 0.22);
+        barArmGeo.translate(0, 0, (BAR_LEN - 0.22) * 0.5);
+        const slugGeo = new BoxGeometry(slugW, 0.32, 0.22);
+        slugGeo.translate(0, 0.05, BAR_LEN - 0.08);
+        const knuckleGeo = new CylinderGeometry(0.11, 0.11, armW * 1.45, 10).rotateZ(Math.PI / 2);
+        parts.typebars = [];
+        parts.restAngle = REST_ANGLE;
+        parts.strikeAngle = STRIKE_ANGLE;
+        parts.barStartX = barStartX;
+        parts.barSpanX = barSpanX;
+        parts.barCount = barCount;
+        for (let i = 0; i < barCount; i++) {
+          const x = barStartX + i * actualPitch;
+          const pivot = new Group();
+          pivot.position.set(x, pivotY, pivotZ);
+          pivot.rotation.x = -REST_ANGLE;
+          pivot.add(
+            makeMesh(knuckleGeo, mat.steelBar),
+            makeMesh(barArmGeo, mat.steelBar),
+            makeMesh(slugGeo, mat.chrome)
+          );
+          bankGroup.add(pivot);
+          parts.typebars.push(pivot);
+        }
+        const trackingHead = new Group();
+        machine.add(trackingHead);
+        parts.trackingHead = trackingHead;
+        const vGuideGroup = new Group();
+        vGuideGroup.position.set(0, STRIKE_Y - 0.18, STRIKE_Z + 0.24);
+        const cardApron = makeMesh(makeCardHolderGeo(), mat.steelBar);
+        cardApron.position.set(0, -0.18, -0.07);
+        vGuideGroup.add(cardApron);
+        for (const s of [-1, 1]) {
+          const wing = makeMesh(makeVAnvilWingGeo(s), mat.chrome);
+          wing.position.set(0, 0.02, 0.02);
+          vGuideGroup.add(wing);
+        }
+        const vNotchBridge = makeMesh(
+          new TorusGeometry(0.068, 0.015, 10, 18, Math.PI),
+          mat.chrome
+        );
+        vNotchBridge.rotation.z = Math.PI;
+        vNotchBridge.position.set(0, -0.15, 0.02);
+        vGuideGroup.add(vNotchBridge);
+        trackingHead.add(vGuideGroup);
+        parts.vGuideGroup = vGuideGroup;
+        const vibratorGroup = new Group();
+        const VIBRATOR_BASE_Y = STRIKE_Y - 0.44;
+        vibratorGroup.position.set(0, VIBRATOR_BASE_Y, STRIKE_Z + 0.21);
+        const lowerBar = makeMesh(new RoundedBoxGeometry(1.42, 0.06, 0.04, 2, 0.015), mat.steelBar);
+        lowerBar.position.set(0, -0.2, -0.04);
+        vibratorGroup.add(lowerBar);
+        const backStemGeo = new BoxGeometry(0.052, 0.56, 0.022);
+        const frontTineGeo = new BoxGeometry(0.044, 0.48, 0.02);
+        const topClipGeo = new RoundedBoxGeometry(0.054, 0.03, 0.095, 2, 8e-3);
+        const outerArmGeo = new BoxGeometry(0.038, 0.42, 0.022);
+        for (const s of [-1, 1]) {
+          const forkX = s * 0.42;
+          const backStem = makeMesh(backStemGeo, mat.steelBar);
+          backStem.position.set(forkX, 0.08, -0.045);
+          const frontTine = makeMesh(frontTineGeo, mat.chrome);
+          frontTine.position.set(forkX, 0.11, 0.042);
+          const topClip = makeMesh(topClipGeo, mat.chrome);
+          topClip.position.set(forkX, 0.355, -2e-3);
+          vibratorGroup.add(backStem, frontTine, topClip);
+          const outerArm = makeMesh(outerArmGeo, mat.chrome);
+          outerArm.position.set(s * 0.72, 0.05, 0.038);
+          outerArm.rotation.z = -s * 0.06;
+          vibratorGroup.add(outerArm);
+        }
+        trackingHead.add(vibratorGroup);
+        parts.vibratorGroup = vibratorGroup;
+        parts.vibratorBaseY = VIBRATOR_BASE_Y;
+        const bulb = new Mesh(new SphereGeometry(0.11, 12, 10), mat.bulbMat);
+        bulb.position.set(0, STRIKE_Y - 0.1, STRIKE_Z + 0.34);
+        const halo = new Sprite(new SpriteMaterial({
+          map: shared.haloTex,
+          color: new Color(spec.theme.light || "#ffd29a"),
+          blending: AdditiveBlending,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false
+        }));
+        halo.scale.set(2.3, 2.3, 1);
+        halo.position.set(0, STRIKE_Y + 0.45, STRIKE_Z + 0.36);
+        halo.renderOrder = 5;
+        trackingHead.add(bulb, halo);
+        parts.bulb = bulb;
+        parts.halo = halo;
+        const ribbonBlackMesh = makeMesh(new BufferGeometry(), mat.ribbonBlack);
+        const ribbonRedMesh = makeMesh(new BufferGeometry(), mat.ribbonRed);
+        machine.add(ribbonBlackMesh, ribbonRedMesh);
+        parts.ribbonBlackMesh = ribbonBlackMesh;
+        parts.ribbonRedMesh = ribbonRedMesh;
+        parts.ribbonLeftX = wellLeft + 0.06;
+        parts.ribbonRightX = wellRight - 0.06;
+        parts.trackMinX = wellLeft + 0.85;
+        parts.trackMaxX = wellRight - 0.85;
+        parts.strikeZ = STRIKE_Z;
+        const carriageGroup = new Group();
+        machine.add(carriageGroup);
+        const carriageTray = makeMesh(new RoundedBoxGeometry(platenLen + cheekWidth * 2, 1.24, 3.6, 3, 0.24), mat.sageDark);
+        carriageTray.position.set(bodyCx, PLATEN_Y - 1.24, PLATEN_Z - 0.2);
+        carriageGroup.add(carriageTray);
+        const platenGroup = new Group();
+        platenGroup.position.set(bodyCx, PLATEN_Y, PLATEN_Z);
+        carriageGroup.add(platenGroup);
+        parts.platenGroup = platenGroup;
+        platenGroup.add(makeMesh(new CylinderGeometry(PLATEN_R, PLATEN_R, platenLen, 48).rotateZ(Math.PI / 2), mat.rubber));
+        const cheekOuterEdge = cheekInnerHalfW + cheekWidth;
+        const endShroudGeo = new RoundedBoxGeometry(0.56, 2.36, 2.64, 4, 0.24);
+        const bushingGeo = new CylinderGeometry(0.38, 0.42, 0.16, 20).rotateZ(Math.PI / 2);
+        const knobCenterOffset = Math.max(cheekOuterEdge + 1.22, bodyHalfW + 1.12);
+        const shaftLen = Math.max(0.4, knobCenterOffset - cheekInnerHalfW);
+        const shaftGeo = new CylinderGeometry(0.21, 0.21, shaftLen, 20).rotateZ(Math.PI / 2);
+        const ferruleGeo = new CylinderGeometry(0.36, 0.44, 0.28, 24).rotateZ(Math.PI / 2);
+        const knobDrumGeo = new CylinderGeometry(0.74, 0.68, 0.88, 28).rotateZ(Math.PI / 2);
+        const knobRidgeGeo = new RoundedBoxGeometry(0.78, 0.11, 0.11, 2, 0.03);
+        const knobCapGeo = new CylinderGeometry(0.38, 0.42, 0.12, 24).rotateZ(Math.PI / 2);
+        for (const s of [-1, 1]) {
+          const endCheek = makeMesh(new RoundedBoxGeometry(cheekWidth, 2.5, 2.75, 3, 0.14), mat.sageDark);
+          endCheek.position.set(bodyCx + s * (cheekInnerHalfW + cheekWidth * 0.5), PLATEN_Y + 0.02, PLATEN_Z + 0.65);
+          carriageGroup.add(endCheek);
+          const cheekCap = makeMesh(new RoundedBoxGeometry(cheekWidth * 0.82, 0.14, 2.1, 2, 0.04), mat.chrome);
+          cheekCap.position.set(bodyCx + s * (cheekInnerHalfW + cheekWidth * 0.5), PLATEN_Y + 1.28, PLATEN_Z + 0.65);
+          carriageGroup.add(cheekCap);
+          const endShroud = makeMesh(endShroudGeo, mat.sageDark);
+          endShroud.position.set(bodyCx + s * (cheekOuterEdge + 0.24), PLATEN_Y - 0.04, PLATEN_Z + 0.54);
+          const bushing = makeMesh(bushingGeo, mat.chrome);
+          bushing.position.set(bodyCx + s * (cheekOuterEdge + 0.52), PLATEN_Y, PLATEN_Z);
+          carriageGroup.add(endShroud, bushing);
+          const shaft = makeMesh(shaftGeo, mat.chrome);
+          shaft.position.set(s * (cheekInnerHalfW + shaftLen * 0.5), 0, 0);
+          platenGroup.add(shaft);
+          const knobGroup = new Group();
+          knobGroup.position.set(s * knobCenterOffset, 0, 0);
+          const ferrule = makeMesh(ferruleGeo, mat.chrome);
+          ferrule.position.set(-s * 0.44, 0, 0);
+          const drum = makeMesh(knobDrumGeo, mat.mintPlastic);
+          const cap = makeMesh(knobCapGeo, mat.chrome);
+          cap.position.set(s * 0.45, 0, 0);
+          knobGroup.add(ferrule, drum, cap);
+          const flutes = 14;
+          for (let f = 0; f < flutes; f++) {
+            const a = f / flutes * Math.PI * 2;
+            const ridge = makeMesh(knobRidgeGeo, mat.mintPlastic);
+            ridge.position.set(0, Math.cos(a) * 0.71, Math.sin(a) * 0.71);
+            ridge.rotation.x = a;
+            knobGroup.add(ridge);
+          }
+          platenGroup.add(knobGroup);
+        }
+        const bailY = PLATEN_Y + 1.2;
+        const bailZ = PLATEN_Z + 1.22;
+        const bailBar = makeMesh(
+          new BoxGeometry(Math.max(4, platenLen - 0.4), 0.38, 0.14),
+          new MeshStandardMaterial({ map: shared.bailTex, metalness: 0.72, roughness: 0.28 })
+        );
+        bailBar.position.set(bodyCx, bailY, bailZ);
+        carriageGroup.add(bailBar);
+        for (const s of [-1, 1]) {
+          const roller = makeMesh(new CylinderGeometry(0.32, 0.32, 1, 24).rotateZ(Math.PI / 2), mat.rubber);
+          roller.position.set(bodyCx + s * (platenLen * 0.36), bailY, bailZ - 0.08);
+          carriageGroup.add(roller);
+        }
+        const keyboardGroup = new Group();
+        keyboardGroup.position.x = bodyCx;
+        machine.add(keyboardGroup);
+        const KEY_ROWS = [
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="],
+          ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"],
+          ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"],
+          ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"]
+        ];
+        const SHIFT_MAP = {
+          "1": "!",
+          "2": "@",
+          "3": "#",
+          "4": "$",
+          "5": "%",
+          "6": "^",
+          "7": "&",
+          "8": "*",
+          "9": "(",
+          "0": ")",
+          "-": "_",
+          "=": "+",
+          "[": "{",
+          "]": "}",
+          ";": ":",
+          "'": '"',
+          ",": "<",
+          ".": ">",
+          "/": "?"
+        };
+        const keyPitch = clamp5((bodyW - 1.6) / 12.2, 0.74, 1.12);
+        const keySize = keyPitch * 0.84;
+        const keyGeo = new RoundedBoxGeometry(keySize, 0.48, keySize, 3, 0.14);
+        const stemGeo = new CylinderGeometry(0.14, 0.14, 0.72, 10);
+        parts.keys = [];
+        KEY_ROWS.forEach((row, rIdx) => {
+          const z = frontLipZ + 1.98 + rIdx * (keyPitch * 1.04);
+          const y = 3.24 - rIdx * 0.22;
+          const startX = -((row.length - 1) * keyPitch) / 2 + (rIdx * 0.12 - 0.12);
+          row.forEach((ch, cIdx) => {
+            const x = startX + cIdx * keyPitch;
+            const topTex = ownTex(makeKeycapTex(ch, SHIFT_MAP[ch] || ""));
+            const capMats = [
+              mat.mintPlastic,
+              mat.mintPlastic,
+              new MeshPhysicalMaterial({ map: topTex, roughness: 0.26, clearcoat: 0.45 }),
+              mat.mintPlastic,
+              mat.mintPlastic,
+              mat.mintPlastic
+            ];
+            const kg = new Group();
+            kg.position.set(x, y, z);
+            const cap = makeMesh(keyGeo, capMats);
+            cap.rotation.x = 0.12;
+            const stem = makeMesh(stemGeo, mat.darkMetal);
+            stem.position.y = -0.42;
+            kg.add(cap, stem);
+            keyboardGroup.add(kg);
+            parts.keys.push({ group: kg, baseY: y });
+          });
+        });
+        const hemi = new HemisphereLight(16775147, 3876892, 0.88);
+        const keyLight = new DirectionalLight(16774630, 1.9);
+        keyLight.position.set(-14, 24, 18);
+        const fillLight = new DirectionalLight(15003391, 0.65);
+        fillLight.position.set(18, 14, 12);
+        const rimLight = new DirectionalLight(16771532, 0.82);
+        rimLight.position.set(4, 15, -20);
+        scene.add(hemi, keyLight, fillLight, rimLight);
+        parts.hemi = hemi;
+        parts.keyLight = keyLight;
+      }
+      function updateRibbonGeometry(trackX) {
+        if (!parts.ribbonBlackMesh || !parts.ribbonRedMesh || !parts.vibratorGroup) return;
+        const vy = parts.vibratorGroup.position.y;
+        const sz = parts.strikeZ;
+        const liftDelta = vy - parts.vibratorBaseY;
+        const leftX = parts.ribbonLeftX;
+        const rightX = parts.ribbonRightX;
+        const tx = clamp5(trackX, leftX + 0.78, rightX - 0.78);
+        const enterX = tx - 0.44;
+        const leaveX = tx + 0.44;
+        const midLeftX = (leftX + enterX) * 0.5;
+        const midRightX = (rightX + leaveX) * 0.5;
+        const midY = 4.82 + liftDelta * 0.28;
+        const pts = [
+          new Vector3(leftX, 4.8, sz + 0.42),
+          new Vector3(midLeftX, midY, sz + 0.3),
+          new Vector3(enterX, vy + 0.14, sz + 0.205),
+          new Vector3(leaveX, vy + 0.14, sz + 0.205),
+          new Vector3(midRightX, midY, sz + 0.3),
+          new Vector3(rightX, 4.8, sz + 0.42)
+        ];
+        const curve = new CatmullRomCurve3(pts, false, "centripetal");
+        const uRepeat = Math.max(8, Math.round((rightX - leftX) * 1.35));
+        parts.ribbonBlackMesh.geometry.dispose();
+        parts.ribbonRedMesh.geometry.dispose();
+        parts.ribbonBlackMesh.geometry = makeBraunRibbonBand(curve, 0.175, 0.35, 128, uRepeat);
+        parts.ribbonRedMesh.geometry = makeBraunRibbonBand(curve, -0.175, 0.35, 128, uRepeat);
+      }
+      function disposeScene() {
+        if (!scene) return;
+        const geos = /* @__PURE__ */ new Set();
+        const mats = /* @__PURE__ */ new Set();
+        scene.traverse((obj) => {
+          if (obj.geometry) geos.add(obj.geometry);
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((m) => m && mats.add(m));
+            else mats.add(obj.material);
+          }
+        });
+        geos.forEach((g) => g.dispose());
+        mats.forEach((m) => m.dispose());
+        ownedTextures.forEach((t) => t.dispose());
+        ownedTextures = [];
+        parts = {};
+        scene = null;
+        lastBuildSig = null;
+      }
+      function build(spec) {
+        lastSpec = spec;
+        if (lost) return;
+        const { layout, grid } = spec;
+        const W = Math.max(1, layout.width);
+        const H = Math.max(1, layout.height);
+        const stageW = layout.stageWidth && layout.stageWidth > 0 ? layout.stageWidth : W;
+        const sheetW = layout.sheet && layout.sheet.width || stageW * 0.72;
+        const sheetX = layout.sheet && Number.isFinite(layout.sheet.x) ? layout.sheet.x : (W - sheetW) * 0.5;
+        const platenCx = layout.platen ? (layout.platen.left + layout.platen.right) * 0.5 : W * 0.5;
+        const targetY = layout.text ? layout.text.height + 3 : H - layout.machineHeight;
+        const buildSig = [
+          Math.round(stageW),
+          Math.round(H),
+          Math.round(sheetW),
+          Math.round(targetY),
+          spec.quality,
+          spec.pixelRatio,
+          spec.theme && spec.theme.source,
+          spec.theme && spec.theme.light,
+          Math.round((grid && grid.cellWidth || 9) * 10)
+        ].join("|");
+        if (scene && camera && ready && lastBuildSig === buildSig && cachedStrikeAnchor) {
+          renderer.setPixelRatio(spec.quality === "low" ? 1 : spec.pixelRatio);
+          renderer.setSize(W, H, false);
+          renderer.toneMappingExposure = (spec.theme.exposure || 1) * 0.98;
+          camera.aspect = W / H;
+          camera.setViewOffset(W, H, W * 0.5 - platenCx, H * 0.5 - targetY, W, H);
+          camera.updateMatrixWorld(true);
+          camera.updateProjectionMatrix();
+          const p02 = cachedStrikeAnchor.clone().project(camera);
+          const p12 = cachedStrikeAnchor.clone().add(new Vector3(1, 0, 0)).project(camera);
+          parts.strikeCenterPx = (p02.x * 0.5 + 0.5) * W;
+          parts.pxPerUnit = Math.max(1, (p12.x - p02.x) * 0.5 * W);
+          parts.source = spec.theme.source;
+          onReady();
+          return;
+        }
+        disposeScene();
+        renderer.setPixelRatio(spec.quality === "low" ? 1 : spec.pixelRatio);
+        renderer.setSize(W, H, false);
+        renderer.toneMappingExposure = (spec.theme.exposure || 1) * 0.98;
+        scene = new Scene();
+        scene.environment = envTarget.texture;
+        const STRIKE_Y = 5.45;
+        const STRIKE_Z = -3.35;
+        const PLATEN_R = 1.55;
+        const PLATEN_Y = STRIKE_Y - 0.15;
+        const PLATEN_Z = STRIKE_Z - PLATEN_R - 0.08;
+        const fov2 = 35;
+        const aspect2 = W / H;
+        camera = new PerspectiveCamera(fov2, aspect2, 0.2, 240);
+        const bottomSpanPx = Math.max(150, H - targetY);
+        const pxPerUnitDesired = Math.min(bottomSpanPx / 4.85, sheetW / 14);
+        const tanHalfFov = Math.tan(MathUtils.degToRad(fov2 * 0.5));
+        const dist = H / (2 * tanHalfFov * Math.max(8, pxPerUnitDesired));
+        const viewDir = new Vector3(0, 9.2, 11.8).normalize();
+        const strikeAnchor = new Vector3(0, STRIKE_Y + 0.26, STRIKE_Z + 0.16);
+        cachedStrikeAnchor = strikeAnchor.clone();
+        camera.position.copy(strikeAnchor).addScaledVector(viewDir, dist);
+        camera.lookAt(strikeAnchor);
+        const viewOffsetX = W * 0.5 - platenCx;
+        const viewOffsetY = H * 0.5 - targetY;
+        camera.setViewOffset(W, H, viewOffsetX, viewOffsetY, W, H);
+        camera.updateMatrixWorld(true);
+        camera.updateProjectionMatrix();
+        const p0 = strikeAnchor.clone().project(camera);
+        const p1 = strikeAnchor.clone().add(new Vector3(1, 0, 0)).project(camera);
+        const strikeCenterPx = (p0.x * 0.5 + 0.5) * W;
+        const pxPerUnit = Math.max(1, (p1.x - p0.x) * 0.5 * W);
+        parts.strikeCenterPx = strikeCenterPx;
+        parts.pxPerUnit = pxPerUnit;
+        const sheetLeftWorld = (sheetX - strikeCenterPx) / pxPerUnit;
+        const sheetRightWorld = (sheetX + sheetW - strikeCenterPx) / pxPerUnit;
+        const sheetCx = (sheetLeftWorld + sheetRightWorld) * 0.5;
+        const pSh0 = new Vector3(sheetCx, 4.58, -1).project(camera);
+        const pSh1 = new Vector3(sheetCx + 1, 4.58, -1).project(camera);
+        const pxPerUnitShoulder = Math.max(1, (pSh1.x - pSh0.x) * 0.5 * W);
+        const sideMarginPx = Math.max(0, (stageW - sheetW) * 0.5);
+        const shoulderTargetPx = Math.min(sheetW * 0.5 + Math.max(6, sideMarginPx * 0.85), stageW * 0.5 - 2);
+        const shoulderOuterHalfW = clamp5(shoulderTargetPx / pxPerUnitShoulder, 4.8, 12.6);
+        const pCh0 = new Vector3(sheetCx, PLATEN_Y + 0.02, PLATEN_Z + 0.65).project(camera);
+        const pCh1 = new Vector3(sheetCx + 1, PLATEN_Y + 0.02, PLATEN_Z + 0.65).project(camera);
+        const pxPerUnitCheek = Math.max(1, (pCh1.x - pCh0.x) * 0.5 * W);
+        const cheekInnerHalfW = Math.max(4.2, sheetW * 0.5 / pxPerUnitCheek);
+        const cheekWidth = clamp5(Math.max(10, sideMarginPx * 0.9) / pxPerUnitCheek, 0.26, 0.46);
+        const cellWorldW = (grid && grid.cellWidth || 9) / pxPerUnit;
+        const mat = createMaterials(spec);
+        buildModel(spec, mat, {
+          STRIKE_Y,
+          STRIKE_Z,
+          PLATEN_R,
+          PLATEN_Y,
+          PLATEN_Z,
+          sheetCx,
+          shoulderOuterHalfW,
+          cheekInnerHalfW,
+          cheekWidth,
+          cellWorldW
+        });
+        const paperWorldW = Math.max(6, sheetRightWorld - sheetLeftWorld);
+        const paperOccluder = new Mesh(
+          new PlaneGeometry(paperWorldW, 24),
+          new MeshBasicMaterial({ colorWrite: false })
+        );
+        paperOccluder.position.set(sheetCx, STRIKE_Y + 10.6, STRIKE_Z - 0.04);
+        paperOccluder.renderOrder = -1;
+        scene.add(paperOccluder);
+        prevStrike = 0;
+        strikePeak = 0;
+        activeBarIndex = -1;
+        activeKeyIndex = -1;
+        updateRibbonGeometry(sheetCx);
+        parts.source = spec.theme.source;
+        lastBuildSig = buildSig;
+        generation += 1;
+        whenCompiled(generation);
+      }
+      function whenCompiled(current) {
+        ready = false;
+        const compiled = Array.from(renderer.compile(scene, camera));
+        const poll = () => {
+          if (current !== generation || !scene) return;
+          const gl = renderer.getContext();
+          const compiling = compiled.some((material) => {
+            const program = renderer.properties.get(material).currentProgram;
+            if (!program || !program.program) return false;
+            if (gl && typeof gl.isProgram === "function" && !gl.isProgram(program.program)) return false;
+            return typeof program.isReady === "function" && !program.isReady();
+          });
+          if (compiling) {
+            requestAnimationFrame(poll);
+            return;
+          }
+          ready = true;
+          onReady();
+        };
+        poll();
+      }
+      function render(state) {
+        if (!scene || lost || !ready) return false;
+        const rawWorldX = (state.headX - (parts.strikeCenterPx || 0)) / (parts.pxPerUnit || 40);
+        const trackX = clamp5(rawWorldX, parts.trackMinX ?? -5.2, parts.trackMaxX ?? 5.2);
+        if (parts.trackingHead) {
+          parts.trackingHead.position.x = trackX;
+        }
+        const strike = clamp5(state.strike || 0, 0, 1.2);
+        const vib = clamp5(state.vibrator || 0, 0, 1.2);
+        if (strike > prevStrike + 4e-3 && parts.typebars && parts.typebars.length) {
+          strikePeak = Math.max(strike, 0.04);
+          const u = clamp5((trackX - (parts.barStartX || 0)) / Math.max(1e-3, parts.barSpanX || 1), 0, 1);
+          activeBarIndex = clamp5(Math.round(u * (parts.typebars.length - 1)), 0, parts.typebars.length - 1);
+          if (parts.keys && parts.keys.length) {
+            const topCount = Math.min(24, parts.keys.length);
+            activeKeyIndex = clamp5(Math.round(u * (topCount - 1)), 0, topCount - 1);
+          }
+        } else if (strike > strikePeak) {
+          strikePeak = strike;
+        } else if (strike <= 1e-3) {
+          strikePeak = 0;
+          activeBarIndex = -1;
+          activeKeyIndex = -1;
+        }
+        prevStrike = strike;
+        const normStrike = strikePeak > 0 ? clamp5(strike / strikePeak, 0, 1) : 0;
+        const normVib = strikePeak > 0 ? clamp5(vib / strikePeak, 0, 1) : clamp5(vib, 0, 1);
+        if (parts.vibratorGroup) {
+          parts.vibratorGroup.position.y = parts.vibratorBaseY + normVib * 0.5;
+        }
+        if (parts.vGuideGroup) {
+          parts.vGuideGroup.position.z = parts.strikeZ + 0.24 - strike * 0.06;
+        }
+        if (parts.platenGroup) {
+          parts.platenGroup.rotation.x = (state.platenTurn || 0) * Math.PI * 2;
+        }
+        if (parts.typebars) {
+          const restA = parts.restAngle;
+          const strikeA = parts.strikeAngle;
+          for (let i = 0; i < parts.typebars.length; i++) {
+            const pivot = parts.typebars[i];
+            if (i === activeBarIndex && normStrike > 0.01) {
+              pivot.rotation.x = -(restA + (strikeA - restA) * normStrike);
+            } else {
+              pivot.rotation.x = -restA;
+            }
+          }
+        }
+        if (parts.keys) {
+          for (let i = 0; i < parts.keys.length; i++) {
+            const k = parts.keys[i];
+            k.group.position.y = i === activeKeyIndex ? k.baseY - normStrike * 0.34 : k.baseY;
+          }
+        }
+        if (parts.colorLever) {
+          const step = Number.isFinite(state.leverStep) ? state.leverStep : 0;
+          const ySteps = [0.46, 0, -0.46, 0.52];
+          parts.colorLever.position.y = (ySteps[clamp5(step, 0, 3)] || 0) + (state.leverKick || 0) * 0.14;
+        }
+        if (parts.inkLever) {
+          const inkMode = state.inkColor || "default";
+          const inkYMap = { default: 0.46, "victorian-red": 0, "klein-blue": -0.46 };
+          const baseY = inkYMap[inkMode] !== void 0 ? inkYMap[inkMode] : 0.46;
+          parts.inkLever.position.y = baseY + (state.inkKnobKick || 0) * 0.14;
+        }
+        const activeSource = state.lightSource || parts.source || "carriage";
+        parts.source = activeSource;
+        const lampHex = state.lightColor || "#ffd29a";
+        const roomHex = state.roomColor || "#241a14";
+        if (parts.hemi) {
+          parts.hemi.color.setHex(16775147).lerp(new Color(roomHex), 0.18);
+          parts.hemi.intensity = activeSource === "carriage" ? 0.92 : 0.74;
+        }
+        if (parts.keyLight) {
+          if (activeSource === "desk-lamp") {
+            parts.keyLight.position.set(16, 22, 16);
+            parts.keyLight.color.set(lampHex).lerp(new Color(16777215), 0.58);
+          } else if (activeSource === "moonlight") {
+            parts.keyLight.position.set(-18, 20, 14);
+            parts.keyLight.color.set(lampHex).lerp(new Color(16777215), 0.35);
+          } else {
+            parts.keyLight.position.set(-14, 24, 18);
+            parts.keyLight.color.setHex(16774630);
+          }
+          parts.keyLight.intensity = (activeSource === "carriage" ? 1.95 : 1.65) * (state.lamp ? 1 : 0.75);
+        }
+        const lampOn = !!(state.lamp && activeSource === "carriage");
+        if (parts.bulb) {
+          parts.bulb.visible = lampOn;
+          parts.bulb.material.emissive.set(lampHex);
+          parts.bulb.material.emissiveIntensity = lampOn ? 2.4 + Math.min(1.4, state.intensity || 0) : 0;
+        }
+        if (parts.halo) {
+          parts.halo.visible = lampOn;
+          parts.halo.material.color.set(lampHex);
+          parts.halo.material.opacity = lampOn ? 0.45 * Math.min(1.5, state.intensity || 0) : 0;
+        }
+        updateRibbonGeometry(trackX);
+        renderer.render(scene, camera);
+        return true;
+      }
+      function hitTest(x, y) {
+        if (!scene || !camera || lost || !ready || !parts.hitTargets || !parts.hitTargets.length || !lastSpec) return null;
+        const { width, height } = lastSpec.layout;
+        const ndc = new Vector2(x / width * 2 - 1, -(y / height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(parts.hitTargets, false);
+        return hits.length ? hits[0].object.userData.controlId || null : null;
+      }
+      const onLost = (e) => {
+        e.preventDefault();
+        lost = true;
+      };
+      const onRestored = () => {
+        lost = false;
+        lastBuildSig = null;
+        if (lastSpec) build(lastSpec);
+      };
+      canvas.addEventListener("webglcontextlost", onLost);
+      canvas.addEventListener("webglcontextrestored", onRestored);
+      function dispose() {
+        canvas.removeEventListener("webglcontextlost", onLost);
+        canvas.removeEventListener("webglcontextrestored", onRestored);
+        disposeScene();
+        Object.values(shared).forEach((t) => t.dispose());
+        envTarget.dispose();
         renderer.dispose();
       }
       return { build, render, hitTest, dispose };
@@ -25071,17 +26438,28 @@ var require_light_model = __commonJS({
         ]);
         const frame = settings.window;
         const pane = Math.max(60, Math.min(width * 0.62, height * 0.7) * settings.reach / 2);
+        const softness = 4 + 40 * settings.softness;
+        const baseWinY = height * frame.y;
+        const winH = pane * frame.rows;
+        let winY = baseWinY;
+        if (!sheet.isReading && Number.isFinite(sheet.typingBottomY) && sheet.typingBottomY > 0) {
+          const targetBottom = Math.min(
+            height,
+            Math.max(baseWinY + winH * 0.5, sheet.typingBottomY + softness * 0.65)
+          );
+          winY = targetBottom - winH * 0.5;
+        }
         rig = {
           ...base,
           direction,
           window: {
             x: width * frame.x,
-            y: height * frame.y,
+            y: winY,
             width: pane * frame.columns,
-            height: pane * frame.rows,
+            height: winH,
             columns: frame.columns,
             rows: frame.rows,
-            softness: 4 + 40 * settings.softness,
+            softness,
             skew: Math.tan(clamp2(frame.slant, -35, 35) * Math.PI / 180)
           }
         };
@@ -25493,7 +26871,9 @@ void main() {
         this.textures = [];
         this.framebuffer = null;
         this.spec = null;
-        this.pollTimer = 0;
+        this.pollRaf = 0;
+        this._targetWidth = 0;
+        this._targetHeight = 0;
         this.parallel = gl.getExtension("KHR_parallel_shader_compile");
         this.handleContextLost = (event) => {
           event.preventDefault();
@@ -25520,7 +26900,10 @@ void main() {
       }
       initialize() {
         const gl = this.gl;
-        window.clearTimeout(this.pollTimer);
+        if (this.pollRaf) {
+          cancelAnimationFrame(this.pollRaf);
+          this.pollRaf = 0;
+        }
         this.pending = this.spec || this.pending;
         this.spec = null;
         this.state = "compiling";
@@ -25545,7 +26928,10 @@ void main() {
         if (this.parallel) {
           const complete = [this.surfaceProgram, this.lightProgram].every((program) => gl.getProgramParameter(program, this.parallel.COMPLETION_STATUS_KHR) === true);
           if (!complete) {
-            this.pollTimer = window.setTimeout(() => this.poll(), 32);
+            this.pollRaf = requestAnimationFrame(() => {
+              this.pollRaf = 0;
+              this.poll();
+            });
             return;
           }
         }
@@ -25580,27 +26966,37 @@ void main() {
         this.spec = spec;
         const width = Math.max(1, Math.round(spec.width * spec.pixelRatio));
         const height = Math.max(1, Math.round(spec.height * spec.pixelRatio));
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.releaseTargets();
+        if (this.canvas.width !== width) this.canvas.width = width;
+        if (this.canvas.height !== height) this.canvas.height = height;
+        const canReuseTargets = this.framebuffer && this.textures.length === 2 && this._targetWidth === width && this._targetHeight === height;
+        if (!canReuseTargets) {
+          this.releaseTargets();
+        }
         try {
-          const framebuffer = gl.createFramebuffer();
-          if (!framebuffer) throw new Error("Could not create the paper surface framebuffer.");
-          this.framebuffer = framebuffer;
-          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-          for (let i = 0; i < 2; i++) {
-            const texture = gl.createTexture();
-            if (!texture) throw new Error("Could not create a paper surface texture.");
-            gl.bindTexture(gl.TEXTURE_2D, texture);
-            gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
-            this.textures.push(texture);
-          }
-          gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-            throw new Error("The WebGL paper surface framebuffer is incomplete.");
+          if (!canReuseTargets) {
+            const framebuffer = gl.createFramebuffer();
+            if (!framebuffer) throw new Error("Could not create the paper surface framebuffer.");
+            this.framebuffer = framebuffer;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+            for (let i = 0; i < 2; i++) {
+              const texture = gl.createTexture();
+              if (!texture) throw new Error("Could not create a paper surface texture.");
+              gl.bindTexture(gl.TEXTURE_2D, texture);
+              gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+              gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0);
+              this.textures.push(texture);
+            }
+            gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+              throw new Error("The WebGL paper surface framebuffer is incomplete.");
+            }
+            this._targetWidth = width;
+            this._targetHeight = height;
+          } else {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
+            gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
           }
           const u = this.surfaceUniforms;
           const rect = spec.rect;
@@ -25682,9 +27078,14 @@ void main() {
         this.textures = [];
         if (this.framebuffer) gl.deleteFramebuffer(this.framebuffer);
         this.framebuffer = null;
+        this._targetWidth = 0;
+        this._targetHeight = 0;
       }
       dispose() {
-        window.clearTimeout(this.pollTimer);
+        if (this.pollRaf) {
+          cancelAnimationFrame(this.pollRaf);
+          this.pollRaf = 0;
+        }
         this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
         this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
         if (!this.gl.isContextLost()) {
@@ -26826,6 +28227,277 @@ var require_paper_backdrop = __commonJS({
   }
 });
 
+// src/theater-wings.js
+var require_theater_wings = __commonJS({
+  "src/theater-wings.js"(exports2, module2) {
+    var CURTAIN_PALETTES2 = {
+      burgundy: {
+        id: "burgundy",
+        name: "\u52C3\u826E\u7B2C\u9152\u7EA2\u4E1D\u7ED2",
+        enName: "Victorian Burgundy Velvet",
+        deep: [34, 7, 13],
+        mid: [82, 16, 29],
+        highlight: [132, 30, 48],
+        gold: "#c8a256",
+        goldBright: "#ebd08b",
+        goldDark: "#705421"
+      },
+      emerald: {
+        id: "emerald",
+        name: "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
+        enName: "Peacock Emerald Velvet",
+        deep: [6, 26, 22],
+        mid: [14, 62, 52],
+        highlight: [28, 102, 85],
+        gold: "#c8a45a",
+        goldBright: "#ebd393",
+        goldDark: "#6e5624"
+      }
+    };
+    function rgbStr(rgb, scale, alpha = 1) {
+      const r = Math.max(0, Math.min(255, Math.round(rgb[0] * scale)));
+      const g = Math.max(0, Math.min(255, Math.round(rgb[1] * scale)));
+      const b = Math.max(0, Math.min(255, Math.round(rgb[2] * scale)));
+      return alpha >= 1 ? "rgb(" + r + "," + g + "," + b + ")" : "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    }
+    function drawVelvetDrapery(ctx, x, y, w, h, side, palette, lightFactor) {
+      if (w < 4 || h < 4) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = rgbStr(palette.deep, lightFactor);
+      ctx.fillRect(x, y, w, h);
+      const foldCount = Math.max(6, Math.round(w / 38));
+      const foldW = w / foldCount;
+      for (let i = 0; i < foldCount; i++) {
+        const fx = x + i * foldW;
+        const grad = ctx.createLinearGradient(fx, y, fx + foldW, y);
+        const sway = (i % 2 === 0 ? 1 : 0.92) * lightFactor;
+        grad.addColorStop(0, rgbStr(palette.deep, sway * 0.85));
+        grad.addColorStop(0.24, rgbStr(palette.mid, sway));
+        grad.addColorStop(0.48, rgbStr(palette.highlight, sway * 1.06));
+        grad.addColorStop(0.72, rgbStr(palette.mid, sway * 0.96));
+        grad.addColorStop(1, rgbStr(palette.deep, sway * 0.8));
+        ctx.fillStyle = grad;
+        ctx.fillRect(fx, y, foldW + 1, h);
+      }
+      const vShade = ctx.createLinearGradient(0, y, 0, y + h);
+      vShade.addColorStop(0, "rgba(0,0,0,0.52)");
+      vShade.addColorStop(0.14, "rgba(0,0,0,0.08)");
+      vShade.addColorStop(0.78, "rgba(0,0,0,0.06)");
+      vShade.addColorStop(1, "rgba(0,0,0,0.48)");
+      ctx.fillStyle = vShade;
+      ctx.fillRect(x, y, w, h);
+      const innerEdgeX = side === "left" ? x + w : x;
+      const dir = side === "left" ? -1 : 1;
+      const edgeShadow = ctx.createLinearGradient(innerEdgeX, 0, innerEdgeX + dir * Math.min(44, w * 0.35), 0);
+      edgeShadow.addColorStop(0, "rgba(0,0,0,0.62)");
+      edgeShadow.addColorStop(0.35, "rgba(0,0,0,0.22)");
+      edgeShadow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = edgeShadow;
+      ctx.fillRect(x, y, w, h);
+      const trimX = innerEdgeX + dir * 5;
+      ctx.globalAlpha = Math.max(0.38, Math.min(0.92, lightFactor));
+      ctx.fillStyle = palette.goldDark;
+      ctx.fillRect(trimX - 2, y, 4, h);
+      ctx.fillStyle = palette.gold;
+      ctx.fillRect(trimX - 1, y, 2, h);
+      if (w >= 64 && h >= 180) {
+        const tieY = y + h * 0.62;
+        ctx.strokeStyle = palette.gold;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(innerEdgeX + dir * Math.min(180, w), tieY - 16);
+        ctx.quadraticCurveTo(innerEdgeX + dir * 48, tieY + 6, innerEdgeX + dir * 7, tieY);
+        ctx.stroke();
+        ctx.fillStyle = palette.goldBright;
+        ctx.beginPath();
+        ctx.arc(innerEdgeX + dir * 9, tieY + 2, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.gold;
+        ctx.beginPath();
+        ctx.moveTo(innerEdgeX + dir * 9, tieY + 5);
+        ctx.lineTo(innerEdgeX + dir * 4, tieY + 24);
+        ctx.lineTo(innerEdgeX + dir * 14, tieY + 24);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    function drawWalnutDesk(ctx, x, y, w, h, side, lightFactor) {
+      if (w < 4 || h < 4) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      const deskGrad = ctx.createLinearGradient(0, y, 0, y + h);
+      deskGrad.addColorStop(0, rgbStr([42, 24, 15], lightFactor * 0.92));
+      deskGrad.addColorStop(0.14, rgbStr([66, 39, 23], lightFactor * 1.05));
+      deskGrad.addColorStop(0.65, rgbStr([52, 30, 18], lightFactor));
+      deskGrad.addColorStop(1, rgbStr([30, 17, 10], lightFactor * 0.95));
+      ctx.fillStyle = deskGrad;
+      ctx.fillRect(x, y, w, h);
+      const grainCount = Math.max(12, Math.floor(h / 5));
+      for (let i = 0; i < grainCount; i++) {
+        const gy = y + i / grainCount * h;
+        const dark = i % 3 === 0;
+        ctx.strokeStyle = dark ? "rgba(16, 8, 4, " + (0.22 * lightFactor).toFixed(3) + ")" : "rgba(130, 82, 46, " + (0.11 * lightFactor).toFixed(3) + ")";
+        ctx.lineWidth = dark ? 1.4 : 1;
+        ctx.beginPath();
+        const wave = Math.sin(i * 1.37) * 2.5;
+        ctx.moveTo(x, gy);
+        ctx.bezierCurveTo(x + w * 0.33, gy + wave, x + w * 0.66, gy - wave, x + w, gy + wave * 0.4);
+        ctx.stroke();
+      }
+      const railGrad = ctx.createLinearGradient(0, y, 0, y + 7);
+      railGrad.addColorStop(0, "rgba(0,0,0,0.68)");
+      railGrad.addColorStop(0.45, "rgba(176,128,76," + (0.34 * lightFactor).toFixed(3) + ")");
+      railGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = railGrad;
+      ctx.fillRect(x, y, w, 7);
+      const innerEdgeX = side === "left" ? x + w : x;
+      const dir = side === "left" ? -1 : 1;
+      const aoGrad = ctx.createLinearGradient(innerEdgeX, 0, innerEdgeX + dir * Math.min(54, w * 0.35), 0);
+      aoGrad.addColorStop(0, "rgba(0,0,0,0.58)");
+      aoGrad.addColorStop(0.4, "rgba(0,0,0,0.2)");
+      aoGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aoGrad;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+    var StaticClipWing = class {
+      constructor(side) {
+        this.side = side;
+        this.box = document.createElement("div");
+        this.box.style.position = "absolute";
+        this.box.style.top = "0";
+        this.box.style.bottom = "0";
+        this.box.style[side] = "0";
+        this.box.style.width = "0px";
+        this.box.style.overflow = "hidden";
+        this.box.style.pointerEvents = "none";
+        this.box.style.display = "none";
+        this.canvas = document.createElement("canvas");
+        this.canvas.style.position = "absolute";
+        this.canvas.style.top = "0";
+        this.canvas.style[side === "left" ? "right" : "left"] = "0";
+        this.canvas.style.display = "block";
+        this.box.appendChild(this.canvas);
+        this.cacheW = 0;
+        this.cacheH = 0;
+        this.cacheKey = null;
+        this.lastWidth = -1;
+      }
+      ensureRendered({ minW, height, ratio, deskTopY, palette, paletteId, lightFactor }) {
+        const targetW = Math.max(640, Math.ceil(minW / 128) * 128);
+        const key = [height, ratio, deskTopY, paletteId, lightFactor.toFixed(3)].join("|");
+        if (this.cacheKey === key && this.cacheW >= minW) return;
+        this.cacheW = Math.max(this.cacheW, targetW);
+        this.cacheH = height;
+        this.cacheKey = key;
+        const pw = Math.max(1, Math.floor(this.cacheW * ratio));
+        const ph = Math.max(1, Math.floor(height * ratio));
+        if (this.canvas.width !== pw) this.canvas.width = pw;
+        if (this.canvas.height !== ph) this.canvas.height = ph;
+        this.canvas.style.width = this.cacheW + "px";
+        this.canvas.style.height = height + "px";
+        const ctx = this.canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, this.cacheW, height);
+        const deskY = Math.max(0, Math.min(height, Math.round(deskTopY)));
+        drawVelvetDrapery(ctx, 0, 0, this.cacheW, deskY, this.side, palette, lightFactor);
+        drawWalnutDesk(ctx, 0, deskY, this.cacheW, height - deskY, this.side, lightFactor);
+      }
+      reveal(width, params) {
+        const w = Math.max(0, Math.round(width || 0));
+        if (w < 2) {
+          if (this.box.style.display !== "none") this.box.style.display = "none";
+          this.lastWidth = 0;
+          return;
+        }
+        this.ensureRendered({ ...params, minW: w });
+        if (this.box.style.display !== "block") this.box.style.display = "block";
+        if (this.lastWidth !== w) {
+          this.box.style.width = w + "px";
+          this.lastWidth = w;
+        }
+      }
+      destroy() {
+        this.box.remove();
+        this.cacheKey = null;
+        this.cacheW = 0;
+        this.cacheH = 0;
+      }
+    };
+    var LeftTheaterWing = class extends StaticClipWing {
+      constructor() {
+        super("left");
+      }
+    };
+    var RightTheaterWing = class extends StaticClipWing {
+      constructor() {
+        super("right");
+      }
+    };
+    var TheaterWingsLayer2 = class {
+      constructor(hostEl) {
+        this.hostEl = hostEl;
+        this.leftWing = new LeftTheaterWing();
+        this.rightWing = new RightTheaterWing();
+        if (this.hostEl) {
+          this.hostEl.append(this.leftWing.box, this.rightWing.box);
+        }
+        this.width = 0;
+        this.height = 0;
+        this.ratio = 1;
+      }
+      resize(width, height, ratio) {
+        this.width = Math.max(1, Math.round(width));
+        this.height = Math.max(1, Math.round(height));
+        this.ratio = Math.min(2, ratio || 1);
+      }
+      sync(state) {
+        if (!this.hostEl || this.height < 4) return;
+        const leftW = Math.max(0, Math.round(state.leftWing || 0));
+        const rightW = Math.max(0, Math.round(state.rightWing || 0));
+        const visible = !!(state.enabled && (leftW >= 2 || rightW >= 2));
+        if (!visible) {
+          if (this.hostEl.style.display !== "none") {
+            this.hostEl.style.display = "none";
+          }
+          return;
+        }
+        if (this.hostEl.style.display !== "block") {
+          this.hostEl.style.display = "block";
+        }
+        const paletteId = CURTAIN_PALETTES2[state.palette] ? state.palette : "burgundy";
+        const palette = CURTAIN_PALETTES2[paletteId];
+        const intensity = Math.max(0, Math.min(1, Number(state.intensity) || 0));
+        const lightFactor = state.lighting ? 0.62 + 0.48 * intensity : 0.44;
+        const deskTopY = state.isReading ? Math.round(this.height * 0.84) : Math.max(40, Math.min(this.height - 40, Math.round(state.deskTopY || this.height * 0.72)));
+        const params = {
+          height: this.height,
+          ratio: this.ratio,
+          deskTopY,
+          palette,
+          paletteId,
+          lightFactor
+        };
+        this.leftWing.reveal(leftW, params);
+        this.rightWing.reveal(rightW, params);
+      }
+      destroy() {
+        this.leftWing.destroy();
+        this.rightWing.destroy();
+        this.hostEl = null;
+      }
+    };
+    module2.exports = { TheaterWingsLayer: TheaterWingsLayer2, LeftTheaterWing, RightTheaterWing, CURTAIN_PALETTES: CURTAIN_PALETTES2 };
+  }
+});
+
 // src/braun-audio.js
 var require_braun_audio = __commonJS({
   "src/braun-audio.js"(exports2, module2) {
@@ -27002,6 +28674,2267 @@ var require_braun_audio = __commonJS({
       renderBraunOfflineSound: renderBraunOfflineSound2,
       playBraunLive: playBraunLive2
     };
+  }
+});
+
+// src/hermes-audio.js
+var hermes_audio_exports = {};
+__export(hermes_audio_exports, {
+  HermesAudioEngine: () => HermesAudioEngine,
+  default: () => hermes_audio_default
+});
+var HermesAudioEngine, hermes_audio_default;
+var init_hermes_audio = __esm({
+  "src/hermes-audio.js"() {
+    HermesAudioEngine = class {
+      constructor(options = {}) {
+        this.options = {
+          outputGain: 1,
+          variation: 1,
+          stereoWidth: 0.18,
+          ...options
+        };
+        this.ctx = null;
+        this.bus = null;
+        this.limiter = null;
+        this.noiseCache = /* @__PURE__ */ new Map();
+        this.activeSources = /* @__PURE__ */ new Set();
+        this.outputTimers = /* @__PURE__ */ new Set();
+        this.destroyed = false;
+      }
+      play(ctx, kind, options = {}) {
+        if (!ctx || ctx.state === "closed") return;
+        this._ensureGraph(ctx);
+        if (!this.bus) return;
+        const volume = this._clamp(Number(options.volume ?? 1), 0, 1);
+        if (volume <= 0) return;
+        const repeat = Boolean(options.repeat);
+        const pan = this._clamp(Number(options.pan ?? 0), -1, 1);
+        const velocity = (repeat ? 0.66 : 1) * this._rand(0.94, 1.06);
+        const now = ctx.currentTime + 2e-3;
+        const lifetime = {
+          key: 0.18,
+          space: 0.18,
+          return: 1.35,
+          bell: 1.05,
+          backspace: 0.22,
+          tab: 0.28,
+          nudge: 0.14,
+          history: 0.24,
+          switch: 0.2,
+          cord: 0.2,
+          commit: 0.18,
+          select: 0.18
+        }[kind] || 0.22;
+        const out = this._makeOutput(pan, volume, lifetime);
+        switch (kind) {
+          case "key":
+            this._key(out, now, velocity);
+            break;
+          case "space":
+            this._space(out, now, velocity);
+            break;
+          case "return":
+            this._return(out, now, velocity, pan);
+            break;
+          case "bell":
+            this._bell(out, now, velocity);
+            break;
+          case "backspace":
+            this._ratchet(out, now, velocity, 2, 0.72);
+            break;
+          case "tab":
+            this._tab(out, now, velocity);
+            break;
+          case "nudge":
+            this._nudge(out, now, velocity);
+            break;
+          case "history":
+            this._ratchet(out, now, velocity, 3, 0.88);
+            break;
+          case "switch":
+          case "cord":
+            this._switch(out, now, velocity);
+            break;
+          case "commit":
+          case "select":
+            this._commit(out, now, velocity);
+            break;
+          default:
+            this._key(out, now, velocity * 0.82);
+            break;
+        }
+      }
+      _ensureGraph(ctx) {
+        if (this.ctx === ctx && this.bus) return;
+        this._disconnectGraph();
+        this.ctx = ctx;
+        this.destroyed = false;
+        this.bus = ctx.createGain();
+        this.bus.gain.value = this.options.outputGain;
+        this.limiter = ctx.createDynamicsCompressor();
+        this.limiter.threshold.value = -8;
+        this.limiter.knee.value = 8;
+        this.limiter.ratio.value = 8;
+        this.limiter.attack.value = 3e-3;
+        this.limiter.release.value = 0.12;
+        this.bus.connect(this.limiter);
+        this.limiter.connect(ctx.destination);
+      }
+      _makeOutput(pan, volume, lifetime = 0.25) {
+        const ctx = this.ctx;
+        const gain = ctx.createGain();
+        const panner = ctx.createStereoPanner();
+        const spread = this.options.stereoWidth;
+        panner.pan.value = this._clamp(pan * (1 + spread), -1, 1);
+        gain.gain.value = volume;
+        gain.connect(panner);
+        panner.connect(this.bus);
+        const timer = setTimeout(() => {
+          this.outputTimers.delete(timer);
+          try {
+            gain.disconnect();
+          } catch (_) {
+          }
+          try {
+            panner.disconnect();
+          } catch (_) {
+          }
+        }, Math.ceil((lifetime + 0.12) * 1e3));
+        this.outputTimers.add(timer);
+        return gain;
+      }
+      _key(out, t, velocity) {
+        const v = velocity * this.options.variation;
+        const pitch = this._rand(0.94, 1.07);
+        const bodyHz = this._rand(142, 188) * pitch;
+        this._noise(out, t, 45e-4, this._rand(2600, 3900), 0.2 * v, "highpass", 1.1, 25e-5);
+        this._thump(out, t + 4e-3, bodyHz, 0.25 * v, 0.052, 0.024);
+        this._noise(out, t + 5e-3, 0.012, this._rand(1450, 2200), 0.105 * v, "bandpass", 2.4, 3e-4);
+        this._metal(out, t + 6e-3, [
+          [this._rand(2250, 2850) * pitch, 0.026 * v, 0.035],
+          [this._rand(3350, 4100) * pitch, 0.012 * v, 0.024],
+          [this._rand(4800, 5600) * pitch, 5e-3 * v, 0.016]
+        ]);
+        this._noise(out, t + this._rand(0.027, 0.036), 6e-3, 1850, 0.035 * v, "bandpass", 3.2, 2e-4);
+        this._osc(out, t + 0.031, 260 + this._rand(-25, 25), 205, 0.018 * v, 0.026, "sine");
+      }
+      _space(out, t, velocity) {
+        const v = velocity;
+        this._noise(out, t, 0.012, 1050, 0.12 * v, "lowpass", 0.7, 1e-3);
+        this._thump(out, t + 2e-3, this._rand(105, 132), 0.43 * v, 0.095, 6e-3);
+        this._noise(out, t + 9e-3, 0.026, 620, 0.075 * v, "lowpass", 0.8, 1e-3);
+        this._metal(out, t + 0.012, [
+          [780, 0.012 * v, 0.052],
+          [1280, 8e-3 * v, 0.035]
+        ]);
+        this._noise(out, t + 0.045, 9e-3, 1700, 0.025 * v, "bandpass", 2, 3e-4);
+      }
+      _return(out, t, velocity, pan) {
+        const v = velocity;
+        this._thump(out, t, 165, 0.24 * v, 0.055, 2e-3);
+        this._noise(out, t + 0.012, 0.018, 2100, 0.16 * v, "bandpass", 2.2, 4e-4);
+        this._metal(out, t + 0.018, [
+          [1780, 0.025 * v, 0.065],
+          [2640, 0.012 * v, 0.043]
+        ]);
+        const clicks = 9;
+        for (let i = 0; i < clicks; i++) {
+          const dt = 0.075 + i * 0.021 + this._rand(-4e-3, 4e-3);
+          const level = (0.105 - i * 6e-3) * v;
+          this._noise(out, t + dt, 8e-3 + this._rand(0, 3e-3), this._rand(1350, 2450), level, "bandpass", 2.8, 2e-4);
+          this._thump(out, t + dt + 2e-3, this._rand(190, 260), level * 0.72, 0.018, 4e-4);
+        }
+        this._noise(out, t + 0.085, 0.235, 760, 0.075 * v, "bandpass", 0.65, 0.012);
+        this._noise(out, t + 0.11, 0.18, 1280, 0.035 * v, "highpass", 0.7, 0.018);
+        this._thump(out, t + 0.385, 118, 0.48 * v, 0.105, 1e-3);
+        this._noise(out, t + 0.39, 0.028, 1750, 0.18 * v, "bandpass", 2.1, 3e-4);
+        this._metal(out, t + 0.402, [
+          [960, 0.035 * v, 0.12],
+          [1510, 0.018 * v, 0.085],
+          [2380, 9e-3 * v, 0.052]
+        ]);
+        this._bell(out, t + 0.455, 0.48 * v);
+      }
+      _bell(out, t, velocity) {
+        const v = velocity;
+        this._metal(out, t, [
+          [1960 * this._rand(0.997, 1.003), 0.19 * v, 0.78],
+          [2790 * this._rand(0.997, 1.003), 0.082 * v, 0.49],
+          [3970 * this._rand(0.996, 1.004), 0.043 * v, 0.3],
+          [5260 * this._rand(0.995, 1.005), 0.018 * v, 0.19],
+          [6380 * this._rand(0.994, 1.006), 9e-3 * v, 0.12]
+        ], 15e-4);
+        this._noise(out, t, 35e-4, 4200, 0.055 * v, "highpass", 1.5, 15e-5);
+      }
+      _ratchet(out, t, velocity, count, weight) {
+        const v = velocity * weight;
+        for (let i = 0; i < count; i++) {
+          const at = t + i * (i === 0 ? 0 : 0.024 + this._rand(-3e-3, 4e-3));
+          this._noise(out, at, 7e-3, this._rand(1750, 2900), 0.16 * v, "bandpass", 3.4, 2e-4);
+          this._thump(out, at + 2e-3, this._rand(175, 235), 0.22 * v, 0.027, 3e-4);
+        }
+        this._noise(out, t + count * 0.024, 0.012, 1150, 0.045 * v, "lowpass", 0.8, 1e-3);
+      }
+      _tab(out, t, velocity) {
+        const v = velocity;
+        this._thump(out, t, 145, 0.28 * v, 0.05, 1e-3);
+        for (let i = 0; i < 6; i++) {
+          const at = t + 0.025 + i * 0.014;
+          this._noise(out, at, 6e-3, 2200 + i * 115, 0.105 * v, "bandpass", 3, 2e-4);
+        }
+        this._noise(out, t + 0.105, 0.035, 930, 0.07 * v, "lowpass", 0.8, 2e-3);
+        this._thump(out, t + 0.13, 172, 0.31 * v, 0.055, 1e-3);
+        this._metal(out, t + 0.135, [[1180, 0.025 * v, 0.055], [2040, 9e-3 * v, 0.03]]);
+      }
+      _nudge(out, t, velocity) {
+        const v = velocity * 0.78;
+        this._noise(out, t, 4e-3, 3200, 0.13 * v, "bandpass", 4, 15e-5);
+        this._thump(out, t + 3e-3, 205, 0.16 * v, 0.024, 2e-4);
+        this._metal(out, t + 4e-3, [[2450, 0.025 * v, 0.025], [3650, 9e-3 * v, 0.018]]);
+      }
+      _switch(out, t, velocity) {
+        const v = velocity;
+        this._noise(out, t, 8e-3, 3500, 0.1 * v, "bandpass", 4.5, 2e-4);
+        this._thump(out, t + 0.012, 190, 0.24 * v, 0.04, 5e-4);
+        this._noise(out, t + 0.043, 0.018, 1420, 0.07 * v, "bandpass", 1.8, 1e-3);
+        this._osc(out, t + 0.055, 310, 245, 0.018 * v, 0.035, "sine");
+      }
+      _commit(out, t, velocity) {
+        const v = velocity;
+        this._noise(out, t, 6e-3, 2400, 0.14 * v, "bandpass", 2.5, 2e-4);
+        this._thump(out, t + 4e-3, 175, 0.25 * v, 0.045, 3e-4);
+        this._metal(out, t + 9e-3, [[2050, 0.025 * v, 0.045], [3220, 9e-3 * v, 0.028]]);
+        this._noise(out, t + 0.035, 7e-3, 3e3, 0.045 * v, "highpass", 1.4, 2e-4);
+      }
+      _thump(out, t, frequency, peak, decay, attack = 5e-4) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(frequency * 1.65, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(35, frequency), t + Math.min(0.028, decay * 0.42));
+        this._envelope(gain.gain, t, peak, decay, attack);
+        osc.connect(gain).connect(out);
+        this._startSource(osc, t, t + decay + 0.025);
+      }
+      _osc(out, t, startHz, endHz, peak, decay, type = "sine") {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(Math.max(20, startHz), t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endHz), t + Math.min(0.025, decay * 0.45));
+        this._envelope(gain.gain, t, peak, decay, 4e-4);
+        osc.connect(gain).connect(out);
+        this._startSource(osc, t, t + decay + 0.02);
+      }
+      _metal(out, t, modes, attack = 7e-4) {
+        for (const [frequency, peak, decay] of modes) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(Math.max(30, frequency), t);
+          this._envelope(gain.gain, t, Math.max(1e-4, peak), decay, attack);
+          osc.connect(gain).connect(out);
+          this._startSource(osc, t, t + decay + 0.035);
+        }
+      }
+      _noise(out, t, duration, frequency, peak, filterType = "bandpass", q = 1, attack = 4e-4) {
+        const ctx = this.ctx;
+        const source = ctx.createBufferSource();
+        source.buffer = this._getNoiseBuffer(duration + 0.025);
+        const filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(Math.min(frequency, ctx.sampleRate * 0.45), t);
+        filter.Q.value = q;
+        const gain = ctx.createGain();
+        this._envelope(gain.gain, t, peak, duration, attack);
+        source.connect(filter).connect(gain).connect(out);
+        this._startSource(source, t, t + duration + 0.03);
+      }
+      _getNoiseBuffer(seconds) {
+        const ctx = this.ctx;
+        const bucket = Math.max(20, Math.ceil(seconds * 1e3 / 20) * 20);
+        if (this.noiseCache.has(bucket)) return this.noiseCache.get(bucket);
+        const length = Math.ceil(bucket / 1e3 * ctx.sampleRate);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let previous = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          previous = previous * 0.12 + white * 0.88;
+          data[i] = previous;
+        }
+        this.noiseCache.set(bucket, buffer);
+        return buffer;
+      }
+      _envelope(param, t, peak, decay, attack = 5e-4) {
+        const safePeak = Math.max(1e-4, peak);
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(1e-4, t);
+        param.linearRampToValueAtTime(safePeak, t + Math.max(1e-4, attack));
+        param.exponentialRampToValueAtTime(1e-4, t + Math.max(2e-3, attack + decay));
+      }
+      _startSource(source, start, stop) {
+        this.activeSources.add(source);
+        source.onended = () => {
+          this.activeSources.delete(source);
+          try {
+            source.disconnect();
+          } catch (_) {
+          }
+        };
+        source.start(Math.max(this.ctx.currentTime, start));
+        source.stop(Math.max(this.ctx.currentTime + 5e-3, stop));
+      }
+      _disconnectGraph() {
+        for (const timer of this.outputTimers) clearTimeout(timer);
+        this.outputTimers.clear();
+        for (const source of this.activeSources) {
+          try {
+            source.stop();
+          } catch (_) {
+          }
+          try {
+            source.disconnect();
+          } catch (_) {
+          }
+        }
+        this.activeSources.clear();
+        if (this.bus) {
+          try {
+            this.bus.disconnect();
+          } catch (_) {
+          }
+        }
+        if (this.limiter) {
+          try {
+            this.limiter.disconnect();
+          } catch (_) {
+          }
+        }
+        this.bus = null;
+        this.limiter = null;
+        this.noiseCache.clear();
+      }
+      destroy() {
+        this._disconnectGraph();
+        this.ctx = null;
+        this.destroyed = true;
+      }
+      _rand(min, max) {
+        return min + Math.random() * (max - min);
+      }
+      _clamp(value, min, max) {
+        return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+      }
+    };
+    hermes_audio_default = HermesAudioEngine;
+  }
+});
+
+// src/typewriter-audio.js
+var require_typewriter_audio = __commonJS({
+  "src/typewriter-audio.js"(exports2, module2) {
+    "use strict";
+    var { HermesAudioEngine: HermesAudioEngine2 } = (init_hermes_audio(), __toCommonJS(hermes_audio_exports));
+    var TypewriterAudio2 = class {
+      constructor(getSettings, dependencies = {}) {
+        this.deps = dependencies;
+        this.getSettings = getSettings;
+        this.ctx = null;
+        this.master = null;
+        this.rand = this.deps.random(Date.now());
+        this.buffers = /* @__PURE__ */ new Map();
+        this.preparing = /* @__PURE__ */ new Map();
+        this.offlineWarningShown = false;
+        this.telegraphNextAt = 0;
+        this.telegraphBus = null;
+        this.telegraphNodes = /* @__PURE__ */ new Set();
+        this.telegraphQueue = [];
+        this.telegraphTimer = null;
+        this.hermesEngine = new HermesAudioEngine2();
+        this.activeSources = /* @__PURE__ */ new Set();
+        this.activeNodes = /* @__PURE__ */ new Set();
+        this.noiseBuffers = /* @__PURE__ */ new Map();
+        this.destroyed = false;
+      }
+      unlock() {
+        if (this.destroyed || !this.getSettings().sound) return;
+        try {
+          if (!this.ctx) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (!C) {
+              console.warn(
+                "Typewriter sounds unavailable: AudioContext is not supported."
+              );
+              return;
+            }
+            this.ctx = new C({ latencyHint: "interactive" });
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.getSettings().volume / 100;
+            this.master.connect(this.ctx.destination);
+            const con = this.ctx.createConvolver();
+            con.buffer = this.makeRoom();
+            const roomTone = this.ctx.createBiquadFilter();
+            roomTone.type = "lowpass";
+            roomTone.frequency.value = 3200;
+            roomTone.Q.value = 0.55;
+            const wet = this.ctx.createGain();
+            wet.gain.value = 0.11;
+            this.master.connect(con).connect(roomTone).connect(wet).connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended")
+            void this.ctx.resume().catch(
+              (error) => console.warn("Typewriter audio context could not resume:", error.message)
+            );
+          void this.prepare(this.getSettings().voice);
+        } catch (error) {
+          console.warn(
+            "Typewriter sounds could not be initialized:",
+            error.message
+          );
+        }
+      }
+      prepare(voiceName) {
+        if (this.preparing.has(voiceName)) return this.preparing.get(voiceName);
+        if (voiceName === "telegraph" || voiceName === "hermes") return Promise.resolve();
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Offline) {
+          if (!this.offlineWarningShown) {
+            console.warn(
+              "Offline sound variations unavailable; using live synthesis."
+            );
+            this.offlineWarningShown = true;
+          }
+          return Promise.resolve();
+        }
+        const work = Promise.all(
+          Object.keys(this.deps.SOUND_DURATIONS).map(async (kind) => {
+            const variants = [];
+            for (let i = 0; i < 4; i++)
+              variants.push(
+                voiceName === "braun" ? await this.deps.renderBraunOfflineSound(
+                  kind,
+                  i * 7919 + kind.length,
+                  this.deps.SOUND_DURATIONS[kind]
+                ) : await this.deps.renderOfflineSound(
+                  kind,
+                  this.deps.SOUND_VOICES[voiceName] || this.deps.SOUND_VOICES.standard,
+                  i * 7919 + kind.length
+                )
+              );
+            this.buffers.set(`${voiceName}:${kind}`, variants);
+          })
+        ).then(() => void 0).catch((error) => {
+          console.warn(
+            "Pre-rendered typewriter sounds unavailable; using live synthesis:",
+            error.message
+          );
+        });
+        this.preparing.set(voiceName, work);
+        return work;
+      }
+      makeRoom() {
+        const len = Math.floor(0.34 * this.ctx.sampleRate), b = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const d = b.getChannelData(c);
+          for (let i = 0; i < len; i++)
+            d[i] = (this.rand() * 2 - 1) * Math.pow(1 - i / len, 3.8);
+        }
+        return b;
+      }
+      noiseBuffer(seconds) {
+        const key = `${this.ctx.sampleRate}:${seconds.toFixed(5)}`;
+        if (this.noiseBuffers.has(key)) return this.noiseBuffers.get(key);
+        const b = this.ctx.createBuffer(
+          1,
+          Math.ceil(seconds * this.ctx.sampleRate),
+          this.ctx.sampleRate
+        ), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = this.rand() * 2 - 1;
+        if (this.noiseBuffers.size >= 32) this.noiseBuffers.delete(this.noiseBuffers.keys().next().value);
+        this.noiseBuffers.set(key, b);
+        return b;
+      }
+      trackSource(source, nodes = []) {
+        this.activeSources.add(source);
+        for (const node of [source, ...nodes]) this.activeNodes.add(node);
+        const cleanup = () => {
+          this.activeSources.delete(source);
+          for (const node of [source, ...nodes]) {
+            this.activeNodes.delete(node);
+            try {
+              node.disconnect();
+            } catch (_) {
+            }
+          }
+          source.onended = null;
+        };
+        source.addEventListener("ended", cleanup, { once: true });
+        return source;
+      }
+      envelope(gain, at, peak, decay, attack = 6e-4) {
+        gain.gain.setValueAtTime(1e-4, at);
+        gain.gain.linearRampToValueAtTime(Math.max(1e-4, peak), at + attack);
+        gain.gain.exponentialRampToValueAtTime(1e-4, at + attack + decay);
+      }
+      filteredNoise(freq, duration, gainValue, type = "bandpass", when = 0, q = 0.8, dest = this.master, track = null) {
+        const c = this.ctx, src = c.createBufferSource();
+        src.buffer = this.noiseBuffer(duration + 0.02);
+        const f = c.createBiquadFilter();
+        f.type = type;
+        f.frequency.value = freq;
+        f.Q.value = q;
+        const g = c.createGain();
+        this.envelope(g, when, gainValue, duration);
+        const panner = this.output(dest);
+        src.connect(f).connect(g).connect(panner);
+        this.trackSource(src, [f, g, panner]);
+        if (track) {
+          track.add(src);
+          src.onended = () => track.delete(src);
+        }
+        src.start(when);
+        src.stop(when + duration + 0.025);
+      }
+      thump(freq, peak, decay, when = 0) {
+        const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(freq * 1.75, when);
+        o.frequency.exponentialRampToValueAtTime(freq, when + 0.025);
+        this.envelope(g, when, peak, decay);
+        const panner = this.output();
+        o.connect(g).connect(panner);
+        this.trackSource(o, [g, panner]);
+        o.start(when);
+        o.stop(when + decay + 0.05);
+      }
+      tone(freq, peak, decay, when = 0, type = "triangle") {
+        const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        this.envelope(g, when, peak, decay, 15e-4);
+        const panner = this.output();
+        o.connect(g).connect(panner);
+        this.trackSource(o, [g, panner]);
+        o.start(when);
+        o.stop(when + decay + 0.05);
+      }
+      output(dest = this.master) {
+        const p = this.ctx.createStereoPanner();
+        p.pan.value = this.pan || 0;
+        p.connect(dest);
+        return p;
+      }
+      ensureTelegraphBus() {
+        if (!this.telegraphBus) {
+          this.telegraphBus = this.ctx.createGain();
+          this.telegraphBus.gain.value = 1;
+          this.telegraphBus.connect(this.master);
+        }
+        return this.telegraphBus;
+      }
+      stopTelegraph() {
+        this.telegraphQueue.length = 0;
+        if (this.telegraphTimer) {
+          clearTimeout(this.telegraphTimer);
+          this.telegraphTimer = null;
+        }
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (this.telegraphBus) {
+          const oldBus = this.telegraphBus;
+          try {
+            oldBus.gain.cancelScheduledValues(now);
+            oldBus.gain.setValueAtTime(Math.max(1e-4, oldBus.gain.value), now);
+            oldBus.gain.linearRampToValueAtTime(1e-4, now + 0.01);
+          } catch (_) {
+          }
+          this.telegraphBus = null;
+        }
+        for (const node of this.telegraphNodes) {
+          try {
+            node.stop(now + 0.012);
+          } catch (_) {
+          }
+        }
+        this.telegraphNodes.clear();
+        this.telegraphNextAt = 0;
+      }
+      // 电报信号音
+      telegraphPulse(at, duration, pan, velocity = 1) {
+        const c = this.ctx;
+        const bus = this.ensureTelegraphBus();
+        const osc = c.createOscillator();
+        const filter = c.createBiquadFilter();
+        const gain = c.createGain();
+        const base = 650 + (this.rand() - 0.5) * 28;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(base, at);
+        osc.frequency.linearRampToValueAtTime(
+          base + (this.rand() - 0.5) * 8,
+          at + duration
+        );
+        filter.type = "lowpass";
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.55;
+        const level = 0.52 * velocity;
+        gain.gain.setValueAtTime(1e-4, at);
+        gain.gain.linearRampToValueAtTime(level, at + 5e-3);
+        gain.gain.setValueAtTime(
+          level * 0.88,
+          Math.max(at + 6e-3, at + duration - 8e-3)
+        );
+        gain.gain.linearRampToValueAtTime(1e-4, at + duration + 8e-3);
+        const panner = c.createStereoPanner();
+        panner.pan.value = Math.max(-1, Math.min(1, pan));
+        osc.connect(filter).connect(gain).connect(panner).connect(bus);
+        this.telegraphNodes.add(osc);
+        this.trackSource(osc, [filter, gain, panner]);
+        osc.onended = () => this.telegraphNodes.delete(osc);
+        osc.start(at);
+        osc.stop(at + duration + 0.02);
+        this.filteredNoise(
+          2350,
+          9e-3,
+          0.13 * velocity,
+          "bandpass",
+          at,
+          2.2,
+          bus,
+          this.telegraphNodes
+        );
+        this.filteredNoise(
+          1850,
+          7e-3,
+          0.075 * velocity,
+          "highpass",
+          at + duration,
+          0.8,
+          bus,
+          this.telegraphNodes
+        );
+      }
+      scheduleTelegraphChar(item) {
+        const s = this.getSettings();
+        const { char, repeat, pan } = item;
+        const pattern = this.deps.MORSE[String(char || "").toUpperCase()];
+        const wpm = this.deps.clamp(Number(s.telegraphWpm) || 26, 12, 40);
+        const unit = 1.2 / wpm;
+        const now = this.ctx.currentTime;
+        const start = Math.max(now + 0.01, this.telegraphNextAt || 0);
+        this.pan = this.deps.clamp(pan, -1, 1);
+        if (!pattern) {
+          this.telegraphPulse(start, 0.045, this.pan, repeat ? 0.55 : 0.82);
+          this.telegraphNextAt = start + 0.09;
+          return this.telegraphNextAt;
+        }
+        let at = start;
+        const velocity = repeat ? 0.62 : 1;
+        for (let i = 0; i < pattern.length; i++) {
+          const duration = unit * (pattern[i] === "-" ? 3 : 1);
+          this.telegraphPulse(at, duration, this.pan, velocity);
+          at += duration;
+          if (i < pattern.length - 1) {
+            at += unit;
+          }
+        }
+        this.telegraphNextAt = at + 3 * unit;
+        return this.telegraphNextAt;
+      }
+      pumpTelegraphQueue() {
+        if (this.telegraphTimer || !this.telegraphQueue.length) return;
+        const s = this.getSettings();
+        if (!this.ctx || !s.enabled || !s.sound || s.volume <= 0 || s.voice !== "telegraph") {
+          this.stopTelegraph();
+          return;
+        }
+        const item = this.telegraphQueue.shift();
+        const endAt = this.scheduleTelegraphChar(item);
+        const delayMs = Math.max(10, (endAt - this.ctx.currentTime - 0.04) * 1e3);
+        this.telegraphTimer = setTimeout(() => {
+          this.telegraphTimer = null;
+          this.pumpTelegraphQueue();
+        }, delayMs);
+      }
+      // 将输入字符转换成莫尔斯电码（支持打断模式与轻量顺序队列）
+      telegraphCharacter(char, repeat = false, pan = 0) {
+        const s = this.getSettings();
+        if (s.telegraphInterrupt) {
+          this.stopTelegraph();
+          this.scheduleTelegraphChar({ char, repeat, pan });
+          return;
+        }
+        this.telegraphQueue.push({ char, repeat, pan });
+        this.pumpTelegraphQueue();
+      }
+      telegraphSpecial(kind, repeat = false, pan = 0) {
+        const s = this.getSettings();
+        if (s.telegraphInterrupt && kind !== "bell" && kind !== "cord" && kind !== "switch") {
+          this.stopTelegraph();
+        }
+        const now = this.ctx.currentTime;
+        const scale = repeat ? 0.62 : 1;
+        this.pan = pan;
+        if (kind === "space") {
+          this.filteredNoise(900, 0.055, 0.16 * scale, "lowpass", now, 0.7);
+          this.thump(175, 0.22 * scale, 0.055, now);
+        } else if (kind === "return") {
+          for (let i = 0; i < 4; i++) {
+            this.filteredNoise(
+              1850 + i * 130,
+              0.013,
+              0.22 * scale,
+              "bandpass",
+              now + i * 0.035,
+              3
+            );
+          }
+          this.filteredNoise(720, 0.24, 0.23 * scale, "lowpass", now + 0.12, 0.7);
+          this.thump(115, 0.72 * scale, 0.11, now + 0.38);
+          this.telegraphPulse(now + 0.47, 0.06, pan, 0.45 * scale);
+          this.telegraphNextAt = Math.max(this.telegraphNextAt || 0, now + 0.58);
+        } else if (kind === "backspace" || kind === "nudge" || kind === "history" || kind === "tab") {
+          const frequency = {
+            tab: 1450,
+            history: 980,
+            backspace: 1250,
+            nudge: 2100
+          }[kind];
+          this.filteredNoise(frequency, 0.018, 0.6 * scale, "bandpass", now, 2.6);
+          this.thump(kind === "tab" ? 150 : 210, 0.72 * scale, 0.035, now + 8e-3);
+        } else if (kind === "bell") {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          this.envelope(gain, now, 0.2 * scale, 0.48, 3e-3);
+          const panner = this.output();
+          osc.connect(gain).connect(panner);
+          this.trackSource(osc, [gain, panner]);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        } else if (kind === "cord" || kind === "switch") {
+          [0, 0.025, 0.048].forEach((t) => {
+            this.filteredNoise(3400, 0.012, 0.15 * scale, "bandpass", now + t, 5);
+          });
+          this.thump(165, 0.42 * scale, 0.045, now + 0.07);
+          this.filteredNoise(850, 0.08, 0.12 * scale, "lowpass", now + 0.1, 0.8);
+        } else if (kind === "select" || kind === "commit") {
+          this.filteredNoise(2200, 0.012, 0.16 * scale, "bandpass", now, 2);
+          this.telegraphPulse(now + 0.025, 0.075, pan, 0.72 * scale);
+        }
+      }
+      play(kind, repeat = false, pan = 0, char = "") {
+        const s = this.getSettings();
+        if (!s.enabled || !s.sound || s.volume <= 0) return;
+        this.unlock();
+        if (!this.ctx || !this.master) return;
+        this.pan = this.deps.clamp(pan, -1, 1);
+        const now = this.ctx.currentTime;
+        this.master.gain.setTargetAtTime(s.volume / 100, now, 0.035);
+        if (s.voice === "hermes") {
+          this.hermesEngine.play(this.ctx, kind, {
+            repeat,
+            pan: this.pan,
+            volume: s.volume / 100
+          });
+          return;
+        }
+        if (s.voice === "telegraph") {
+          if (kind === "key") {
+            this.telegraphCharacter(char, repeat, this.pan);
+          } else {
+            this.telegraphSpecial(kind, repeat, this.pan);
+          }
+          return;
+        }
+        const voiceKey = s.voice === "braun" ? "braun" : "standard";
+        void this.prepare(voiceKey);
+        const variants = this.buffers.get(voiceKey + ":" + kind);
+        if (variants && variants.length) {
+          const source = this.ctx.createBufferSource();
+          source.buffer = variants[Math.floor(this.rand() * variants.length)];
+          source.playbackRate.value = 1 + (this.rand() - 0.5) * 0.09;
+          const level = this.ctx.createGain();
+          level.gain.value = this.deps.SOUND_LOUDNESS[kind] * (1 + (this.rand() - 0.5) * 0.35) * (repeat ? 0.55 : 1);
+          const panner = this.ctx.createStereoPanner();
+          panner.pan.value = this.pan;
+          source.connect(level).connect(panner).connect(this.master);
+          this.trackSource(source, [level, panner]);
+          source.start();
+          return;
+        }
+        if (s.voice === "braun") {
+          this.deps.playBraunLive(this.ctx, this.master, this.pan, kind, repeat, this.rand);
+          return;
+        }
+        const v = {
+          body: 155,
+          bodyGain: 0.28,
+          click: 2850,
+          clickGain: 0.26,
+          ring: 3600,
+          ringGain: 0.03
+        };
+        const weight = repeat ? 0.52 + 0.1 * this.rand() : 0.9 + 0.1 * this.rand(), variation = 0.88 + this.rand() * 0.24;
+        if (kind === "key" || kind === "space" || kind === "backspace" || kind === "commit") {
+          const mul = kind === "space" ? 1.12 : kind === "backspace" ? 0.72 : kind === "commit" ? 1.22 : 1;
+          const click = v.click * variation, body = v.body * (0.92 + this.rand() * 0.18);
+          this.filteredNoise(
+            click,
+            6e-3 + this.rand() * 4e-3,
+            v.clickGain * (kind === "space" ? 0.42 : 1) * weight,
+            "highpass",
+            now,
+            1.2
+          );
+          this.thump(
+            body * (2 - mul),
+            v.bodyGain * mul * weight,
+            0.042 + this.rand() * 0.024,
+            now
+          );
+          if (kind !== "space") {
+            this.filteredNoise(
+              v.ring * (0.91 + this.rand() * 0.18),
+              0.045 + this.rand() * 0.045,
+              v.ringGain * weight,
+              "bandpass",
+              now + 3e-3,
+              11 + this.rand() * 7
+            );
+            this.tone(
+              v.ring * (0.96 + this.rand() * 0.08),
+              v.ringGain * 0.17 * weight,
+              0.045 + this.rand() * 0.035,
+              now + 4e-3,
+              "triangle"
+            );
+          }
+          this.filteredNoise(
+            click * 0.68,
+            8e-3,
+            v.clickGain * 0.2 * weight,
+            "bandpass",
+            now + 0.018 + this.rand() * 8e-3,
+            2.4
+          );
+          if (kind === "commit") {
+            this.thump(body * 0.68, 0.2 * weight, 0.045, now + 0.045);
+            this.filteredNoise(
+              click * 0.82,
+              6e-3,
+              0.2 * weight,
+              "highpass",
+              now + 0.051
+            );
+          }
+        } else if (kind === "return") {
+          for (let i = 0; i < 5; i++) {
+            const t = i * 0.024 + this.rand() * 4e-3;
+            this.filteredNoise(
+              1850 + i * 95,
+              7e-3,
+              0.28 - i * 0.035,
+              "bandpass",
+              now + t,
+              2.5 + this.rand() * 1.5
+            );
+          }
+          this.filteredNoise(920, 0.24, 0.17, "bandpass", now + 0.105, 1.2);
+          this.filteredNoise(1550, 0.09, 0.12, "lowpass", now + 0.16, 0.7);
+          this.thump(v.body * 0.72, v.bodyGain * 0.72, 0.085, now + 0.39);
+          this.filteredNoise(1800, 0.018, 0.28, "highpass", now + 0.395, 1.4);
+        } else if (kind === "nudge") {
+          this.filteredNoise(
+            3050 + this.rand() * 700,
+            5e-3,
+            0.6,
+            "bandpass",
+            now,
+            4 + this.rand() * 2
+          );
+          this.filteredNoise(
+            v.click * 0.86,
+            35e-4,
+            v.clickGain * 0.36,
+            "highpass",
+            now + 4e-3
+          );
+          this.tone(v.ring, 0.105, 0.022, now + 6e-3, "triangle");
+        } else if (kind === "history") {
+          this.filteredNoise(
+            2450 + this.rand() * 300,
+            8e-3,
+            0.69,
+            "bandpass",
+            now,
+            3.5
+          );
+          this.thump(v.body * 1.35, v.bodyGain * 0.6, 0.032, now + 6e-3);
+          this.filteredNoise(
+            2800 + this.rand() * 400,
+            9e-3,
+            0.6,
+            "bandpass",
+            now + 0.028,
+            3
+          );
+        } else if (kind === "tab") {
+          this.thump(v.body * 0.92, v.bodyGain * 0.48, 0.045, now);
+          for (let i = 0; i < 5; i++)
+            this.filteredNoise(
+              2650 + i * 95,
+              5e-3,
+              0.14,
+              "bandpass",
+              now + 0.025 + i * 0.014,
+              3.4
+            );
+          this.thump(v.body * 0.78, v.bodyGain * 0.62, 0.055, now + 0.11);
+          this.tone(v.ring * 0.72, 0.035, 0.045, now + 0.115, "triangle");
+        } else if (kind === "switch") {
+          this.filteredNoise(
+            3400 + this.rand() * 500,
+            7e-3,
+            0.1,
+            "bandpass",
+            now,
+            5
+          );
+          this.thump(205, 0.22, 0.035, now + 0.012);
+          this.filteredNoise(1450, 0.018, 0.08, "bandpass", now + 0.045, 1.8);
+        } else if (kind === "bell") {
+          [
+            [1960, 0.3, 0.92],
+            [2790, 0.105, 0.48],
+            [3970, 0.055, 0.26]
+          ].forEach(([freq, gain, decay], i) => {
+            this.tone(
+              freq * (0.995 + this.rand() * 0.01),
+              gain,
+              decay,
+              now + i * 15e-4,
+              "sine"
+            );
+          });
+        }
+      }
+      destroy() {
+        if (this.destroyed) return;
+        this.destroyed = true;
+        this.stopTelegraph();
+        for (const source of this.activeSources) {
+          try {
+            source.stop();
+          } catch (_) {
+          }
+        }
+        for (const node of this.activeNodes) {
+          try {
+            node.disconnect();
+          } catch (_) {
+          }
+        }
+        this.activeSources.clear();
+        this.activeNodes.clear();
+        if (this.hermesEngine) this.hermesEngine.destroy();
+        if (this.ctx) {
+          this.ctx.close().catch(
+            (error) => console.warn("Typewriter audio could not be closed:", error.message)
+          );
+          this.ctx = null;
+          this.master = null;
+        }
+        this.buffers.clear();
+        this.preparing.clear();
+        this.noiseBuffers.clear();
+      }
+    };
+    module2.exports = { TypewriterAudio: TypewriterAudio2 };
+  }
+});
+
+// src/ink-engine.js
+var require_ink_engine = __commonJS({
+  "src/ink-engine.js"(exports2, module2) {
+    var { Notice: Notice2, MarkdownView: MarkdownView2 } = require("obsidian");
+    var cmState = null;
+    var cmView = null;
+    try {
+      cmState = require("@codemirror/state");
+      cmView = require("@codemirror/view");
+    } catch (_) {
+      cmState = null;
+      cmView = null;
+    }
+    var SUPPORTED_INK_MACHINES = /* @__PURE__ */ new Set(["classic", "braun", "hermes"]);
+    var INK_PRESETS2 = {
+      default: {
+        id: "default",
+        name: "\u7ECF\u5178\u78B3\u58A8",
+        enName: "Classic Carbon",
+        light: null,
+        dark: null
+      },
+      "victorian-red": {
+        id: "victorian-red",
+        name: "\u7EF4\u591A\u5229\u4E9A\u7EA2\u58A8\u6C34",
+        enName: "Victorian Crimson",
+        light: "#8c1d24",
+        dark: "#eb7c82"
+      },
+      "klein-blue": {
+        id: "klein-blue",
+        name: "\u514B\u83B1\u56E0\u84DD\u58A8\u6C34",
+        enName: "International Klein Blue",
+        light: "#002fa7",
+        dark: "#6694ff"
+      }
+    };
+    var INK_ORDER = ["default", "victorian-red", "klein-blue"];
+    var STYLE_ID = "tn-ink-engine-style";
+    var ANCHOR_LEN = 40;
+    var BACKUP_INTERVAL_MS = 30 * 1e3;
+    function normalizeSpans(spans, docLen) {
+      if (!Array.isArray(spans) || !spans.length) return [];
+      const cleaned = [];
+      for (const s of spans) {
+        if (!s || !s.ink || s.ink === "default" || !INK_PRESETS2[s.ink]) continue;
+        const from = Math.max(0, Math.min(docLen, Math.floor(s.from)));
+        const to = Math.max(0, Math.min(docLen, Math.floor(s.to)));
+        if (to > from) cleaned.push({ from, to, ink: s.ink });
+      }
+      cleaned.sort((a, b) => a.from - b.from || a.to - b.to);
+      const merged = [];
+      for (const cur of cleaned) {
+        if (!merged.length) {
+          merged.push(cur);
+          continue;
+        }
+        const prev = merged[merged.length - 1];
+        if (cur.from < prev.to) {
+          if (cur.ink === prev.ink) {
+            prev.to = Math.max(prev.to, cur.to);
+          } else if (cur.to > prev.to) {
+            merged.push({ from: prev.to, to: cur.to, ink: cur.ink });
+          }
+        } else if (cur.from === prev.to && cur.ink === prev.ink) {
+          prev.to = cur.to;
+        } else {
+          merged.push(cur);
+        }
+      }
+      return merged;
+    }
+    function carveRange(spans, cutFrom, cutTo) {
+      if (cutTo <= cutFrom || !spans.length) return spans;
+      const out = [];
+      for (const s of spans) {
+        if (s.to <= cutFrom || s.from >= cutTo) {
+          out.push(s);
+          continue;
+        }
+        if (s.from < cutFrom) {
+          out.push({ from: s.from, to: cutFrom, ink: s.ink });
+        }
+        if (s.to > cutTo) {
+          out.push({ from: cutTo, to: s.to, ink: s.ink });
+        }
+      }
+      return out;
+    }
+    function commonPrefixLength(a, b) {
+      const n = Math.min(a.length, b.length);
+      let i = 0;
+      while (i < n && a.charCodeAt(i) === b.charCodeAt(i)) i++;
+      return i;
+    }
+    function commonSuffixLength(a, b, maxPrefix) {
+      const max = Math.min(a.length, b.length) - maxPrefix;
+      let i = 0;
+      while (i < max && a.charCodeAt(a.length - 1 - i) === b.charCodeAt(b.length - 1 - i)) {
+        i++;
+      }
+      return i;
+    }
+    function describeChanges(tr) {
+      const startDoc = tr.startState.doc;
+      const changes = [];
+      tr.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
+        const oldLen = toA - fromA;
+        if (oldLen <= 0) {
+          changes.push({ fromA, toA, fromB, toB, prefix: 0, suffix: 0, insertion: true });
+          return;
+        }
+        const oldText = startDoc.sliceString(fromA, toA);
+        const newText = inserted.toString();
+        const prefix = commonPrefixLength(oldText, newText);
+        const suffix = commonSuffixLength(oldText, newText, prefix);
+        changes.push({ fromA, toA, fromB, toB, prefix, suffix, insertion: false });
+      });
+      return changes;
+    }
+    function mapPosWithDiff(changes, tr, pos, assoc) {
+      for (const c of changes) {
+        if (c.insertion) continue;
+        if (pos < c.fromA || pos > c.toA) continue;
+        if (pos < c.fromA + c.prefix) return c.fromB + (pos - c.fromA);
+        if (pos > c.toA - c.suffix) return c.toB - (c.toA - pos);
+        return assoc < 0 ? c.fromB + c.prefix : c.toB - c.suffix;
+      }
+      return tr.changes.mapPos(pos, assoc);
+    }
+    function inkAtInterval(spans, from, to) {
+      let left = null;
+      let right = null;
+      for (const s of spans) {
+        if (s.from <= from && s.to >= to) return s.ink;
+        if (s.to === from) left = s.ink;
+        else if (s.from === to) right = s.ink;
+      }
+      return left || right || null;
+    }
+    function mapAndUpdateSpans(oldSpans, tr, activeInk, mode) {
+      const docLen = tr.newDoc.length;
+      const changes = describeChanges(tr);
+      let next = [];
+      for (const s of oldSpans) {
+        const nf = mapPosWithDiff(changes, tr, s.from, 1);
+        const nt = mapPosWithDiff(changes, tr, s.to, -1);
+        if (nt > nf) next.push({ from: nf, to: nt, ink: s.ink });
+      }
+      if (mode === "mapOnly") return normalizeSpans(next, docLen);
+      for (const c of changes) {
+        if (mode === "active") {
+          if (c.toB <= c.fromB || !activeInk || activeInk === "default") continue;
+          next = carveRange(next, c.fromB, c.toB);
+          next.push({ from: c.fromB, to: c.toB, ink: activeInk });
+        } else if (mode === "none") {
+          if (c.toB <= c.fromB) continue;
+          next = carveRange(next, c.fromB, c.toB);
+        } else {
+          const from = c.fromB + c.prefix;
+          const to = c.toB - c.suffix;
+          if (to <= from) continue;
+          const inherited = inkAtInterval(next, from, to);
+          if (!inherited) continue;
+          next = carveRange(next, from, to);
+          next.push({ from, to, ink: inherited });
+        }
+      }
+      return normalizeSpans(next, docLen);
+    }
+    function buildDecorations(spans, docLen) {
+      if (!cmView || !cmView.Decoration) return null;
+      const builder = [];
+      for (const s of spans) {
+        const from = Math.max(0, Math.min(docLen, s.from));
+        const to = Math.max(0, Math.min(docLen, s.to));
+        if (to <= from) continue;
+        builder.push(
+          cmView.Decoration.mark({
+            class: "tn-ink-mark tn-ink-" + s.ink
+          }).range(from, to)
+        );
+      }
+      return cmView.Decoration.set(builder, true);
+    }
+    function hashText(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+    function nearestOccurrence(text, needle, start, end, near) {
+      if (!needle) return -1;
+      let best = -1;
+      let bestDist = Infinity;
+      const lo = Math.max(0, start);
+      let idx = text.indexOf(needle, lo);
+      let guard = 0;
+      while (idx !== -1 && idx <= end && guard < 256) {
+        const dist = Math.abs(idx - near);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = idx;
+          if (dist === 0) break;
+        }
+        idx = text.indexOf(needle, idx + 1);
+        guard++;
+      }
+      return best;
+    }
+    function resolvePersistedSpans(records, docText, docLenHint, docHash) {
+      if (!Array.isArray(records) || !records.length) return [];
+      const docLen = docText.length;
+      const exactDoc = !!(docHash && docHash === hashText(docText));
+      const resolved = [];
+      const nearDocLen = Number.isFinite(docLenHint) && docLenHint > 0 ? Math.abs(docLen - docLenHint) <= Math.max(64, docLenHint * 0.2) : false;
+      for (const rec of records) {
+        if (!Array.isArray(rec) || rec.length < 3) continue;
+        const rawFrom = Math.floor(Number(rec[0]));
+        const rawTo = Math.floor(Number(rec[1]));
+        const ink = rec[2];
+        const head = typeof rec[3] === "string" ? rec[3] : "";
+        const tail = typeof rec[4] === "string" ? rec[4] : "";
+        const ctxBefore = typeof rec[5] === "string" ? rec[5] : "";
+        const ctxAfter = typeof rec[6] === "string" ? rec[6] : "";
+        if (!INK_PRESETS2[ink] || ink === "default") continue;
+        if (!Number.isFinite(rawFrom) || !Number.isFinite(rawTo)) continue;
+        const expectedLen = Math.max(0, rawTo - rawFrom);
+        if (expectedLen <= 0) continue;
+        let from = Math.max(0, Math.min(docLen, rawFrom));
+        let to = Math.max(0, Math.min(docLen, from + expectedLen));
+        if (exactDoc) {
+          if (to > from) resolved.push({ from, to, ink });
+          continue;
+        }
+        const headHit = head && docText.slice(from, Math.min(docLen, from + head.length)) === head;
+        if (headHit) {
+          if (tail && to - from >= tail.length) {
+            const curTail = docText.slice(to - tail.length, to);
+            if (curTail !== tail) {
+              const tIdx = nearestOccurrence(docText, tail, to - 400, Math.min(docLen, to + 400), to - tail.length);
+              if (tIdx !== -1) to = Math.min(docLen, tIdx + tail.length);
+            }
+          }
+        } else if (head) {
+          let best = null;
+          let idx = docText.indexOf(head);
+          let guard = 0;
+          while (idx !== -1 && guard < 128) {
+            const candTo = idx + expectedLen;
+            let score = 0;
+            if (tail && candTo <= docLen && docText.slice(candTo - tail.length, candTo) === tail) score += 1e3;
+            if (ctxBefore && idx >= ctxBefore.length && docText.slice(idx - ctxBefore.length, idx) === ctxBefore) score += 300;
+            if (ctxAfter && docText.slice(candTo, candTo + ctxAfter.length) === ctxAfter) score += 300;
+            score -= Math.min(4e3, Math.abs(idx - from)) * 0.1;
+            if (!best || score > best.score) best = { idx, score };
+            idx = docText.indexOf(head, idx + 1);
+            guard++;
+          }
+          if (best) {
+            from = best.idx;
+            to = Math.min(docLen, from + expectedLen);
+            if (tail) {
+              const tIdx = nearestOccurrence(docText, tail, to - 400, Math.min(docLen, to + 400), to - tail.length);
+              if (tIdx !== -1) to = Math.min(docLen, tIdx + tail.length);
+            }
+          } else if (tail) {
+            const tIdx = nearestOccurrence(docText, tail, from - 800, Math.min(docLen, from + expectedLen + 800), from);
+            if (tIdx !== -1) {
+              from = Math.max(0, tIdx - (expectedLen - tail.length));
+              to = Math.min(docLen, tIdx + tail.length);
+            } else if (nearDocLen) {
+              from = Math.max(0, Math.min(docLen, rawFrom));
+              to = Math.min(docLen, from + expectedLen);
+            } else {
+              continue;
+            }
+          } else if (nearDocLen) {
+            from = Math.max(0, Math.min(docLen, rawFrom));
+            to = Math.min(docLen, from + expectedLen);
+          } else {
+            continue;
+          }
+        } else if (tail) {
+          const tIdx = nearestOccurrence(docText, tail, from - 800, Math.min(docLen, from + expectedLen + 800), from);
+          if (tIdx !== -1) {
+            from = Math.max(0, tIdx - (expectedLen - tail.length));
+            to = Math.min(docLen, tIdx + tail.length);
+          } else if (nearDocLen) {
+            from = Math.max(0, Math.min(docLen, rawFrom));
+            to = Math.min(docLen, from + expectedLen);
+          } else {
+            continue;
+          }
+        } else if (!nearDocLen) {
+          continue;
+        }
+        if (to > from) resolved.push({ from, to, ink });
+      }
+      return normalizeSpans(resolved, docLen);
+    }
+    function computeLineStarts(text) {
+      const starts = [0];
+      for (let i = 0; i < text.length; i++) {
+        if (text.charCodeAt(i) === 10) starts.push(i + 1);
+      }
+      return starts;
+    }
+    function findInkAt(rawIdx, spans) {
+      if (rawIdx < 0 || !spans.length) return null;
+      let lo = 0;
+      let hi = spans.length - 1;
+      while (lo <= hi) {
+        const mid = lo + hi >> 1;
+        const s = spans[mid];
+        if (rawIdx < s.from) hi = mid - 1;
+        else if (rawIdx >= s.to) lo = mid + 1;
+        else return s.ink;
+      }
+      return null;
+    }
+    function isCharEquivalent(domCh, srcCh) {
+      if (domCh === srcCh) return true;
+      if ((domCh === "\u201C" || domCh === "\u201D") && srcCh === '"') return true;
+      if ((domCh === "\u2018" || domCh === "\u2019") && srcCh === "'") return true;
+      if ((domCh === "\u2014" || domCh === "\u2013") && srcCh === "-") return true;
+      if (domCh === "\u2026" && srcCh === ".") return true;
+      return false;
+    }
+    function buildVisibleSourceMap(fullText, secFrom, secTo) {
+      const chars = [];
+      const rawIndices = [];
+      let i = secFrom;
+      let lineStart = true;
+      let inFence = false;
+      while (i < secTo) {
+        const ch = fullText[i];
+        if (ch === "\r") {
+          i++;
+          continue;
+        }
+        if (ch === "\n") {
+          chars.push(" ");
+          rawIndices.push(-1);
+          i++;
+          lineStart = true;
+          continue;
+        }
+        if (lineStart) {
+          let lineEnd = fullText.indexOf("\n", i);
+          if (lineEnd === -1 || lineEnd > secTo) lineEnd = secTo;
+          let ws = i;
+          while (ws < lineEnd && (fullText[ws] === " " || fullText[ws] === "	")) ws++;
+          if (fullText.startsWith("```", ws) || fullText.startsWith("~~~", ws)) {
+            inFence = !inFence;
+            i = lineEnd;
+            continue;
+          }
+          if (inFence) {
+            i = lineEnd;
+            continue;
+          }
+          const lineSlice = fullText.slice(ws, lineEnd);
+          if (lineSlice.includes("-") && /^\|?[\s:\-|]+\|?\s*$/.test(lineSlice)) {
+            i = lineEnd;
+            continue;
+          }
+          let p = ws;
+          let consumed = false;
+          while (p < lineEnd && fullText[p] === ">") {
+            p++;
+            if (p < lineEnd && fullText[p] === " ") p++;
+            while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+            consumed = true;
+          }
+          if (consumed && fullText.startsWith("[!", p)) {
+            const closeB = fullText.indexOf("]", p + 2);
+            if (closeB !== -1 && closeB < lineEnd) {
+              p = closeB + 1;
+              if (p < lineEnd && (fullText[p] === "+" || fullText[p] === "-")) p++;
+              while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+            }
+          }
+          if (p < lineEnd && fullText[p] === "#") {
+            let h = p;
+            while (h < lineEnd && fullText[h] === "#" && h - p < 6) h++;
+            if (h < lineEnd && (fullText[h] === " " || fullText[h] === "	")) {
+              p = h + 1;
+              while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+              consumed = true;
+            }
+          }
+          if (p + 1 < lineEnd && (fullText[p] === "-" || fullText[p] === "*" || fullText[p] === "+") && (fullText[p + 1] === " " || fullText[p + 1] === "	")) {
+            p += 2;
+            while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+            if (p + 3 < lineEnd && fullText[p] === "[" && fullText[p + 2] === "]" && (fullText[p + 3] === " " || fullText[p + 3] === "	")) {
+              p += 4;
+              while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+            }
+            consumed = true;
+          } else if (p < lineEnd && fullText[p] >= "0" && fullText[p] <= "9") {
+            let d = p;
+            while (d < lineEnd && fullText[d] >= "0" && fullText[d] <= "9") d++;
+            if (d + 1 < lineEnd && (fullText[d] === "." || fullText[d] === ")") && (fullText[d + 1] === " " || fullText[d + 1] === "	")) {
+              p = d + 2;
+              while (p < lineEnd && (fullText[p] === " " || fullText[p] === "	")) p++;
+              consumed = true;
+            }
+          }
+          if (consumed) {
+            i = p;
+            lineStart = false;
+            continue;
+          }
+          if (ws > i) i = ws;
+          lineStart = false;
+          continue;
+        }
+        if (ch === "\\" && i + 1 < secTo && fullText[i + 1] !== "\n") {
+          chars.push(fullText[i + 1]);
+          rawIndices.push(i + 1);
+          i += 2;
+          continue;
+        }
+        if (ch === "`") {
+          let tickLen = 0;
+          while (i + tickLen < secTo && fullText[i + tickLen] === "`") tickLen++;
+          const closer = "`".repeat(tickLen);
+          const endIdx = fullText.indexOf(closer, i + tickLen);
+          if (endIdx !== -1 && endIdx < secTo) {
+            i = endIdx + tickLen;
+            continue;
+          }
+        }
+        if (ch === "$") {
+          if (fullText[i + 1] === "$") {
+            const endIdx = fullText.indexOf("$$", i + 2);
+            if (endIdx !== -1 && endIdx < secTo) {
+              i = endIdx + 2;
+              continue;
+            }
+          } else if (i + 1 < secTo && fullText[i + 1] !== " " && fullText[i + 1] !== "\n") {
+            const endIdx = fullText.indexOf("$", i + 1);
+            if (endIdx !== -1 && endIdx < secTo && fullText[endIdx - 1] !== " ") {
+              i = endIdx + 1;
+              continue;
+            }
+          }
+        }
+        if (ch === "<") {
+          if (fullText.startsWith("<!--", i)) {
+            const endIdx = fullText.indexOf("-->", i + 4);
+            if (endIdx !== -1 && endIdx < secTo) {
+              i = endIdx + 3;
+              continue;
+            }
+          } else {
+            const gt = fullText.indexOf(">", i + 1);
+            if (gt !== -1 && gt < secTo && gt - i < 160 && /^<\/?[a-zA-Z!]/.test(fullText.slice(i, gt + 1))) {
+              i = gt + 1;
+              continue;
+            }
+          }
+        }
+        if (ch === "%" && fullText[i + 1] === "%") {
+          const endIdx = fullText.indexOf("%%", i + 2);
+          if (endIdx !== -1 && endIdx < secTo) {
+            i = endIdx + 2;
+            continue;
+          }
+        }
+        if (ch === "!" && fullText.startsWith("![[", i)) {
+          const endIdx = fullText.indexOf("]]", i + 3);
+          if (endIdx !== -1 && endIdx < secTo) {
+            i = endIdx + 2;
+            continue;
+          }
+        }
+        if (ch === "[" && fullText[i + 1] === "[") {
+          const endIdx = fullText.indexOf("]]", i + 2);
+          if (endIdx !== -1 && endIdx < secTo) {
+            const pipeIdx = fullText.indexOf("|", i + 2);
+            const startText = pipeIdx !== -1 && pipeIdx < endIdx ? pipeIdx + 1 : i + 2;
+            for (let k = startText; k < endIdx; k++) {
+              chars.push(fullText[k]);
+              rawIndices.push(k);
+            }
+            i = endIdx + 2;
+            continue;
+          }
+        }
+        if (ch === "!" && fullText[i + 1] === "[") {
+          const closeB = fullText.indexOf("]", i + 2);
+          if (closeB !== -1 && closeB + 1 < secTo && fullText[closeB + 1] === "(") {
+            const closeP = fullText.indexOf(")", closeB + 2);
+            if (closeP !== -1 && closeP < secTo) {
+              i = closeP + 1;
+              continue;
+            }
+          }
+        }
+        if (ch === "[") {
+          const closeB = fullText.indexOf("]", i + 1);
+          if (closeB !== -1 && closeB + 1 < secTo && fullText[closeB + 1] === "(") {
+            const closeP = fullText.indexOf(")", closeB + 2);
+            if (closeP !== -1 && closeP < secTo) {
+              for (let k = i + 1; k < closeB; k++) {
+                const ic = fullText[k];
+                if (ic === "*" || ic === "_" || ic === "~" || ic === "=") continue;
+                chars.push(ic);
+                rawIndices.push(k);
+              }
+              i = closeP + 1;
+              continue;
+            }
+          }
+        }
+        if ((ch === "*" || ch === "_" || ch === "~" || ch === "=") && fullText[i + 1] === ch) {
+          i += 2;
+          continue;
+        }
+        if (ch === "*") {
+          i++;
+          continue;
+        }
+        if (ch === "_") {
+          const prevWord = i > secFrom && /[a-zA-Z0-9]/.test(fullText[i - 1]);
+          const nextWord = i + 1 < secTo && /[a-zA-Z0-9]/.test(fullText[i + 1]);
+          if (!(prevWord && nextWord)) {
+            i++;
+            continue;
+          }
+        }
+        chars.push(ch);
+        rawIndices.push(i);
+        i++;
+      }
+      return { chars: chars.join(""), rawIndices };
+    }
+    function collectPaintableTextNodes(el) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while (node = walker.nextNode()) {
+        if (!node.nodeValue || !node.nodeValue.length) continue;
+        if (node.parentElement && node.parentElement.closest(".tn-ink-mark, code, pre, mjx-container, .math, script, style")) {
+          continue;
+        }
+        nodes.push(node);
+      }
+      return nodes;
+    }
+    function replaceTextNodeWithSegments(tNode, val, segments) {
+      let hasInk = false;
+      for (const seg of segments) {
+        if (seg.ink) {
+          hasInk = true;
+          break;
+        }
+      }
+      if (!hasInk || !tNode.parentNode) return;
+      const frag = document.createDocumentFragment();
+      for (const seg of segments) {
+        const slice = val.slice(seg.start, seg.end);
+        if (!slice) continue;
+        if (seg.ink) {
+          const span = document.createElement("span");
+          span.className = "tn-ink-mark tn-ink-" + seg.ink;
+          span.textContent = slice;
+          frag.appendChild(span);
+        } else {
+          frag.appendChild(document.createTextNode(slice));
+        }
+      }
+      tNode.parentNode.replaceChild(frag, tNode);
+    }
+    function paintElementWithSourceMap(el, visibleMap, sectionSpans) {
+      const textNodes = collectPaintableTextNodes(el);
+      if (!textNodes.length) return;
+      const srcChars = visibleMap.chars;
+      const srcRaw = visibleMap.rawIndices;
+      const srcLen = srcChars.length;
+      let cursor = 0;
+      for (const tNode of textNodes) {
+        const val = tNode.nodeValue;
+        const len = val.length;
+        const inkAt = new Array(len).fill(null);
+        const matched = new Array(len).fill(false);
+        for (let i = 0; i < len; i++) {
+          const ch = val[i];
+          if (/\s/.test(ch)) {
+            while (cursor < srcLen && /\s/.test(srcChars[cursor])) cursor++;
+            continue;
+          }
+          while (cursor < srcLen && /\s/.test(srcChars[cursor])) cursor++;
+          if (cursor < srcLen && isCharEquivalent(ch, srcChars[cursor])) {
+            const rIdx = srcRaw[cursor];
+            inkAt[i] = findInkAt(rIdx, sectionSpans);
+            matched[i] = true;
+            cursor++;
+            continue;
+          }
+          const maxLook = Math.min(srcLen, cursor + 80);
+          let hit = -1;
+          for (let k = cursor + 1; k < maxLook; k++) {
+            if (isCharEquivalent(ch, srcChars[k])) {
+              hit = k;
+              break;
+            }
+          }
+          if (hit !== -1) {
+            const rIdx = srcRaw[hit];
+            inkAt[i] = findInkAt(rIdx, sectionSpans);
+            matched[i] = true;
+            cursor = hit + 1;
+          }
+        }
+        for (let i = 0; i < len; i++) {
+          if (matched[i]) continue;
+          let prevInk = null;
+          for (let p = i - 1; p >= 0 && i - p <= 4; p--) {
+            if (matched[p]) {
+              prevInk = inkAt[p];
+              break;
+            }
+          }
+          if (!prevInk) continue;
+          let nextInk = null;
+          for (let n = i + 1; n < len && n - i <= 4; n++) {
+            if (matched[n]) {
+              nextInk = inkAt[n];
+              break;
+            }
+          }
+          if (nextInk === prevInk) {
+            inkAt[i] = prevInk;
+          }
+        }
+        const segments = [];
+        let segStart = 0;
+        let segInk = inkAt[0];
+        for (let i = 1; i < len; i++) {
+          if (inkAt[i] !== segInk) {
+            segments.push({ start: segStart, end: i, ink: segInk });
+            segStart = i;
+            segInk = inkAt[i];
+          }
+        }
+        segments.push({ start: segStart, end: len, ink: segInk });
+        replaceTextNodeWithSegments(tNode, val, segments);
+      }
+    }
+    function paintElementFallback(el, entry) {
+      const targets = [];
+      for (const rec of entry.spans) {
+        const ink = rec && rec[2];
+        if (!INK_PRESETS2[ink] || ink === "default") continue;
+        for (const rawPiece of [rec[3], rec[4]]) {
+          if (typeof rawPiece !== "string" || !rawPiece.trim()) continue;
+          const lines = rawPiece.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          for (const seg of lines) targets.push({ ink, text: seg });
+        }
+      }
+      if (!targets.length) return;
+      targets.sort((a, b) => b.text.length - a.text.length);
+      const textNodes = collectPaintableTextNodes(el);
+      for (const tNode of textNodes) {
+        const val = tNode.nodeValue;
+        const inkAt = new Array(val.length).fill(null);
+        let anyMatch = false;
+        for (const t of targets) {
+          let pos = 0;
+          while (pos < val.length) {
+            const idx = val.indexOf(t.text, pos);
+            if (idx === -1) break;
+            let occupied = false;
+            for (let k = idx; k < idx + t.text.length; k++) {
+              if (inkAt[k] !== null) {
+                occupied = true;
+                break;
+              }
+            }
+            if (!occupied) {
+              for (let k = idx; k < idx + t.text.length; k++) inkAt[k] = t.ink;
+              anyMatch = true;
+            }
+            pos = idx + t.text.length;
+          }
+        }
+        if (!anyMatch) continue;
+        const segments = [];
+        let segStart = 0;
+        let segInk = inkAt[0];
+        for (let i = 1; i < val.length; i++) {
+          if (inkAt[i] !== segInk) {
+            segments.push({ start: segStart, end: i, ink: segInk });
+            segStart = i;
+            segInk = inkAt[i];
+          }
+        }
+        segments.push({ start: segStart, end: val.length, ink: segInk });
+        replaceTextNodeWithSegments(tNode, val, segments);
+      }
+    }
+    var TypewriterInkEngine2 = class {
+      constructor(plugin) {
+        this.plugin = plugin;
+        this.store = { version: 2, activeInk: "default", files: {} };
+        this.loaded = false;
+        this.dirty = false;
+        this.saveTimer = null;
+        this.lastUserInputAt = 0;
+        this.hydrateEffect = cmState ? cmState.StateEffect.define() : null;
+        this.inkField = null;
+        this.hydratedViews = /* @__PURE__ */ new WeakMap();
+        this.readingCache = /* @__PURE__ */ new Map();
+        this.lastRenderedReadingVer = /* @__PURE__ */ new Map();
+        this.previewSyncTimers = /* @__PURE__ */ new Map();
+        this.pendingDocs = /* @__PURE__ */ new Map();
+        this.lastWrittenJson = null;
+        this.lastBackupAt = 0;
+        this.injectStyle();
+      }
+      getStorePath() {
+        const configDir = this.plugin && this.plugin.app && this.plugin.app.vault && this.plugin.app.vault.configDir || ".obsidian";
+        return configDir.replace(/\/+$/, "") + "/typewriter-prelude-ink.json";
+      }
+      getBackupPath() {
+        return this.getStorePath() + ".bak";
+      }
+      getLegacyStorePath() {
+        const dir = this.plugin && this.plugin.manifest && this.plugin.manifest.dir || ".obsidian/plugins/obsidian-typewriter-prelude-main";
+        return dir.replace(/\/+$/, "") + "/ink-marks.json";
+      }
+      injectStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        const rules = [
+          ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,",
+          ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red *{color:#8c1d24!important;}",
+          ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,",
+          ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red *{color:#eb7c82!important;}",
+          ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,",
+          ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue *{color:#002fa7!important;}",
+          ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,",
+          ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue *{color:#6694ff!important;}",
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"]{--tn-active-ink:#8c1d24;}',
+          '.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink="victorian-red"]{--tn-active-ink:#eb7c82;}',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"]{--tn-active-ink:#002fa7;}',
+          '.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink="klein-blue"]{--tn-active-ink:#6694ff;}',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-content,',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-content{caret-color:var(--tn-active-ink)!important;}',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor,',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-dropCursor,',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor,',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-dropCursor{border-left-color:var(--tn-active-ink)!important;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--tn-active-ink) 48%,transparent))!important;}',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor::after,',
+          '.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor::after{background:var(--tn-active-ink)!important;box-shadow:0 0 2px color-mix(in srgb,var(--tn-active-ink) 52%,transparent)!important;}'
+        ];
+        style.textContent = rules.join("");
+        document.head.appendChild(style);
+      }
+      isMachineSupported(style) {
+        const curStyle = style || this.plugin && this.plugin.settings && this.plugin.settings.machineStyle || "classic";
+        return SUPPORTED_INK_MACHINES.has(curStyle);
+      }
+      getConfiguredInk() {
+        const cur = this.store && this.store.activeInk;
+        return INK_PRESETS2[cur] ? cur : "default";
+      }
+      getCurrent() {
+        if (!this.isMachineSupported()) return "default";
+        return this.getConfiguredInk();
+      }
+      onMachineStyleChange() {
+        this.syncCaretDom();
+        for (const st of this.plugin.stages.values()) {
+          if (st && !st.destroyed) st.renderRail();
+        }
+        if (this.plugin.settingTab && this.plugin.settingTab.containerEl && this.plugin.settingTab.containerEl.isConnected) {
+          this.plugin.settingTab.display();
+        }
+      }
+      getPreset(id) {
+        return INK_PRESETS2[id || this.getCurrent()] || INK_PRESETS2.default;
+      }
+      markUserInput() {
+        this.lastUserInputAt = Date.now();
+      }
+      async setInk(nextId, { showNotice = false, save = true } = {}) {
+        const valid = INK_PRESETS2[nextId] ? nextId : "default";
+        this.store.activeInk = valid;
+        this.syncCaretDom();
+        for (const st of this.plugin.stages.values()) {
+          if (st && !st.destroyed) st.renderRail();
+        }
+        if (save) {
+          this.dirty = true;
+          await this.flushStore();
+        }
+        if (showNotice) {
+          new Notice2("\u58A8\u6C34\u5207\u6362\uFF1A" + this.getPreset(valid).name);
+        }
+        if (this.plugin.settingTab && this.plugin.settingTab.containerEl && this.plugin.settingTab.containerEl.isConnected) {
+          this.plugin.settingTab.display();
+        }
+        return valid;
+      }
+      async cycle({ showNotice = true } = {}) {
+        if (!this.isMachineSupported()) return "default";
+        const cur = this.getConfiguredInk();
+        const next = INK_ORDER[(INK_ORDER.indexOf(cur) + 1) % INK_ORDER.length];
+        return this.setInk(next, { showNotice, save: true });
+      }
+      syncCaretDom() {
+        const cur = this.getCurrent();
+        document.querySelectorAll(".tn-nocturne-active").forEach((el) => {
+          el.dataset.ink = cur;
+        });
+      }
+      async loadStore() {
+        const legacyInk = this.plugin && this.plugin.settings && INK_PRESETS2[this.plugin.settings.inkColor] ? this.plugin.settings.inkColor : "default";
+        let migrated = false;
+        try {
+          const adapter = this.plugin.app.vault.adapter;
+          const filePath = this.getStorePath();
+          const backupPath = this.getBackupPath();
+          const mainExists = await adapter.exists(filePath);
+          let parsed = null;
+          let usedBackup = false;
+          for (const candidate of [filePath, backupPath]) {
+            try {
+              if (!await adapter.exists(candidate)) continue;
+              const raw = await adapter.read(candidate);
+              const data = JSON.parse(raw);
+              if (data && typeof data.files === "object" && data.files) {
+                parsed = data;
+                usedBackup = candidate === backupPath;
+                break;
+              }
+            } catch (err) {
+              console.warn("Typewriter Prelude: failed to read ink store " + candidate, err);
+            }
+          }
+          if (parsed) {
+            const files = parsed.files;
+            const activeInk = INK_PRESETS2[parsed.activeInk] ? parsed.activeInk : legacyInk;
+            this.store = { version: 2, activeInk, files };
+            this.lastWrittenJson = JSON.stringify(this.store);
+            if (usedBackup) {
+              this.dirty = true;
+              await this.flushStore();
+            }
+          } else if (!mainExists) {
+            const legacyPath = this.getLegacyStorePath();
+            let files = {};
+            if (await adapter.exists(legacyPath)) {
+              try {
+                const raw = await adapter.read(legacyPath);
+                const data = JSON.parse(raw);
+                if (data && typeof data.files === "object" && data.files) {
+                  files = data.files;
+                  migrated = true;
+                }
+              } catch (err) {
+                console.warn("Typewriter Prelude: failed to read legacy ink-marks.json.", err);
+              }
+            }
+            if (legacyInk !== "default") migrated = true;
+            this.store = { version: 2, activeInk: legacyInk, files };
+            this.lastWrittenJson = null;
+            if (migrated) {
+              this.dirty = true;
+              await this.flushStore();
+            }
+          } else {
+            this.store = { version: 2, activeInk: legacyInk, files: {} };
+            this.lastWrittenJson = null;
+          }
+        } catch (err) {
+          console.warn("Typewriter Prelude: failed to load typewriter-prelude-ink.json.", err);
+        }
+        this.loaded = true;
+        this.readingCache.clear();
+        this.syncCaretDom();
+        this.hydrateAllOpenLeaves();
+      }
+      scheduleSave() {
+        this.dirty = true;
+        if (this.saveTimer) clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(() => {
+          this.saveTimer = null;
+          this.flushStore();
+        }, 600);
+      }
+      applyPendingDocMeta() {
+        if (!this.pendingDocs.size) return;
+        for (const [filePath, doc] of this.pendingDocs) {
+          try {
+            const entry = this.store.files[filePath];
+            if (entry && doc) {
+              entry.docLen = doc.length;
+              entry.docHash = hashText(doc.toString());
+            }
+          } catch (_) {
+          }
+        }
+        this.pendingDocs.clear();
+      }
+      async flushStore() {
+        if (!this.dirty && !this.pendingDocs.size) return;
+        if (this.saveTimer) {
+          clearTimeout(this.saveTimer);
+          this.saveTimer = null;
+        }
+        this.dirty = false;
+        this.applyPendingDocMeta();
+        const filePath = this.getStorePath();
+        const backupPath = this.getBackupPath();
+        const tmpPath = filePath + ".tmp";
+        try {
+          const json = JSON.stringify(this.store);
+          const adapter = this.plugin.app.vault.adapter;
+          const now = Date.now();
+          if (this.lastWrittenJson && this.lastWrittenJson !== json && now - this.lastBackupAt >= BACKUP_INTERVAL_MS) {
+            try {
+              await adapter.write(backupPath, this.lastWrittenJson);
+              this.lastBackupAt = now;
+            } catch (_) {
+            }
+          }
+          await adapter.write(tmpPath, json);
+          try {
+            await adapter.rename(tmpPath, filePath);
+          } catch (_) {
+            await adapter.write(filePath, json);
+            try {
+              await adapter.remove(tmpPath);
+            } catch (_2) {
+            }
+          }
+          this.lastWrittenJson = json;
+        } catch (err) {
+          console.warn("Typewriter Prelude: failed to save ink-marks.json.", err);
+        }
+      }
+      recordSpansForFile(filePath, spans, doc) {
+        if (!filePath) return;
+        this.readingCache.delete(filePath);
+        if (!spans || !spans.length) {
+          const prev = this.store.files[filePath];
+          if (prev) {
+            const docLen = doc && typeof doc.length === "number" ? doc.length : 0;
+            if (docLen > 0) {
+              this.store.files[filePath] = { updatedAt: Date.now(), spans: [] };
+              this.pendingDocs.set(filePath, doc);
+            } else {
+              delete this.store.files[filePath];
+              this.pendingDocs.delete(filePath);
+            }
+            this.scheduleSave();
+          }
+          return;
+        }
+        const serialized = [];
+        for (const s of spans) {
+          const spanLen = s.to - s.from;
+          const head = doc.sliceString(s.from, s.from + Math.min(spanLen, ANCHOR_LEN));
+          const tail = spanLen > ANCHOR_LEN ? doc.sliceString(s.to - ANCHOR_LEN, s.to) : "";
+          const ctxBefore = doc.sliceString(Math.max(0, s.from - ANCHOR_LEN), s.from);
+          const ctxAfter = doc.sliceString(s.to, Math.min(doc.length, s.to + ANCHOR_LEN));
+          serialized.push([s.from, s.to, s.ink, head, tail, ctxBefore, ctxAfter]);
+        }
+        this.store.files[filePath] = {
+          updatedAt: Date.now(),
+          docLen: doc.length,
+          spans: serialized
+        };
+        this.pendingDocs.set(filePath, doc);
+        this.scheduleSave();
+      }
+      onFileRename(file, oldPath) {
+        if (!oldPath || !file || !file.path) return;
+        this.readingCache.delete(oldPath);
+        this.lastRenderedReadingVer.delete(oldPath);
+        if (this.pendingDocs.has(oldPath)) {
+          this.pendingDocs.set(file.path, this.pendingDocs.get(oldPath));
+          this.pendingDocs.delete(oldPath);
+        }
+        if (this.store.files[oldPath]) {
+          this.store.files[file.path] = this.store.files[oldPath];
+          delete this.store.files[oldPath];
+          this.scheduleSave();
+        }
+      }
+      onFileDelete(file) {
+        if (!file || !file.path) return;
+        this.readingCache.delete(file.path);
+        this.lastRenderedReadingVer.delete(file.path);
+        this.pendingDocs.delete(file.path);
+        if (this.store.files[file.path]) {
+          delete this.store.files[file.path];
+          this.scheduleSave();
+        }
+      }
+      findLeafForCM(cm) {
+        const leaves = this.plugin.getMarkdownLeaves();
+        for (const leaf of leaves) {
+          if (this.plugin.getCM(leaf.view) === cm) return leaf;
+        }
+        return null;
+      }
+      resolveFilePathForCM(cm) {
+        const leaf = this.findLeafForCM(cm);
+        if (leaf && leaf.view && leaf.view.file) return leaf.view.file.path;
+        const active = this.plugin.getActiveView();
+        if (active && this.plugin.getCM(active) === cm && active.file) return active.file.path;
+        return null;
+      }
+      classifyTransaction(tr) {
+        if (!this.plugin.settings || !this.plugin.settings.enabled) return "mapOnly";
+        if (cmState && cmState.Transaction && tr.annotation(cmState.Transaction.remote)) return "mapOnly";
+        if (tr.isUserEvent("undo") || tr.isUserEvent("redo")) return "mapOnly";
+        const current = this.getCurrent();
+        if (tr.isUserEvent("input")) return current === "default" ? "none" : "active";
+        const recentKey = Date.now() - this.lastUserInputAt < 900 || !!this.plugin.isComposingText;
+        if (recentKey) {
+          let insertedTotal = 0;
+          let insertedText = "";
+          let pureInsertion = true;
+          tr.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
+            if (toB > fromB) {
+              insertedTotal += toB - fromB;
+              insertedText += inserted.toString();
+            }
+            if (toA > fromA) pureInsertion = false;
+          });
+          if (pureInsertion && insertedTotal > 0 && insertedTotal <= 64 && !/^\s+$/.test(insertedText)) {
+            return current === "default" ? "none" : "active";
+          }
+        }
+        return "inherit";
+      }
+      createEditorExtension() {
+        if (!cmState || !cmView || !this.hydrateEffect) return [];
+        const engine = this;
+        const hydrateEffect = this.hydrateEffect;
+        const field = cmState.StateField.define({
+          create() {
+            return {
+              spans: [],
+              decorations: cmView.Decoration.none
+            };
+          },
+          update(value, tr) {
+            for (const e of tr.effects) {
+              if (e.is(hydrateEffect)) {
+                const spans = normalizeSpans(e.value || [], tr.newDoc.length);
+                return {
+                  spans,
+                  decorations: buildDecorations(spans, tr.newDoc.length) || cmView.Decoration.none
+                };
+              }
+            }
+            if (!tr.docChanged) return value;
+            const activeInk = engine.getCurrent();
+            const mode = engine.classifyTransaction(tr);
+            const nextSpans = mapAndUpdateSpans(value.spans, tr, activeInk, mode);
+            return {
+              spans: nextSpans,
+              decorations: buildDecorations(nextSpans, tr.newDoc.length) || cmView.Decoration.none
+            };
+          },
+          provide: (f) => cmView.EditorView.decorations.from(f, (v) => v.decorations)
+        });
+        this.inkField = field;
+        const syncPlugin = cmView.ViewPlugin.fromClass(
+          class {
+            constructor(view) {
+              queueMicrotask(() => engine.hydrateCMView(view));
+            }
+            update(update) {
+              if (!update.docChanged) return;
+              const hasHydrate = update.transactions.some(
+                (t) => t.effects.some((e) => e.is(hydrateEffect))
+              );
+              if (hasHydrate) return;
+              if (!engine.loaded) return;
+              const filePath = engine.resolveFilePathForCM(update.view);
+              if (!filePath) return;
+              if (engine.hydratedViews.get(update.view) !== filePath) {
+                engine.hydrateCMView(update.view, filePath);
+                return;
+              }
+              const stateVal = update.state.field(field, false);
+              if (!stateVal) return;
+              engine.recordSpansForFile(filePath, stateVal.spans, update.state.doc);
+            }
+          }
+        );
+        return [field, syncPlugin];
+      }
+      hydrateCMView(cm, explicitPath) {
+        if (!this.loaded || !cm || !this.hydrateEffect || !this.inkField) return;
+        if (!cm.state || cm.state.field(this.inkField, false) === void 0) return;
+        const filePath = explicitPath || this.resolveFilePathForCM(cm);
+        if (!filePath) return;
+        if (this.hydratedViews.get(cm) === filePath) return;
+        this.hydratedViews.set(cm, filePath);
+        const entry = this.store.files[filePath];
+        const docText = cm.state.doc.toString();
+        const hadSpans = !!(entry && Array.isArray(entry.spans) && entry.spans.length);
+        const spans = hadSpans ? resolvePersistedSpans(entry.spans, docText, entry.docLen, entry.docHash) : [];
+        if (hadSpans && !spans.length) return;
+        try {
+          cm.dispatch({ effects: this.hydrateEffect.of(spans) });
+        } catch (_) {
+        }
+      }
+      // 手动修复：合并当前存储与上一代备份中能定位到的墨水，并立即刷新编辑器
+      async repairFile(filePath, cm) {
+        if (!filePath || !cm || !cm.state || !this.inkField) return 0;
+        const docText = cm.state.doc.toString();
+        const current = this.store.files[filePath];
+        const currentSpans = current && Array.isArray(current.spans) ? resolvePersistedSpans(current.spans, docText, current.docLen, current.docHash) : [];
+        let backupSpans = [];
+        try {
+          const adapter = this.plugin.app.vault.adapter;
+          const backupPath = this.getBackupPath();
+          if (await adapter.exists(backupPath)) {
+            const data = JSON.parse(await adapter.read(backupPath));
+            const backupEntry = data && data.files && data.files[filePath];
+            if (backupEntry && Array.isArray(backupEntry.spans)) {
+              backupSpans = resolvePersistedSpans(
+                backupEntry.spans,
+                docText,
+                backupEntry.docLen,
+                backupEntry.docHash
+              );
+            }
+          }
+        } catch (_) {
+        }
+        const merged = normalizeSpans([...currentSpans, ...backupSpans], docText.length);
+        if (!merged.length) return 0;
+        this.recordSpansForFile(filePath, merged, cm.state.doc);
+        await this.flushStore();
+        if (cm.state.field(this.inkField, false) !== void 0) {
+          try {
+            cm.dispatch({ effects: this.hydrateEffect.of(merged) });
+          } catch (_) {
+          }
+        }
+        return merged.length;
+      }
+      schedulePreviewSync(leaf, filePath) {
+        if (!this.loaded || !leaf || !filePath) return;
+        const prevTimer = this.previewSyncTimers.get(leaf);
+        if (prevTimer) clearTimeout(prevTimer);
+        const timer = setTimeout(() => {
+          this.previewSyncTimers.delete(leaf);
+          if (!leaf.view || !(leaf.view instanceof MarkdownView2)) return;
+          if (typeof leaf.view.getMode !== "function" || leaf.view.getMode() !== "preview") return;
+          const curPath = leaf.view.file && leaf.view.file.path;
+          if (curPath !== filePath) return;
+          const entry = this.store.files[filePath];
+          const targetVer = entry ? entry.updatedAt || 1 : 0;
+          if (this.lastRenderedReadingVer.get(filePath) === targetVer) return;
+          const previewEl = leaf.view.containerEl && leaf.view.containerEl.querySelector(".markdown-preview-view");
+          const hasExistingMarks = !!(previewEl && previewEl.querySelector(".tn-ink-mark"));
+          const hasTargetSpans = !!(entry && Array.isArray(entry.spans) && entry.spans.length > 0);
+          if (!hasTargetSpans && !hasExistingMarks) {
+            this.lastRenderedReadingVer.set(filePath, targetVer);
+            return;
+          }
+          this.lastRenderedReadingVer.set(filePath, targetVer);
+          if (leaf.view.previewMode && typeof leaf.view.previewMode.rerender === "function") {
+            try {
+              leaf.view.previewMode.rerender(true);
+            } catch (_) {
+            }
+          }
+        }, 80);
+        this.previewSyncTimers.set(leaf, timer);
+      }
+      syncView(leaf) {
+        if (!leaf || !leaf.view || !(leaf.view instanceof MarkdownView2)) return;
+        const filePath = leaf.view.file && leaf.view.file.path;
+        if (!filePath) return;
+        const isPreview = typeof leaf.view.getMode === "function" && leaf.view.getMode() === "preview";
+        if (isPreview) {
+          this.schedulePreviewSync(leaf, filePath);
+          return;
+        }
+        const cm = this.plugin.getCM(leaf.view);
+        if (cm) {
+          this.hydrateCMView(cm, filePath);
+        }
+      }
+      hydrateAllOpenLeaves() {
+        for (const leaf of this.plugin.getMarkdownLeaves()) {
+          this.syncView(leaf);
+        }
+      }
+      getReadingContext(sourcePath, fullText, entry) {
+        const updatedAt = entry.updatedAt || 0;
+        const cached = this.readingCache.get(sourcePath);
+        if (cached && cached.updatedAt === updatedAt && cached.text === fullText) {
+          return cached;
+        }
+        const next = {
+          updatedAt,
+          text: fullText,
+          lineStarts: computeLineStarts(fullText),
+          spans: resolvePersistedSpans(entry.spans, fullText, entry.docLen, entry.docHash)
+        };
+        this.readingCache.set(sourcePath, next);
+        return next;
+      }
+      // Precision reading-mode restoration via section offsets + Markdown visible-stream alignment
+      applyReadingMarks(el, ctx) {
+        if (!this.loaded || !el || !ctx || !ctx.sourcePath) return;
+        const sourcePath = ctx.sourcePath;
+        const entry = this.store.files[sourcePath];
+        this.lastRenderedReadingVer.set(sourcePath, entry ? entry.updatedAt || 1 : 0);
+        if (!entry || !Array.isArray(entry.spans) || !entry.spans.length) return;
+        const info = typeof ctx.getSectionInfo === "function" ? ctx.getSectionInfo(el) : null;
+        if (!info || typeof info.text !== "string") {
+          paintElementFallback(el, entry);
+          return;
+        }
+        const fullText = info.text;
+        const rctx = this.getReadingContext(sourcePath, fullText, entry);
+        if (!rctx.spans.length) return;
+        const starts = rctx.lineStarts;
+        const lineStart = Math.max(0, Math.min(starts.length - 1, info.lineStart));
+        const lineEnd = Math.max(lineStart, Math.min(starts.length - 1, info.lineEnd));
+        const secFrom = starts[lineStart];
+        const secTo = lineEnd + 1 < starts.length ? starts[lineEnd + 1] : fullText.length;
+        if (secTo <= secFrom) return;
+        const sectionSpans = [];
+        for (const s of rctx.spans) {
+          if (s.to <= secFrom) continue;
+          if (s.from >= secTo) break;
+          const cf = Math.max(secFrom, s.from);
+          const ct = Math.min(secTo, s.to);
+          if (ct > cf) sectionSpans.push({ from: cf, to: ct, ink: s.ink });
+        }
+        if (!sectionSpans.length) return;
+        const visibleMap = buildVisibleSourceMap(fullText, secFrom, secTo);
+        if (!visibleMap.chars.length) return;
+        paintElementWithSourceMap(el, visibleMap, sectionSpans);
+      }
+      destroy() {
+        if (this.saveTimer) {
+          clearTimeout(this.saveTimer);
+          this.saveTimer = null;
+        }
+        for (const timer of this.previewSyncTimers.values()) {
+          clearTimeout(timer);
+        }
+        this.previewSyncTimers.clear();
+        this.readingCache.clear();
+        this.lastRenderedReadingVer.clear();
+        if (this.dirty || this.pendingDocs.size) {
+          this.flushStore();
+        }
+        const styleEl = document.getElementById(STYLE_ID);
+        if (styleEl) styleEl.remove();
+        document.querySelectorAll(".tn-nocturne-active").forEach((el) => {
+          delete el.dataset.ink;
+        });
+      }
+    };
+    module2.exports = { TypewriterInkEngine: TypewriterInkEngine2, INK_PRESETS: INK_PRESETS2, INK_ORDER, SUPPORTED_INK_MACHINES };
   }
 });
 
@@ -28341,6 +32274,523 @@ var require_light_controller = __commonJS({
   }
 });
 
+// src/i18n.js
+var require_i18n = __commonJS({
+  "src/i18n.js"(exports2, module2) {
+    "use strict";
+    var DICT = {
+      zh: {
+        "brand.tagline": "\u201C\u6211\u5728\u706F\u4E0B\u5199\u5B57\uFF0C\u5149\u5728\u7EB8\u4E0A\u547C\u5438\u3002\u201D",
+        "badge.beta": "Beta",
+        "section.paper": "\u7EB8\u5F20\u3001\u58A8\u6C34\u4E0E\u6EE4\u955C",
+        "section.paperHint": "\u7EB8\u5F20\u6750\u8D28\u3001\u58A8\u6C34\u989C\u8272\u4E0E\u7EB8\u9762\u6EE4\u955C",
+        "section.machine": "\u6253\u5B57\u673A\u6A21\u578B\u4E0E\u6392\u7248",
+        "section.machineHint": "\u673A\u578B\u98CE\u683C\u3001\u6A21\u578B\u6E32\u67D3\u3001\u5149\u6807\u4E0E\u51FA\u7EB8",
+        "section.lighting": "\u706F\u5149\u4E0E\u6C1B\u56F4",
+        "section.lightingHint": "\u53F0\u706F\u5149\u6E90\u3001\u4EAE\u5EA6\u3001\u706F\u6548\u7EC4\u4E0E\u6D6E\u5C18",
+        "section.audio": "\u673A\u68B0\u97F3\u6548\u4E0E\u7535\u62A5",
+        "section.audioHint": "\u673A\u68B0\u97F3\u8272\u3001\u97F3\u91CF\u3001\u8FB9\u94C3\u4E0E\u7535\u62A5\u7801\u901F",
+        "section.motion": "\u52A8\u6548\u4E0E\u5FAE\u8C03",
+        "section.motionHint": "\u5B57\u67B6\u6643\u52A8\u3001\u6307\u793A\u706F\u547C\u5438\u4E0E\u51CF\u5C11\u52A8\u753B",
+        "section.beta": "\u5B9E\u9A8C\u6027\u529F\u80FD",
+        "section.betaHint": "\u5267\u9662\u5E55\u5E03\u4E0E\u80E1\u6843\u6728\u684C\u9762\uFF08\u6682\u672A\u5F00\u653E\uFF09",
+        "section.commands": "\u4EA4\u4E92\u547D\u4EE4\u4E0E\u5FEB\u6377\u952E",
+        "section.commandsHint": "\u67E5\u770B\u53EF\u5728\u5FEB\u6377\u952E\u4E2D\u7ED1\u5B9A\u7684\u63D2\u4EF6\u547D\u4EE4",
+        "setting.enabled.name": "\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883",
+        "setting.enabled.desc": "\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5149\u6807\u4E0B\u65B9\u7684\u673A\u68B0\u6ED1\u8F68\u548C\u52A8\u6001\u706F\u5149\u3002",
+        "setting.uiLanguage.name": "\u754C\u9762\u8BED\u8A00",
+        "setting.uiLanguage.desc": "\u5207\u6362\u8BBE\u7F6E\u9762\u677F\u3001\u72B6\u6001\u680F\u4E0E\u63D0\u793A\u4FE1\u606F\u7684\u663E\u793A\u8BED\u8A00\u3002",
+        "setting.paper.name": "\u7EB8\u5F20\u6750\u8D28",
+        "setting.paper.desc": "\u7F8A\u76AE\u7EB8\u4E3A\u9ED8\u8BA4\u6696\u8272\u7EB8\u9762\uFF1B\u5176\u4ED6\u6750\u8D28\u4FDD\u7559\u5404\u81EA\u7684\u9897\u7C92\u3001\u7EA4\u7EF4\u3001\u6761\u7EB9\u4E0E\u7EC7\u7EB9\u3002",
+        "setting.ink.name": "\u58A8\u6C34\u989C\u8272",
+        "setting.ink.desc": "\u5207\u6362\u540E\u4EC5\u5BF9\u65B0\u8F93\u5165\u7684\u6587\u5B57\u52A8\u6001\u7740\u8272\uFF08\u4E0D\u6539\u5199\u65E7\u5B57\uFF0C\u4E14\u5149\u6807\u540C\u6B65\u53D8\u8272\uFF09\u3002\u8D6B\u5C14\u58A8\u65AF 3000 \u70B9\u53F3\u80A9\u62E8\u6746\u3001\u535A\u6717\u65CB\u8F6C\u6B63\u9762\u65CB\u94AE\u3001\u7ECF\u5178\u673A\u578B\u70B9\u53F3\u4FA7\u62E8\u6746\u5747\u53EF\u5207\u6362\uFF1B\u4E5F\u53EF\u5728\u8BBE\u7F6E\u6216\u547D\u4EE4\u9762\u677F\u4E2D\u5207\u6362\u3002",
+        "setting.filterStyle.name": "\u7EB8\u9762\u6EE4\u955C",
+        "setting.filterStyle.desc": "\u7EAF\u51C0\u4FDD\u7559\u4E2D\u6027\u6696\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u4E3A\u7EB8\u9762\u52A0\u5165\u51B7\u84DD\u66AE\u8272\u3002\u6EE4\u955C\u53EA\u4F5C\u7528\u4E8E\u7EB8\u9762\uFF0C\u4E0D\u538B\u6697\u6253\u5B57\u673A\u6A21\u578B\u3002",
+        "setting.filterStrength.name": "\u6EE4\u955C\u5F3A\u5EA6",
+        "setting.filterStrength.desc": "\u8C03\u6574\u5F00\u706F\u6A21\u5F0F\uFF08\u53CA\u540C\u6B65\u5F00\u542F\u65F6\uFF09\u6240\u9009\u7EB8\u9762\u6EE4\u955C\u7684\u660E\u6697\u4E0E\u8272\u8C03\u5E45\u5EA6\uFF0C\u53EF\u8FB9\u62D6\u52A8\u8FB9\u9884\u89C8\u3002",
+        "setting.syncFilterWithLamp.name": "\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C",
+        "setting.syncFilterWithLamp.desc": "\u5F00\u542F\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u6CBF\u7528\u4E0A\u65B9\u201C\u6EE4\u955C\u5F3A\u5EA6\u201D\uFF1B\u5173\u95ED\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u7684\u9634\u5F71\u6EE4\u955C\u7531\u4E0B\u65B9\u6ED1\u52A8\u6761\u72EC\u7ACB\u8C03\u63A7\u3002",
+        "setting.lampOffFilterStrength.name": "\u5173\u706F\u9634\u5F71\u6EE4\u955C\u5F3A\u5EA6",
+        "setting.lampOffFilterStrength.desc": "\u4EC5\u5728\u5173\u95ED\u201C\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C\u201D\u65F6\u751F\u6548\uFF0C\u72EC\u7ACB\u8C03\u8282\u5173\u706F\u6A21\u5F0F\u4E0B\u7684\u7EB8\u9762\u9634\u5F71\u4E0E\u6EE4\u955C\u5E45\u5EA6\u3002",
+        "setting.machineStyle.name": "\u6253\u5B57\u673A\u6837\u5F0F",
+        "setting.machineStyle.desc": "\u5207\u6362\u5E95\u90E8 3D \u6253\u5B57\u673A\u6A21\u578B\u9020\u578B\u4E0E\u6750\u8D28\u98CE\u683C\u3002",
+        "setting.renderMachine.name": "\u6253\u5B57\u673A\u6A21\u578B\u4E0E\u5BFC\u8F68\u6E32\u67D3",
+        "setting.renderMachine.desc": "\u5F00\u542F\u65F6\u6E32\u67D3\u5E95\u90E8 3D \u6253\u5B57\u673A\u6A21\u578B\u4E0E\u673A\u68B0\u6ED1\u8F68\uFF1B\u5173\u95ED\u540E\u5168\u90E8\u9690\u85CF\u5E76\u91CA\u653E\u663E\u5B58\uFF0C\u7EB8\u5F20\u76F4\u63A5\u5EF6\u5C55\u81F3\u5E95\u90E8\u3002",
+        "setting.printheadStyle.name": "\u6253\u5B57\u9488\u5934\u96F6\u4EF6",
+        "setting.printheadStyle.desc": "\u5207\u6362\u535A\u6717\u6253\u5B57\u673A\u7684 3D \u51FB\u6253\u9488\u5934\u96F6\u4EF6\uFF0C\u652F\u6301\u5B9E\u65F6\u70ED\u63D2\u62D4\u66F4\u6362\u3002",
+        "setting.cursorPosition.name": "\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6",
+        "setting.cursorPosition.desc": "\u8C03\u8282\u5149\u6807\u9AD8\u5EA6\uFF1B\u9ED8\u8BA4\u8D34\u8FD1\u7EB8\u9762\u6253\u5B57\u7EBF\uFF0C\u4E14\u4E0D\u4F1A\u8FDB\u5165\u673A\u5668\u906E\u6321\u533A\u3002",
+        "setting.physicalPaperFeed.name": "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F",
+        "setting.physicalPaperFeed.desc": "\u7F16\u8F91\u89C6\u56FE\u4E0B\u6A21\u62DF\u6253\u5B57\u673A\u4ECE\u6EDA\u7B52\u5411\u4E0A\u51FA\u7EB8\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0E\u7EB8\u9762\u7EB9\u7406\u968F\u6EDA\u52A8\u540C\u6B65\u4E0A\u79FB\uFF0C\u5E76\u81EA\u52A8\u8865\u9F50\u5E95\u90E8\u9632\u906E\u6321\u7559\u767D\u3002",
+        "setting.deferEditWakeUntilClick.name": "\u9605\u8BFB\u5207\u7F16\u8F91\u5EF6\u8FDF\u5524\u9192",
+        "setting.deferEditWakeUntilClick.desc": "\u4ECE\u9605\u8BFB\u89C6\u56FE\u5207\u56DE\u7F16\u8F91\u89C6\u56FE\u65F6\uFF0C\u6682\u4E0D\u5B9A\u4F4D\u65E7\u5149\u6807\u4E14\u4E0D\u64AD\u653E\u6253\u5B57\u673A\u5165\u573A\u52A8\u753B\uFF0C\u7B49\u5F85\u9F20\u6807\u70B9\u51FB\u7F16\u8F91\u533A\u91CD\u65B0\u63D2\u5165\u5149\u6807\u540E\u518D\u54CD\u5E94\u3002",
+        "setting.paperBackdrop.name": "\u9876\u90E8\u7559\u767D\u80CC\u666F",
+        "setting.paperBackdrop.desc": "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F\u4E0B\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0A\u65B9\u9732\u51FA\u7684\u52A8\u6001\u573A\u666F\u80CC\u666F\uFF08\u7EB8\u5F20\u4E0A\u5347\u65F6\u81EA\u7136\u906E\u6321\uFF0C\u6EE1\u5C4F\u81EA\u52A8\u4F11\u7720\uFF09\uFF1B\u4E0E\u5267\u9662\u5E55\u5E03/\u684C\u9762\u76F8\u4E92\u72EC\u7ACB\u3002",
+        "setting.lighting.name": "\u590D\u53E4\u53F0\u706F\u4E0E\u7EB8\u9762\u5149\u7167",
+        "setting.lighting.desc": "\u5F00\u542F\u968F\u5149\u6807\u6216\u9F20\u6807\u79FB\u52A8\u7684\u805A\u5149\u675F\u3001\u7EB8\u9762\u6E10\u6655\u53CA\u6ED1\u8F68\u5C40\u90E8\u9AD8\u5149\u3002",
+        "setting.lightSource.name": "\u706F\u5149\u6A21\u5F0F",
+        "setting.lightSource.desc": "\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u7EDF\u4E00\u8C03\u63A7\uFF08\u9605\u8BFB\u89C6\u56FE\u4E0B\u6587\u5B57\u805A\u7126\u81EA\u52A8\u7ED1\u5B9A\u9F20\u6807\u6307\u9488\uFF09\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002",
+        "setting.lightIntensity.name": "\u706F\u5149\u4EAE\u5EA6",
+        "setting.lightIntensity.desc": "\u5168\u5C40\u7EDF\u4E00\u8C03\u63A7\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u4E0B\u6240\u6709\u706F\u5149\u6A21\u5F0F\u7684\u4EAE\u5EA6\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002",
+        "setting.braunLightSet.name": "\u914D\u5957\u706F\u6548\u7EC4",
+        "setting.braunLightSet.desc": "\u9009\u62E9\u4E09\u8272\u6309\u952E\u4E0E\u706F\u5149\u6548\u679C\u914D\u5957\u7684\u706F\u6548\u7EC4\uFF08\u81EA\u52A8\u6A21\u5F0F\uFF1A\u539F\u7248\u9ED8\u8BA4\u7ECF\u5178\u706F\u7EC4\uFF0C\u535A\u6717\u9ED8\u8BA4\u535A\u6717\u706F\u7EC4\uFF09\u3002",
+        "setting.room.name": "\u706F\u5149\u6548\u679C",
+        "setting.room.desc": "\u51B3\u5B9A\u7EB8\u9762\u5149\u8272\u548C\u91D1\u5C5E\u6ED1\u8F68\u8272\u8C03\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002",
+        "setting.dust.name": "\u6D6E\u5C18\u7C92\u5B50",
+        "setting.dust.desc": "\u5728\u5149\u675F\u4E2D\u663E\u793A\u8F7B\u5FAE\u6F02\u6D6E\u7684\u5C18\u57C3\u3002",
+        "setting.sound.name": "\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+        "setting.sound.desc": "\u79BB\u7EBF\u5408\u6210\u952E\u6746\u6572\u51FB\u3001\u6EDA\u7B52\u56DE\u8F66\u3001\u64D2\u7EB5\u673A\u6784\u3001\u8FB9\u94C3\u548C\u706F\u5149\u5F00\u5173\u58F0\u3002",
+        "setting.voice.name": "\u6253\u5B57\u673A\u97F3\u8272",
+        "setting.voice.desc": "\u9009\u62E9\u673A\u68B0\u3001\u535A\u6717\u3001\u8D6B\u5C14\u58A8\u65AF\u6216\u83AB\u5C14\u65AF\u7535\u62A5\u97F3\u8272\u3002",
+        "setting.volume.name": "\u97F3\u91CF",
+        "setting.volume.desc": "\u8C03\u8282\u6253\u5B57\u673A\u97F3\u6548\u7684\u4E3B\u8F93\u51FA\u97F3\u91CF\u3002",
+        "setting.marginBell.name": "\u884C\u672B/\u6362\u884C\u632F\u94C3",
+        "setting.marginBell.desc": "\u63A5\u8FD1\u884C\u672B\u6216\u81EA\u52A8\u6362\u884C\u65F6\u64AD\u653E\u8FB9\u94C3\uFF1B\u5173\u95ED\u540E\u4E0D\u5F71\u54CD\u952E\u51FB\u3001\u56DE\u8F66\u7B49\u5176\u4ED6\u97F3\u6548\u3002",
+        "setting.telegraphWpm.name": "\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09",
+        "setting.telegraphWpm.desc": "\u4EC5\u5728\u201C\u6253\u5B57\u673A\u97F3\u8272\u201D\u9009\u62E9\u201C\u7535\u62A5\u673A\u201D\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002",
+        "setting.telegraphInterrupt.name": "\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3",
+        "setting.telegraphInterrupt.desc": "\u5F00\u542F\u540E\uFF0C\u6309\u4E0B\u65B0\u6309\u952E\u4F1A\u7ACB\u5373\u4E2D\u6B62\u5C1A\u672A\u64AD\u5B8C\u7684\u83AB\u5C14\u65AF\u7535\u7801\u5E76\u64AD\u62A5\u5F53\u524D\u6309\u952E\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u4E25\u683C\u6392\u961F\u64AD\u653E\u3002",
+        "setting.headMotionIntensity.name": "\u6253\u5B57\u9488\u52A8\u753B\u5F3A\u5EA6",
+        "setting.headMotionIntensity.desc": "\u8C03\u8282\u6253\u5B57\u65F6\u5B57\u67B6\u7684\u6643\u52A8\u4E0E\u6572\u51FB\u56DE\u5F39\u5E45\u5EA6\uFF080 \u4E3A\u5B8C\u5168\u5E73\u7A33\u65E0\u6643\u52A8\uFF0C100 \u4E3A\u539F\u59CB\u6700\u5927\u5E45\u5EA6\uFF09\u3002",
+        "setting.braunLedBreath.name": "\u6307\u793A\u706F\u547C\u5438\u9891\u7387",
+        "setting.braunLedBreath.desc": "\u8C03\u8282\u535A\u6717\u673A\u8EAB\u6307\u793A\u706F\u7684\u547C\u5438\u8282\u594F\uFF080 \u4E3A\u5E38\u4EAE\u4E0D\u547C\u5438\uFF0C\u6570\u503C\u8D8A\u5927\u547C\u5438\u8D8A\u5FEB\uFF09\u3002",
+        "setting.reducedMotion.name": "\u51CF\u5C11\u52A8\u753B",
+        "setting.reducedMotion.desc": "\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u548C\u6D6E\u5C18\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002",
+        "setting.renderBackground.name": "\u6E32\u67D3\u80CC\u666F",
+        "setting.renderBackground.desc": "\u5B9E\u9A8C\u6027 Beta \u529F\u80FD\uFF08\u5F53\u524D\u5DF2\u9501\u5B9A\u5173\u95ED\uFF0C\u6682\u4E0D\u652F\u6301\u5F00\u542F\uFF09\uFF1A\u4FA7\u8FB9\u680F\u6298\u53E0\u540E\u5C55\u5F00\u7684\u5267\u9662\u5E55\u5E03\u4E0E\u80E1\u6843\u6728\u684C\u9762\uFF0C\u4E0E\u9876\u90E8\u7559\u767D\u80CC\u666F\u76F8\u4E92\u72EC\u7ACB\u3002",
+        "setting.theaterCurtain.name": "\u5267\u9662\u5E55\u5E03\u914D\u8272",
+        "setting.theaterCurtain.desc": "\u4F9D\u8D56\u201C\u6E32\u67D3\u80CC\u666F\u201DBeta \u529F\u80FD\uFF0C\u5F53\u524D\u5DF2\u9501\u5B9A\u4E0D\u53EF\u8C03\u6574\u3002",
+        "setting.reset.name": "\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
+        "setting.reset.desc": "\u5C06\u7EB8\u5F20\u3001\u6EE4\u955C\u3001\u706F\u5149\u3001\u97F3\u6548\u4E0E\u5149\u6807\u9AD8\u5EA6\u7B49\u5168\u90E8\u8BBE\u7F6E\u6062\u590D\u4E3A\u521D\u59CB\u9ED8\u8BA4\u503C\u3002",
+        "setting.reset.btn": "\u4E00\u952E\u8FD8\u539F",
+        "commands.footnote": "\u53EF\u4EE5\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u4E0A\u8FF0\u547D\u4EE4\u5206\u914D\u5FEB\u6377\u952E\u3002",
+        "opt.paper.onionskin": "\u8471\u76AE\u7EB8",
+        "opt.paper.cotton": "\u68C9\u7EB8",
+        "opt.paper.laid": "\u6761\u7EB9\u7EB8",
+        "opt.paper.linen": "\u4E9A\u9EBB\u7EB8",
+        "opt.paper.parchment": "\u7F8A\u76AE\u7EB8",
+        "opt.paper.night": "\u591C\u95F4\u7EB8",
+        "opt.ink.default": "\u7ECF\u5178\u78B3\u58A8",
+        "opt.ink.victorian-red": "\u7EF4\u591A\u5229\u4E9A\u7EA2\u58A8\u6C34",
+        "opt.ink.klein-blue": "\u514B\u83B1\u56E0\u84DD\u58A8\u6C34",
+        "opt.filter.clean": "\u7EAF\u51C0\u6EE4\u955C",
+        "opt.filter.hokkaido-blue-hour": "\u5317\u6D77\u9053\u84DD\u8C03",
+        "opt.machine.classic": "\u590D\u53E4\u673A\u68B0",
+        "opt.machine.braun": "\u535A\u6717\u7535\u5668",
+        "opt.machine.hermes": "\u8D6B\u5C14\u58A8\u65AF 3000",
+        "opt.printhead.precision-needle": "\u7CBE\u5BC6\u649E\u9488",
+        "opt.printhead.standard-block": "\u6807\u51C6\u4EEA\u5668",
+        "opt.lightSet.auto": "\u81EA\u52A8\u8DDF\u968F\u673A\u578B",
+        "opt.lightSet.braun": "\u535A\u6717\u5DE5\u4E1A\u706F\u7EC4",
+        "opt.lightSet.classic": "\u7ECF\u5178\u590D\u53E4\u706F\u7EC4",
+        "opt.room.paper-and-ink": "\u7EB8\u4E0E\u58A8\u6C34",
+        "opt.room.midnight-study": "\u5348\u591C\u4E66\u623F",
+        "opt.room.moonlit-poetry": "\u6708\u4E0B\u8BD7\u7B3A",
+        "opt.room.braun-cobalt": "\u94B4\u84DD\u5149\u6655",
+        "opt.room.braun-mercury": "\u6C34\u94F6\u7535\u6C14",
+        "opt.room.braun-amber-orange": "\u7425\u73C0\u6A58\u9EC4",
+        "opt.backdrop.aquarium": "\u591C\u665A\u7684\u6F5C\u6C34\u8247",
+        "opt.backdrop.cyberpunk": "\u8D5B\u535A\u670B\u514B 2077",
+        "opt.backdrop.none": "\u5173\u95ED\uFF08\u7EAF\u8272\u7559\u767D\uFF09",
+        "opt.curtain.burgundy": "\u52C3\u826E\u7B2C\u9152\u7EA2\u4E1D\u7ED2",
+        "opt.curtain.emerald": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
+        "opt.curtain.peacock": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
+        "opt.lightSource.carriage": "\u6587\u5B57\u805A\u7126",
+        "opt.lightSource.desk-lamp": "\u590D\u53E4\u53F0\u706F",
+        "opt.lightSource.moonlight": "\u7A97\u683C\u65E5\u5F71",
+        "opt.voice.standard": "\u6807\u51C6\u673A\u68B0",
+        "opt.voice.braun": "\u535A\u6717\u673A\u5668",
+        "opt.voice.hermes": "\u8D6B\u5C14\u58A8\u65AF 3000",
+        "opt.voice.telegraph": "\u7535\u62A5\u673A",
+        "ribbon.toggle": "\u5207\u6362 Typewriter Prelude",
+        "status.on": "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F",
+        "status.off": "\u6253\u5B57\u673A\uFF1A\u5173\u95ED",
+        "cmd.toggleMode": "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
+        "cmd.toggleLamp": "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149",
+        "cmd.toggleSound": "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+        "cmd.toggleBackground": "\u5207\u6362\u6E32\u67D3\u80CC\u666F\uFF08Beta \xB7 \u5DF2\u9501\u5B9A\uFF09",
+        "cmd.recenterCursor": "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E",
+        "cmd.repairInk": "\u4FEE\u590D\u5F53\u524D\u7B14\u8BB0\u7684\u58A8\u6C34\u989C\u8272",
+        "cmd.cycleInk": "\u5207\u6362\u58A8\u6C34\u989C\u8272",
+        "action.switchMachine": "\u5207\u6362\u6253\u5B57\u673A\u6837\u5F0F",
+        "action.switchToClassic": "\u5207\u6362\u4E3A\u590D\u53E4\u673A\u68B0\u6253\u5B57\u673A",
+        "action.switchToBraun": "\u5207\u6362\u4E3A\u535A\u6717\u7535\u5668\u6253\u5B57\u673A",
+        "action.switchToHermes": "\u5207\u6362\u4E3A\u8D6B\u5C14\u58A8\u65AF 3000 \u6253\u5B57\u673A",
+        "action.turnOnLamp": "\u5F00\u542F\u706F\u5149",
+        "lamp.brightness": "\u706F\u5149\u4EAE\u5EA6",
+        "lamp.deskLampHidden": "\u590D\u53E4\u53F0\u706F\uFF08\u5F53\u524D\u62DF\u771F\u590D\u53E4\u53F0\u706F\u5DF2\u9690\u85CF\uFF0C\u70B9\u51FB\u6062\u590D\u663E\u793A\uFF09",
+        "lamp.deskLampVisible": "\u590D\u53E4\u53F0\u706F\uFF08\u70B9\u51FB\u9690\u85CF\u62DF\u771F\u590D\u53E4\u53F0\u706F\uFF0C\u4FDD\u7559\u706F\u5149\uFF09",
+        "lamp.switchToDeskLamp": "\u5207\u6362\u5230\u590D\u53E4\u53F0\u706F\u6A21\u5F0F",
+        "notice.reset": "Typewriter Prelude \u5DF2\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
+        "notice.modeOn": "Typewriter Prelude \u5DF2\u5F00\u542F",
+        "notice.modeOff": "Typewriter Prelude \u5DF2\u5173\u95ED",
+        "notice.machineSwitched": "\u5DF2\u5207\u6362\u6253\u5B57\u673A\uFF1A{name}",
+        "notice.soundOn": "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F",
+        "notice.soundOff": "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED",
+        "notice.betaBackgroundLocked": "\u6E32\u67D3\u80CC\u666F\u4E3A Beta \u5B9E\u9A8C\u529F\u80FD\uFF0C\u5F53\u524D\u5DF2\u7981\u6B62\u5F00\u542F",
+        "notice.inkNeedFile": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5148\u6253\u5F00\u4E00\u7BC7\u7B14\u8BB0",
+        "notice.inkNeedEdit": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5728\u7F16\u8F91\u89C6\u56FE\u4E0B\u4F7F\u7528",
+        "notice.inkRepaired": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u5DF2\u6062\u590D {count} \u6BB5",
+        "notice.inkNoRecord": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u6CA1\u6709\u53EF\u6062\u590D\u7684\u8BB0\u5F55",
+        "notice.inkFailed": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u6267\u884C\u5931\u8D25\uFF0C\u8BF7\u67E5\u770B\u63A7\u5236\u53F0",
+        "notice.lightSwitchOn": "\u706F\u5149\u5207\u6362\uFF1A{name}\uFF08\u5DF2\u5F00\u542F\uFF09",
+        "notice.lightSwitch": "\u706F\u5149\u5207\u6362\uFF1A{name}",
+        "notice.lightOff": "\u6253\u5B57\u673A\u706F\u5149\uFF1A\u5DF2\u5173\u95ED",
+        "notice.lightTheme": "\u706F\u5149\u4E3B\u9898\uFF1A{name}"
+      },
+      en: {
+        "brand.tagline": '"Writing by lamplight, while light breathes on paper."',
+        "badge.beta": "Beta",
+        "section.paper": "Paper, Ink & Filter",
+        "section.paperHint": "Paper stock, ink color, and paper filters",
+        "section.machine": "Typewriter & Layout",
+        "section.machineHint": "Model style, rendering, cursor, and paper feed",
+        "section.lighting": "Lighting & Ambience",
+        "section.lightingHint": "Light mode, intensity, presets, and dust",
+        "section.audio": "Audio & Telegraph",
+        "section.audioHint": "Voices, volume, margin bell, and telegraph",
+        "section.motion": "Motion & Fine-Tuning",
+        "section.motionHint": "Carriage sway, LED breathing, and reduced motion",
+        "section.beta": "Experimental",
+        "section.betaHint": "Theater curtains & walnut desk (locked)",
+        "section.commands": "Commands & Hotkeys",
+        "section.commandsHint": "View commands available for hotkey binding",
+        "setting.enabled.name": "Enable Typewriter Environment",
+        "setting.enabled.desc": "Enable paper backdrop, mechanical carriage rail below cursor, and dynamic lighting.",
+        "setting.uiLanguage.name": "Interface Language",
+        "setting.uiLanguage.desc": "Choose the display language for settings, status bar, and notices.",
+        "setting.paper.name": "Paper Stock",
+        "setting.paper.desc": "Parchment is the default warm sheet; other stocks preserve their grain, fibers, laid lines, or weave.",
+        "setting.ink.name": "Ink Color",
+        "setting.ink.desc": "Only newly typed text takes the selected ink (existing text is untouched; the caret matches too). Cycle it via the right shoulder lever on Hermes 3000, the front dial on Braun, or the right lever on Classic; Settings and the command palette work too.",
+        "setting.filterStyle.name": "Paper Filter",
+        "setting.filterStyle.desc": "Clean keeps a neutral warm tone; Hokkaido Blue Hour adds a cool twilight tint to paper without darkening the 3D machine.",
+        "setting.filterStrength.name": "Filter Strength",
+        "setting.filterStrength.desc": "Adjust luminance and tint range for the selected paper filter in lit mode (or when synced). Drag to preview live.",
+        "setting.syncFilterWithLamp.name": "Sync Filter With Lamp",
+        "setting.syncFilterWithLamp.desc": "When enabled, lamp-off mode follows Filter Strength above; when disabled, shadow intensity is controlled separately below.",
+        "setting.lampOffFilterStrength.name": "Lamp-Off Shadow Strength",
+        "setting.lampOffFilterStrength.desc": "Active only when Sync Filter With Lamp is off, controlling paper shading and filter depth in lamp-off mode.",
+        "setting.machineStyle.name": "Typewriter Style",
+        "setting.machineStyle.desc": "Switch the 3D typewriter model silhouette and material finish at the bottom.",
+        "setting.renderMachine.name": "Render Typewriter & Rail",
+        "setting.renderMachine.desc": "Render the bottom 3D typewriter and mechanical rail; when off, hide both to free GPU/memory and extend the paper to the bottom.",
+        "setting.printheadStyle.name": "Printhead Assembly",
+        "setting.printheadStyle.desc": "Hot-swap the 3D striking printhead component on the Braun typewriter.",
+        "setting.cursorPosition.name": "Fixed Cursor Position",
+        "setting.cursorPosition.desc": "Adjust vertical cursor line height; defaults near the typing line while staying clear of the machine.",
+        "setting.physicalPaperFeed.name": "Physical Paper Feed",
+        "setting.physicalPaperFeed.desc": "Feed paper upward from the platen in edit mode with synchronized top-edge and texture scroll plus bottom clearance.",
+        "setting.deferEditWakeUntilClick.name": "Defer Wake on Reading-to-Edit",
+        "setting.deferEditWakeUntilClick.desc": "When switching from Reading to Editing view, hold cursor recentering and typewriter entrance animation until you click in the editor to place a new cursor.",
+        "setting.paperBackdrop.name": "Top Margin Backdrop",
+        "setting.paperBackdrop.desc": "Animated scene revealed above the top sheet edge during physical paper feed (pauses automatically when full-screen); independent of the theater curtains/walnut desk.",
+        "setting.lighting.name": "Desk Lamp & Paper Lighting",
+        "setting.lighting.desc": "Enable spotlight beam tracking cursor/pointer, paper vignette, and rail highlights.",
+        "setting.lightSource.name": "Light Source Mode",
+        "setting.lightSource.desc": "Unified across edit and reading views (pointer-tracked in reading mode) and synced with the lamp popover.",
+        "setting.lightIntensity.name": "Light Intensity",
+        "setting.lightIntensity.desc": "Global brightness across all light modes in edit and reading views, synced with the lamp popover.",
+        "setting.braunLightSet.name": "Lighting Preset Group",
+        "setting.braunLightSet.desc": "Choose the lighting preset group for keys and light effects (Auto: Classic for classic machine, Braun for Braun machine).",
+        "setting.room.name": "Lighting Theme",
+        "setting.room.desc": "Controls paper light tint and metal rail tone in sync with the lamp popover.",
+        "setting.dust.name": "Dust Motes",
+        "setting.dust.desc": "Show subtle floating dust particles within the light beam.",
+        "setting.sound.name": "Mechanical Typewriter Sound",
+        "setting.sound.desc": "Offline-synthesized keystrokes, carriage return, escapement, margin bell, and lamp switch sounds.",
+        "setting.voice.name": "Sound Voice",
+        "setting.voice.desc": "Select Mechanical, Braun, Hermes 3000, or Morse Telegraph audio voice.",
+        "setting.volume.name": "Volume",
+        "setting.volume.desc": "Adjust master volume for typewriter sound effects.",
+        "setting.marginBell.name": "Margin Bell",
+        "setting.marginBell.desc": "Play the margin bell near the line end or on soft wrap; keystroke and carriage-return sounds are unaffected.",
+        "setting.telegraphWpm.name": "Telegraph Speed (WPM)",
+        "setting.telegraphWpm.desc": "Applies only when Sound Voice is set to Telegraph (12\u201340 WPM).",
+        "setting.telegraphInterrupt.name": "Interrupt Telegraph on Keypress",
+        "setting.telegraphInterrupt.desc": "When enabled, new keypresses immediately cut off ongoing Morse code; when disabled, characters queue in order.",
+        "setting.headMotionIntensity.name": "Printhead Motion Intensity",
+        "setting.headMotionIntensity.desc": "Adjust carriage sway and strike recoil amplitude (0 = steady/no sway, 100 = full motion).",
+        "setting.braunLedBreath.name": "LED Breathing Rate",
+        "setting.braunLedBreath.desc": "Adjust Braun indicator LED pulse speed (0 = steady on, higher = faster).",
+        "setting.reducedMotion.name": "Reduce Motion",
+        "setting.reducedMotion.desc": "Disable carriage pulse and dust animations while keeping static rail and audio.",
+        "setting.renderBackground.name": "Render Backgrounds",
+        "setting.renderBackground.desc": "Experimental Beta feature (currently locked off and unavailable): Victorian theater curtains and walnut desk revealed on collapsed sidebar sides, independent of the top margin backdrop.",
+        "setting.theaterCurtain.name": "Theater Curtain Palette",
+        "setting.theaterCurtain.desc": "Depends on the Render Backgrounds Beta feature and is currently locked.",
+        "setting.reset.name": "Reset to Defaults",
+        "setting.reset.desc": "Restore paper, filter, lighting, sound, and cursor settings back to initial defaults.",
+        "setting.reset.btn": "Reset All",
+        "commands.footnote": "Assign keyboard shortcuts to these commands in Obsidian -> Settings -> Hotkeys.",
+        "opt.paper.onionskin": "Onionskin",
+        "opt.paper.cotton": "Cotton",
+        "opt.paper.laid": "Laid",
+        "opt.paper.linen": "Linen",
+        "opt.paper.parchment": "Parchment",
+        "opt.paper.night": "Night",
+        "opt.ink.default": "Classic Carbon",
+        "opt.ink.victorian-red": "Victorian Crimson",
+        "opt.ink.klein-blue": "International Klein Blue",
+        "opt.filter.clean": "Clean Filter",
+        "opt.filter.hokkaido-blue-hour": "Hokkaido Blue Hour",
+        "opt.machine.classic": "Classic Mechanical",
+        "opt.machine.braun": "Braun Industrial",
+        "opt.machine.hermes": "Hermes 3000",
+        "opt.printhead.precision-needle": "Precision Needle",
+        "opt.printhead.standard-block": "Standard Block",
+        "opt.lightSet.auto": "Auto (Match Machine)",
+        "opt.lightSet.braun": "Braun Light Set",
+        "opt.lightSet.classic": "Classic Light Set",
+        "opt.room.paper-and-ink": "Paper & Ink",
+        "opt.room.midnight-study": "Midnight Study",
+        "opt.room.moonlit-poetry": "Moonlit Poetry",
+        "opt.room.braun-cobalt": "Cobalt Glow",
+        "opt.room.braun-mercury": "Mercury Electric",
+        "opt.room.braun-amber-orange": "Amber Orange",
+        "opt.backdrop.aquarium": "Submarine at Night",
+        "opt.backdrop.cyberpunk": "Cyberpunk 2077",
+        "opt.backdrop.none": "Off (Solid Margin)",
+        "opt.curtain.burgundy": "Victorian Burgundy Velvet",
+        "opt.curtain.emerald": "Peacock Emerald Velvet",
+        "opt.curtain.peacock": "Peacock Emerald Velvet",
+        "opt.lightSource.carriage": "Carriage Focus",
+        "opt.lightSource.desk-lamp": "Desk Lamp",
+        "opt.lightSource.moonlight": "Moonlight / Window",
+        "opt.voice.standard": "Standard",
+        "opt.voice.braun": "Braun",
+        "opt.voice.hermes": "Hermes 3000",
+        "opt.voice.telegraph": "Telegraph",
+        "ribbon.toggle": "Toggle Typewriter Prelude",
+        "status.on": "\u2726 Typewriter: On",
+        "status.off": "Typewriter: Off",
+        "cmd.toggleMode": "Toggle Typewriter Mode",
+        "cmd.toggleLamp": "Toggle Dynamic Lighting",
+        "cmd.toggleSound": "Toggle Typewriter Sound",
+        "cmd.toggleBackground": "Toggle Rendered Backgrounds (Beta \xB7 Locked)",
+        "cmd.recenterCursor": "Recenter Cursor to Machine",
+        "cmd.repairInk": "Repair Ink Marks in Current Note",
+        "cmd.cycleInk": "Cycle Ink Color",
+        "action.switchMachine": "Switch Typewriter Style",
+        "action.switchToClassic": "Switch to Classic Mechanical",
+        "action.switchToBraun": "Switch to Braun Industrial",
+        "action.switchToHermes": "Switch to Hermes 3000",
+        "action.turnOnLamp": "Turn On Lighting",
+        "lamp.brightness": "Light Intensity",
+        "lamp.deskLampHidden": "Desk Lamp (3D lamp hidden, click to restore)",
+        "lamp.deskLampVisible": "Desk Lamp (click to hide 3D lamp while keeping light)",
+        "lamp.switchToDeskLamp": "Switch to Desk Lamp mode",
+        "notice.reset": "Typewriter Prelude settings restored to defaults",
+        "notice.modeOn": "Typewriter Prelude enabled",
+        "notice.modeOff": "Typewriter Prelude disabled",
+        "notice.machineSwitched": "Switched typewriter: {name}",
+        "notice.soundOn": "Mechanical typewriter sound enabled",
+        "notice.soundOff": "Mechanical typewriter sound disabled",
+        "notice.betaBackgroundLocked": "Render Backgrounds is an experimental Beta feature and is currently disabled.",
+        "notice.inkNeedFile": "Ink Repair: Please open a note first",
+        "notice.inkNeedEdit": "Ink Repair: Please use in editing view",
+        "notice.inkRepaired": "Ink Repair: Restored {count} span(s)",
+        "notice.inkNoRecord": "Ink Repair: No recoverable records found",
+        "notice.inkFailed": "Ink Repair: Failed, please check the console",
+        "notice.lightSwitchOn": "Lighting: {name} (On)",
+        "notice.lightSwitch": "Lighting: {name}",
+        "notice.lightOff": "Typewriter lighting: Off",
+        "notice.lightTheme": "Lighting theme: {name}"
+      }
+    };
+    function normalizeLang2(lang) {
+      return lang === "en" ? "en" : "zh";
+    }
+    function hasKey(lang, key) {
+      const l = normalizeLang2(lang);
+      return !!(DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key) || Object.prototype.hasOwnProperty.call(DICT.zh, key));
+    }
+    function t(lang, key, params = null, fallback = null) {
+      const l = normalizeLang2(lang);
+      let text;
+      if (DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key)) {
+        text = DICT[l][key];
+      } else if (Object.prototype.hasOwnProperty.call(DICT.zh, key)) {
+        text = DICT.zh[key];
+      } else {
+        text = fallback !== null ? fallback : key;
+      }
+      if (params && typeof text === "string") {
+        for (const [k, v] of Object.entries(params)) {
+          text = text.split("{" + k + "}").join(String(v));
+        }
+      }
+      return text;
+    }
+    module2.exports = { DICT, normalizeLang: normalizeLang2, hasKey, t };
+  }
+});
+
+// src/cursor-standby.js
+var require_cursor_standby = __commonJS({
+  "src/cursor-standby.js"(exports2, module2) {
+    "use strict";
+    var ReadingToEditStandbyController2 = class {
+      constructor(plugin) {
+        this.plugin = plugin;
+        this.standbyLeaves = /* @__PURE__ */ new Map();
+        this.pendingPointerDown = null;
+        this.ARM_GUARD_MS = 220;
+        this.MAX_BLANK_CLICK_DRAG_PX = 8;
+        this.eventsBound = false;
+      }
+      isFeatureEnabled() {
+        const s = this.plugin && this.plugin.settings;
+        return !!(s && s.enabled && s.deferEditWakeUntilClick !== false);
+      }
+      isLeafInStandby(leaf) {
+        if (!leaf || !this.isFeatureEnabled()) return false;
+        return this.standbyLeaves.has(leaf);
+      }
+      isStageInStandby(stage) {
+        if (!stage || stage.isReading) return false;
+        return this.isLeafInStandby(stage.leaf);
+      }
+      isMachineDeferred(stage) {
+        return this.isStageInStandby(stage);
+      }
+      armLeaf(leaf, now = Date.now()) {
+        if (!leaf || !this.isFeatureEnabled()) return false;
+        this.standbyLeaves.set(leaf, { armedAt: now });
+        return true;
+      }
+      clearLeaf(leaf) {
+        if (!leaf) return false;
+        if (this.pendingPointerDown && this.pendingPointerDown.leaf === leaf) {
+          this.pendingPointerDown = null;
+        }
+        return this.standbyLeaves.delete(leaf);
+      }
+      prune(aliveLeaves) {
+        if (!aliveLeaves) return;
+        for (const leaf of Array.from(this.standbyLeaves.keys())) {
+          if (!aliveLeaves.has(leaf)) this.clearLeaf(leaf);
+        }
+      }
+      bindDomEvents() {
+        if (this.eventsBound || !this.plugin || typeof this.plugin.registerDomEvent !== "function") {
+          return;
+        }
+        this.eventsBound = true;
+        this.plugin.registerDomEvent(
+          document,
+          "pointerdown",
+          (e) => this.onDocumentPointerDown(e),
+          true
+        );
+        this.plugin.registerDomEvent(
+          document,
+          "pointerup",
+          (e) => this.onDocumentPointerUp(e),
+          true
+        );
+      }
+      resolveEditorClickContext(target, clientX) {
+        if (!target || !this.standbyLeaves.size) return null;
+        for (const leaf of this.standbyLeaves.keys()) {
+          if (!leaf || !leaf.view) continue;
+          const cm = this.plugin.getCM(leaf.view);
+          if (!cm || !cm.scrollDOM) continue;
+          if (!cm.scrollDOM.contains(target)) continue;
+          if (typeof target.closest === "function" && target.closest(".cm-gutters")) {
+            return null;
+          }
+          const scrollRect = cm.scrollDOM.getBoundingClientRect();
+          if (Number.isFinite(clientX) && clientX >= scrollRect.left + cm.scrollDOM.clientWidth) {
+            return null;
+          }
+          const inContent = !!(cm.contentDOM && (cm.contentDOM === target || cm.contentDOM.contains(target)));
+          return { leaf, cm, inContent };
+        }
+        return null;
+      }
+      onDocumentPointerDown(event) {
+        if (!event || event.button !== 0 || !this.standbyLeaves.size || !this.isFeatureEnabled()) {
+          this.pendingPointerDown = null;
+          return;
+        }
+        const ctx = this.resolveEditorClickContext(event.target, event.clientX);
+        if (!ctx) {
+          this.pendingPointerDown = null;
+          return;
+        }
+        this.pendingPointerDown = {
+          leaf: ctx.leaf,
+          x: event.clientX,
+          y: event.clientY,
+          inContent: ctx.inContent
+        };
+      }
+      onDocumentPointerUp(event) {
+        const down = this.pendingPointerDown;
+        this.pendingPointerDown = null;
+        if (!event || event.button !== 0 || !this.standbyLeaves.size || !this.isFeatureEnabled()) {
+          return;
+        }
+        const ctx = this.resolveEditorClickContext(event.target, event.clientX);
+        if (!ctx) return;
+        if (down && down.leaf !== ctx.leaf) return;
+        const info = this.standbyLeaves.get(ctx.leaf);
+        if (!info) return;
+        if (Date.now() - info.armedAt < this.ARM_GUARD_MS) return;
+        if (!ctx.inContent && !(down && down.inContent) && down) {
+          const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+          if (moved > this.MAX_BLANK_CLICK_DRAG_PX) return;
+        }
+        this.wakeLeaf(ctx.leaf);
+      }
+      wakeLeaf(leaf) {
+        if (!leaf || !this.standbyLeaves.has(leaf)) return false;
+        this.standbyLeaves.delete(leaf);
+        const stage = this.plugin.stages && this.plugin.stages.get(leaf);
+        if (!stage || stage.destroyed || stage.isReading || !stage.active) return false;
+        this.applyWakeToStage(stage);
+        return true;
+      }
+      onSettingChanged(enabled) {
+        if (enabled) return;
+        const leaves = Array.from(this.standbyLeaves.keys());
+        this.standbyLeaves.clear();
+        this.pendingPointerDown = null;
+        for (const leaf of leaves) {
+          const stage = this.plugin.stages && this.plugin.stages.get(leaf);
+          if (stage && !stage.destroyed && !stage.isReading && stage.active) {
+            this.applyWakeToStage(stage);
+          }
+        }
+      }
+      applyWakeToStage(stage) {
+        if (!stage || stage.destroyed || stage.isReading) return;
+        const s = this.plugin && this.plugin.settings;
+        const shouldShowMachine = !!(s && s.enabled && s.renderMachine !== false);
+        if (shouldShowMachine && !stage.machineReady) {
+          stage._animateOnFirstReady = true;
+        }
+        stage.resize();
+        if (shouldShowMachine && stage.machineReady && stage.active) {
+          stage.animateMachineEnter();
+        }
+        if (this.plugin && typeof this.plugin.syncCaret === "function") {
+          this.plugin.syncCaret(true);
+        }
+        if (this.plugin && typeof this.plugin.scheduleCursorSync === "function") {
+          this.plugin.scheduleCursorSync(true);
+        }
+      }
+      destroy() {
+        this.standbyLeaves.clear();
+        this.pendingPointerDown = null;
+      }
+    };
+    module2.exports = { ReadingToEditStandbyController: ReadingToEditStandbyController2 };
+  }
+});
+
 // src/plugin-main.js
 var {
   Plugin,
@@ -28379,22 +32829,28 @@ function applyTypewriterOutlineIcon(el) {
   spacebar.setAttribute("d", "M8.5 16h7");
   svg.append(paper, platen, body, keysTop, spacebar);
   el.appendChild(svg);
-  if (typeof setIcon === "function" && !svg.parentElement) setIcon(el, "type");
 }
-var { createMachine, createBraunMachine } = require_machine_bundle();
+var { createMachine, createBraunMachine, createHermesMachine } = require_machine_bundle();
 var { ambientFloor, buildRig, toUnit } = require_light_model();
 var { GlowLayer } = require_glow_layer();
 var { PaperLight } = require_paper_light();
 var { PaperBackdropLayer } = require_paper_backdrop();
+var { TheaterWingsLayer, CURTAIN_PALETTES } = require_theater_wings();
 var { renderBraunOfflineSound, playBraunLive } = require_braun_audio();
+var { TypewriterAudio } = require_typewriter_audio();
+var { TypewriterInkEngine, INK_PRESETS } = require_ink_engine();
 var { VictorianDeskLamp } = require_desk_lamp();
 var {
   LightingController,
   ReadingFocusTracker
 } = require_light_controller();
+var { t: i18nT, normalizeLang } = require_i18n();
+var { ReadingToEditStandbyController } = require_cursor_standby();
 var DEFAULT_SETTINGS = {
   printheadStyle: "standard-block",
   enabled: true,
+  /* tn-patch:ui-language-dropdown-v1 */
+  uiLanguage: "zh",
   cursorPosition: 72,
   paper: "laid",
   filterStyle: "clean",
@@ -28402,12 +32858,13 @@ var DEFAULT_SETTINGS = {
   syncFilterWithLamp: false,
   lampOffFilterStrength: 152,
   machineStyle: "braun",
-  braunDialBacklight: "cool",
+  renderMachine: true,
   headMotionIntensity: 15,
   braunLedBreath: 20,
   braunLightSet: "auto",
   room: "braun-amber-orange",
   sound: true,
+  marginBell: true,
   volume: 30,
   voice: "braun",
   telegraphWpm: 26,
@@ -28420,7 +32877,12 @@ var DEFAULT_SETTINGS = {
   reducedMotion: false,
   realisticDeskLamp: true,
   physicalPaperFeed: true,
-  paperBackdrop: "cyberpunk"
+  deferEditWakeUntilClick: true,
+  /* tn-patch:bg-toggle-moonlight-cleanup-v1 */
+  renderBackground: false,
+  paperBackdrop: "cyberpunk",
+  theaterCurtain: "burgundy"
+  /* tn-patch:ink-vault-store-hydrate-fix-v1 */
 };
 var MORSE = {
   A: ".-",
@@ -28674,23 +33136,33 @@ var clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function setPaperFilterStyle(element, style) {
   element.dataset.filterStyle = style === "hokkaido-blue-hour" ? "hokkaido-blue-hour" : "clean";
 }
-function machineLayout(width, height, readingMode = false) {
-  const machineHeight = readingMode ? 0 : clamp(height * 0.3, 160, 300);
-  const margins = width < 720 ? 40 : 2 * clamp(width * 0.04, 18, 64);
-  const narrowest = Math.round(Math.max(160, Math.min(width - margins, 1240)));
-  const margin = Math.round((width - narrowest) / 2);
-  const reach = Math.min(margin * 0.45, 90);
+function machineLayout(width, height, readingMode = false, stageBox = null, hideMachine = false) {
+  const noMachine = readingMode || hideMachine;
+  const stageX = stageBox && Number.isFinite(stageBox.x) ? Math.max(0, Math.round(stageBox.x)) : 0;
+  const stageW = stageBox && Number.isFinite(stageBox.width) ? Math.max(160, Math.min(width - stageX, Math.round(stageBox.width))) : width;
+  const leftWing = stageX;
+  const rightWing = Math.max(0, Math.round(width - (stageX + stageW)));
+  const machineHeight = noMachine ? 0 : clamp(height * 0.3, 160, 300);
+  const margins = stageW < 720 ? 40 : 2 * clamp(stageW * 0.04, 18, 64);
+  const narrowest = Math.round(Math.max(160, Math.min(stageW - margins, 1240)));
+  const localMargin = Math.round((stageW - narrowest) / 2);
+  const margin = stageX + localMargin;
+  const reach = Math.min(localMargin * 0.45, 90);
   const platen = { left: margin - reach, right: margin + narrowest + reach };
   const sheetWidth = narrowest + 2 * reach;
   const sheetX = platen.left;
   const machineTop = height - machineHeight;
   const platenRadius = machineHeight * 0.12;
-  const platenY = readingMode ? height : machineTop + machineHeight * 0.24;
-  const bailY = readingMode ? height : machineTop + machineHeight * 0.08;
+  const platenY = noMachine ? height : machineTop + machineHeight * 0.24;
+  const bailY = noMachine ? height : machineTop + machineHeight * 0.08;
   return {
     width,
     height,
-    machine: !readingMode,
+    machine: !noMachine,
+    stageX,
+    stageWidth: stageW,
+    leftWing,
+    rightWing,
     machineHeight,
     machineTop,
     sheet: {
@@ -28710,7 +33182,7 @@ function machineLayout(width, height, readingMode = false) {
       x: sheetX,
       y: 0,
       width: sheetWidth,
-      height: readingMode ? height : Math.max(80, Math.round(bailY - 16))
+      height: noMachine ? height : Math.max(80, Math.round(bailY - 16))
     }
   };
 }
@@ -28752,40 +33224,14 @@ var SOUND_LOUDNESS = {
 };
 var SOUND_VOICES = {
   standard: {
-    body: 140,
-    bodyGain: 0.9,
-    click: 2600,
-    clickGain: 0.75,
-    ring: 3300,
-    ringGain: 0.16,
-    level: 1
-  },
-  portable: {
-    body: 190,
-    bodyGain: 0.5,
-    click: 3600,
-    clickGain: 0.9,
-    ring: 4300,
-    ringGain: 0.22,
-    level: 0.9
-  },
-  electric: {
-    body: 105,
-    bodyGain: 0.75,
-    click: 1700,
-    clickGain: 0.4,
-    ring: 2500,
-    ringGain: 0.06,
-    level: 0.85
-  },
-  whisper: {
     body: 160,
     bodyGain: 0.3,
     click: 3e3,
     clickGain: 0.3,
     ring: 3700,
     ringGain: 0.04,
-    level: 0.6
+    level: 0.6,
+    bellLevel: 1
   },
   telegraph: {
     body: 140,
@@ -28809,7 +33255,7 @@ function renderOfflineSound(kind, voice, seed) {
   );
   const rand = random(seed);
   const output = context.createGain();
-  output.gain.value = voice.level;
+  output.gain.value = kind === "bell" && voice.bellLevel != null ? voice.bellLevel : voice.level;
   output.connect(context.destination);
   const noise = (seconds) => {
     const buffer = context.createBuffer(
@@ -28961,11 +33407,23 @@ var TypewriterNocturnePlugin = class extends Plugin {
   async onload() {
     const savedSettings = await this.loadData();
     this.settings = Object.assign({}, DEFAULT_SETTINGS, savedSettings);
+    this.settings.uiLanguage = normalizeLang(this.settings.uiLanguage);
+    this.settings.renderBackground = false;
     if (savedSettings && Number(savedSettings.cursorPosition) === 44) {
       this.settings.cursorPosition = DEFAULT_SETTINGS.cursorPosition;
     }
+    if (this.settings.voice === "whisper" || this.settings.voice === "portable" || this.settings.voice === "electric") {
+      this.settings.voice = "standard";
+    }
     this.stages = /* @__PURE__ */ new Map();
     this.stageCache = /* @__PURE__ */ new Map();
+    this.leafSurfaces = /* @__PURE__ */ new Map();
+    this.baselineCenterWidth = 0;
+    this.rememberedLeftSplit = 280;
+    this.anchorScreenX = null;
+    this.wingsActive = false;
+    this.wasLeftCollapsed = false;
+    this.wingSettleTimer = null;
     this.lampButtons = /* @__PURE__ */ new Map();
     this.deskLampMemory = null;
     this.modeToggleButtons = /* @__PURE__ */ new Map();
@@ -28973,49 +33431,228 @@ var TypewriterNocturnePlugin = class extends Plugin {
     this.alignmentScheduled = false;
     this.pendingCaretRecenter = false;
     this.currentLeaf = null;
-    this.audio = new TypewriterAudio(() => this.settings);
+    this.audio = new TypewriterAudio(() => this.settings, {
+      random,
+      clamp,
+      MORSE,
+      SOUND_DURATIONS,
+      SOUND_LOUDNESS,
+      SOUND_VOICES,
+      renderOfflineSound,
+      renderBraunOfflineSound,
+      playBraunLive
+    });
     this.lighting = new LightingController(this);
     this.lighting.normalizeSettings();
+    this.standby = new ReadingToEditStandbyController(this);
+    this.standby.bindDomEvents();
+    this.ink = new TypewriterInkEngine(this);
+    const inkExt = this.ink.createEditorExtension();
+    if (inkExt && inkExt.length) this.registerEditorExtension(inkExt);
+    this.registerMarkdownPostProcessor((el, ctx) => this.ink.applyReadingMarks(el, ctx));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => this.ink.onFileRename(file, oldPath)));
+    this.registerEvent(this.app.vault.on("delete", (file) => this.ink.onFileDelete(file)));
+    await this.ink.loadStore();
+    if (Object.prototype.hasOwnProperty.call(this.settings, "inkColor")) {
+      delete this.settings.inkColor;
+    }
     if (!document.getElementById("tn-physical-paper-feed-style")) {
       const feedStyle = document.createElement("style");
       feedStyle.id = "tn-physical-paper-feed-style";
       feedStyle.textContent = [
-        ".tn-nocturne-active:not(.tn-reading-mode) .cm-sizer{padding-bottom:var(--tn-paper-feed-pad-bottom,0px)!important;}",
-        ".tn-nocturne-active.tn-physical-feed:not(.tn-reading-mode) .cm-sizer{padding-top:var(--tn-paper-feed-pad-top,0px)!important;}",
-        ".tn-backdrop-layer{position:absolute;pointer-events:none;display:none;}"
+        ".tn-nocturne-active:not(.tn-reading-mode) > .cm-editor > .cm-scroller > .cm-sizer{padding-bottom:var(--tn-paper-feed-pad-bottom,0px)!important;}",
+        ".tn-nocturne-active.tn-physical-feed:not(.tn-reading-mode) > .cm-editor > .cm-scroller > .cm-sizer{padding-top:var(--tn-paper-feed-pad-top,0px)!important;}",
+        ".tn-backdrop-layer{position:absolute;pointer-events:none;display:none;}",
+        ".tn-wings-layer{position:absolute;pointer-events:none;z-index:1;display:none;overflow:hidden;}",
+        ".workspace-leaf-content.tn-view-active > .view-content{overflow:hidden!important;}",
+        ".tn-nocturne-active.tn-has-left-wing:not(.tn-mode-off) > .cm-editor,",
+        ".tn-nocturne-active.tn-reading-mode.tn-has-left-wing:not(.tn-mode-off) > .markdown-preview-view{padding-left:var(--tn-wing-left,0px)!important;box-sizing:border-box!important;}"
       ].join("");
       document.head.appendChild(feedStyle);
     }
+    if (!document.getElementById("tn-reading-blockquote-style")) {
+      const bqStyle = document.createElement("style");
+      bqStyle.id = "tn-reading-blockquote-style";
+      bqStyle.textContent = [
+        ".tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark){",
+        "--blockquote-background-color:rgba(42,34,26,0.09);",
+        "--blockquote-border-color:rgba(42,34,26,0.36);",
+        "--blockquote-color:var(--tn-ink,#2b231c);",
+        "}",
+        ".tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark) .markdown-preview-view blockquote{",
+        "background:rgba(42,34,26,0.09)!important;",
+        "background-color:rgba(42,34,26,0.09)!important;",
+        "background-image:none!important;",
+        "backdrop-filter:none!important;",
+        "box-shadow:none!important;",
+        "border-left-color:rgba(42,34,26,0.36)!important;",
+        "color:var(--tn-ink,#2b231c)!important;",
+        "}",
+        ".tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark) .markdown-preview-view blockquote p{",
+        "background:transparent!important;",
+        "color:var(--tn-ink,#2b231c)!important;",
+        "}"
+      ].join("");
+      document.head.appendChild(bqStyle);
+    }
+    if (!document.getElementById("tn-table-cell-edit-style")) {
+      const tableEditStyle = document.createElement("style");
+      tableEditStyle.id = "tn-table-cell-edit-style";
+      tableEditStyle.textContent = [
+        ".tn-nocturne-active:not(.tn-mode-off) .cm-table-widget :is(.table-cell-wrapper,.cm-editor,.cm-scroller,.cm-sizer,.cm-content,.cm-line,.cm-activeLine){",
+        "background:transparent!important;",
+        "background-color:transparent!important;",
+        "background-image:none!important;",
+        "box-shadow:none!important;",
+        "}"
+      ].join("");
+      document.head.appendChild(tableEditStyle);
+    }
+    if (!document.getElementById("tn-blocks-contrast-style")) {
+      const blocksStyle = document.createElement("style");
+      blocksStyle.id = "tn-blocks-contrast-style";
+      blocksStyle.textContent = [
+        /* 1. 浅色纸面语义变量重映射（适配深色主题下的浅色纸张） */
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark){",
+        "--text-normal:var(--tn-ink,#2b231c);",
+        "--text-muted:#4f4439;",
+        "--text-faint:#6b5d50;",
+        "--text-accent:#7a4b1f;",
+        "--text-accent-hover:#5c3512;",
+        "--code-normal:#241e18;",
+        "--code-background:rgba(42,34,26,0.065);",
+        "--code-comment:#665c52;",
+        "--code-function:#1d4e78;",
+        "--code-keyword:#8b2c1a;",
+        "--code-important:#9a3412;",
+        "--code-operator:#5c3d2e;",
+        "--code-property:#1d575c;",
+        "--code-punctuation:#4f443a;",
+        "--code-string:#285b2c;",
+        "--code-tag:#7c2b3c;",
+        "--code-value:#5f378d;",
+        "--table-background:rgba(42,34,26,0.04);",
+        "--table-header-background:rgba(42,34,26,0.09);",
+        "--table-header-background-hover:rgba(42,34,26,0.13);",
+        "--table-border-color:rgba(42,34,26,0.22);",
+        "--table-text-color:var(--tn-ink,#2b231c);",
+        "--table-header-color:#1e1813;",
+        "--metadata-label-text-color:#4f4439;",
+        "--metadata-input-text-color:var(--tn-ink,#2b231c);",
+        "--metadata-border-color:rgba(42,34,26,0.18);",
+        "--bases-table-header-color:#1e1813;",
+        "--bases-table-border-color:rgba(42,34,26,0.22);",
+        "--bases-table-cell-background-active:rgba(42,34,26,0.08);",
+        "--background-modifier-border:rgba(42,34,26,0.2);",
+        "--background-modifier-hover:rgba(42,34,26,0.08);",
+        "}",
+        /* 2. 数学块与行内公式（编辑态源码 + MathJax 渲染态） */
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-math,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-math,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .math-block,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) mjx-container,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) mjx-math{color:#261f19!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-formatting-math,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-formatting-math-begin,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-formatting-math-end{color:#6b4b32!important;opacity:0.92!important;}",
+        /* 3. 代码块与行内代码（底板压痕 + 钢笔墨水高对比度语法色） */
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-hmd-codeblock{color:#241e18!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock{background-color:rgba(42,34,26,0.055)!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-inline-code{color:#2c1e16!important;background-color:rgba(42,34,26,0.085)!important;border-radius:3px;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-comment{color:#665c52!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-keyword,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-tag{color:#8b2c1a!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-string,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-string-2{color:#285b2c!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-def,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-variable-2,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-type{color:#1d4e78!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-property,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-attribute{color:#1d575c!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-number,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-atom{color:#5f378d!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-operator,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-bracket,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-meta{color:#4f443a!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .HyperMD-codeblock .cm-formatting-code-block{color:#6b4b32!important;}",
+        /* 4. 数据库（Obsidian Bases / Dataview）、嵌入表格、属性面板与 Callout */
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-embed-block,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-view,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table-cell,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table-header,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-cards-item,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .dataview,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .block-language-dataview,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .block-language-base,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .metadata-container,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .callout,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) table{color:var(--tn-ink,#2b231c)!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-view,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .block-language-base,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .block-language-dataview,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .metadata-container{background-color:rgba(42,34,26,0.045)!important;border-color:rgba(42,34,26,0.2)!important;border-radius:6px;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-view input,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-view button,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-view .bases-toolbar,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .metadata-container input,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .metadata-property-key,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .metadata-property-value{color:var(--tn-ink,#2b231c)!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-embed-block th,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-embed-block td,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table-header,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table-cell{border-color:rgba(42,34,26,0.22)!important;color:var(--tn-ink,#2b231c)!important;}",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .cm-embed-block th,",
+        ".tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark) .bases-table-header{background-color:rgba(42,34,26,0.09)!important;font-weight:600;}"
+      ].join("");
+      document.head.appendChild(blocksStyle);
+    }
     this.addRibbonIcon(
       "type",
-      "\u5207\u6362 Typewriter Prelude",
+      this.t("ribbon.toggle"),
       () => this.toggleMode()
     );
     this.addCommand({
       id: "toggle-typewriter-nocturne",
-      name: "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
+      name: this.t("cmd.toggleMode"),
       callback: () => this.toggleMode()
     });
     this.addCommand({
       id: "toggle-nocturne-lamp",
-      name: "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149",
+      name: this.t("cmd.toggleLamp"),
       callback: () => this.toggleLamp()
     });
     this.addCommand({
       id: "toggle-nocturne-sound",
-      name: "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+      name: this.t("cmd.toggleSound"),
       callback: () => this.toggleSound()
     });
     this.addCommand({
+      id: "toggle-nocturne-background",
+      name: this.t("cmd.toggleBackground"),
+      callback: () => this.toggleBackground()
+    });
+    this.addCommand({
       id: "nocturne-recenter-cursor",
-      name: "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E",
+      name: this.t("cmd.recenterCursor"),
       callback: () => this.scheduleCursorSync(true)
+    });
+    this.addCommand({
+      id: "nocturne-repair-ink",
+      name: this.t("cmd.repairInk"),
+      callback: () => this.repairInkMarks()
+    });
+    this.addCommand({
+      id: "nocturne-cycle-ink",
+      name: this.t("cmd.cycleInk"),
+      callback: () => this.cycleInk()
     });
     this.settingTab = new TypewriterSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
     this.status = this.addStatusBarItem();
     this.status.addClass("tn-status-clickable");
-    this.status.setAttr("aria-label", "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F");
+    this.status.setAttr("aria-label", this.t("cmd.toggleMode"));
     this.status.addEventListener("click", () => this.toggleMode());
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", () => this.refreshViews())
@@ -29050,7 +33687,8 @@ var TypewriterNocturnePlugin = class extends Plugin {
           const stage = this.activeStage();
           if (cm && cm.state.selection.ranges.some((r) => !r.empty))
             this.audio.play("select", false, stage ? stage.pan() : 0);
-          if (cm && cm.hasFocus) this.scheduleCursorSync(true);
+          if (cm && (cm.hasFocus || cm.contentDOM && cm.contentDOM.contains(document.activeElement)))
+            this.scheduleCursorSync(true);
         }
       },
       true
@@ -29059,7 +33697,10 @@ var TypewriterNocturnePlugin = class extends Plugin {
       document,
       "compositionstart",
       (e) => {
-        if (this.isInsideActiveEditor(e)) this.isComposingText = true;
+        if (this.isInsideActiveEditor(e)) {
+          this.isComposingText = true;
+          this._compStartMarginSnap = this.captureVisualLineSnapshot();
+        }
       },
       true
     );
@@ -29068,8 +33709,12 @@ var TypewriterNocturnePlugin = class extends Plugin {
       "compositionend",
       (e) => {
         if (this.isInsideActiveEditor(e)) {
+          if (this.ink) this.ink.markUserInput();
           this.isComposingText = false;
-          this.activeStage()?.strike(0.45);
+          const st = this.activeStage();
+          st?.strike(0.45);
+          this.scheduleMarginBellCheck(st, { snap: this._compStartMarginSnap });
+          this._compStartMarginSnap = null;
           this.scheduleCursorSync(true);
         }
       },
@@ -29088,15 +33733,69 @@ var TypewriterNocturnePlugin = class extends Plugin {
     }
     this.stageCache.clear();
     this.stages.clear();
-    document.querySelectorAll(".tn-view-active").forEach((el) => el.classList.remove("tn-view-active"));
+    if (this.leafSurfaces) {
+      for (const leaf of Array.from(this.leafSurfaces.keys())) {
+        this.destroyLeafSurface(leaf);
+      }
+      this.leafSurfaces.clear();
+    }
+    this.destroyLampHoverToolbar();
+    document.querySelectorAll(".tn-view-active").forEach((el) => {
+      el.classList.remove("tn-view-active");
+      el.style.removeProperty("--tn-room");
+      el.style.removeProperty("--tn-paper");
+      el.style.removeProperty("--tn-ink");
+    });
     for (const btn of this.lampButtons.values()) btn.remove();
     for (const btn of this.modeToggleButtons.values()) btn.remove();
     this.modeToggleButtons.clear();
     this.lampButtons.clear();
     this.audio.destroy();
+    if (this.ink) this.ink.destroy();
+    if (this.standby) this.standby.destroy();
+    if (this.wingSettleTimer) {
+      clearTimeout(this.wingSettleTimer);
+      this.wingSettleTimer = null;
+    }
     const feedStyleEl = document.getElementById("tn-physical-paper-feed-style");
     if (feedStyleEl) feedStyleEl.remove();
-    document.querySelectorAll(".tn-nocturne-active").forEach((el) => el.classList.remove("tn-nocturne-active"));
+    const bqStyleEl = document.getElementById("tn-reading-blockquote-style");
+    if (bqStyleEl) bqStyleEl.remove();
+    const tableEditStyleEl = document.getElementById("tn-table-cell-edit-style");
+    if (tableEditStyleEl) tableEditStyleEl.remove();
+    const blocksStyleEl = document.getElementById("tn-blocks-contrast-style");
+    if (blocksStyleEl) blocksStyleEl.remove();
+    const settingsStyleEl = document.getElementById("tn-settings-ui-style");
+    if (settingsStyleEl) settingsStyleEl.remove();
+    document.querySelectorAll(".tn-nocturne-active").forEach((el) => {
+      el.classList.remove(
+        "tn-nocturne-active",
+        "tn-reading-mode",
+        "tn-mode-off",
+        "tn-paper-dark",
+        "tn-physical-feed"
+      );
+      delete el.dataset.paper;
+      delete el.dataset.room;
+      delete el.dataset.filterStyle;
+      for (const v of [
+        "--tn-paper",
+        "--tn-ink",
+        "--tn-accent",
+        "--tn-room",
+        "--tn-metal",
+        "--tn-light-color",
+        "--tn-machine-height",
+        "--tn-editor-paper-left",
+        "--tn-editor-paper-right",
+        "--tn-paper-text-height",
+        "--tn-paper-tail-height",
+        "--tn-paper-feed-pad-top",
+        "--tn-paper-feed-pad-bottom"
+      ]) {
+        el.style.removeProperty(v);
+      }
+    });
   }
   async saveSettings() {
     await this.saveData(this.settings);
@@ -29110,29 +33809,50 @@ var TypewriterNocturnePlugin = class extends Plugin {
       stage.renderLight();
     }
   }
+  t(key, params = null, fallback = null) {
+    const lang = normalizeLang(this.settings && this.settings.uiLanguage);
+    return i18nT(lang, key, params, fallback);
+  }
+  trRoomName(roomId) {
+    const cfg = ROOMS[roomId];
+    return this.t("opt.room." + roomId, null, cfg && cfg.name || roomId);
+  }
+  onLanguageChanged() {
+    this.updateStatus();
+    this.destroyLampHoverToolbar();
+    for (const leaf of this.getMarkdownLeaves()) {
+      if (!leaf || !leaf.view) continue;
+      const isReading = typeof leaf.view.getMode === "function" && leaf.view.getMode() === "preview";
+      this.syncMachineStyleButton(leaf, isReading);
+      this.syncLampButton(leaf);
+    }
+  }
   updateStatus() {
     if (!this.status) return;
     this.status.setText(
-      this.settings.enabled ? "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F" : "\u6253\u5B57\u673A\uFF1A\u5173\u95ED"
+      this.t(this.settings.enabled ? "status.on" : "status.off")
     );
+    this.status.setAttr("aria-label", this.t("cmd.toggleMode"));
     this.status.toggleClass("is-active", this.settings.enabled);
   }
   async resetSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS);
+    const keepLang = normalizeLang(this.settings && this.settings.uiLanguage);
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, {
+      uiLanguage: keepLang,
+      renderBackground: false
+    });
     this.audio.stopTelegraph();
     await this.saveSettings();
     if (this.settingTab && this.settingTab.containerEl && this.settingTab.containerEl.isConnected) {
       this.settingTab.display();
     }
-    new Notice("Typewriter Prelude \u5DF2\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E");
+    new Notice(this.t("notice.reset"));
   }
   async toggleMode() {
     this.settings.enabled = !this.settings.enabled;
     if (!this.settings.enabled) this.audio.stopTelegraph();
     await this.saveSettings();
-    new Notice(
-      this.settings.enabled ? "Typewriter Prelude \u5DF2\u5F00\u542F" : "Typewriter Prelude \u5DF2\u5173\u95ED"
-    );
+    new Notice(this.t(this.settings.enabled ? "notice.modeOn" : "notice.modeOff"));
     if (this.settings.enabled) this.scheduleCursorSync(true);
   }
   getFirstRoomForMachineStyle(style) {
@@ -29147,8 +33867,9 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const mode = this.lighting ? this.lighting.getLightSource() : s.lightSource || "carriage";
     const firstRoom = this.getFirstRoomForMachineStyle(next);
     s.machineStyle = next;
+    if (this.ink) this.ink.onMachineStyleChange(next);
     s.room = firstRoom;
-    if (wasLit && mode === "carriage") {
+    if (wasLit && mode === "carriage" && s.renderMachine !== false) {
       s.lighting = false;
       this._relightAfterMachineSwap = true;
       this._relightTargetRoom = firstRoom;
@@ -29171,14 +33892,14 @@ var TypewriterNocturnePlugin = class extends Plugin {
       this.settingTab.display();
     }
     if (showNotice) {
-      new Notice(
-        "\u5DF2\u5207\u6362\u6253\u5B57\u673A\uFF1A" + (next === "braun" ? "\u535A\u6717\u7535\u5668" : "\u590D\u53E4\u673A\u68B0")
-      );
+      new Notice(this.t("notice.machineSwitched", { name: this.t("opt.machine." + next) }));
     }
   }
   async cycleMachineStyle() {
     const s = this.settings;
-    const next = (s.machineStyle || "classic") === "braun" ? "classic" : "braun";
+    const order = ["classic", "braun", "hermes"];
+    const cur = order.includes(s.machineStyle) ? s.machineStyle : "classic";
+    const next = order[(order.indexOf(cur) + 1) % order.length];
     await this.applyMachineStyleChange(next, { showNotice: true });
   }
   async toggleLamp() {
@@ -29195,17 +33916,20 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const s = this.settings;
     if (s.voice === "telegraph") return;
     if (style === "braun") {
-      if (s.voice !== "braun") this._lastClassicVoice = s.voice;
+      if (s.voice !== "braun" && s.voice !== "hermes") this._lastClassicVoice = s.voice;
       s.voice = "braun";
-    } else if (s.voice === "braun") {
-      s.voice = this._lastClassicVoice || "whisper";
+    } else if (style === "hermes") {
+      if (s.voice !== "braun" && s.voice !== "hermes") this._lastClassicVoice = s.voice;
+      s.voice = "hermes";
+    } else if (s.voice === "braun" || s.voice === "hermes") {
+      s.voice = "standard";
     }
   }
   getExistingSixPresets() {
     if (typeof ROOMS === "undefined" || !ROOMS) return [];
     return Object.entries(ROOMS).slice(0, 6).map(([id, cfg]) => ({
       id,
-      name: cfg && cfg.name || id,
+      name: this.trRoomName(id),
       lamp: cfg && cfg.lamp || "#ffd29a"
     }));
   }
@@ -29271,17 +33995,17 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const modeDefs = [
       {
         id: "carriage",
-        title: "\u6587\u5B57\u805A\u7126",
+        title: this.t("opt.lightSource.carriage"),
         svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 4H8z"/><path d="M8 8l-4 11h16L16 8" fill="currentColor" fill-opacity="0.16"/><line x1="12" y1="11" x2="12" y2="17"/></svg>'
       },
       {
         id: "desk-lamp",
-        title: "\u590D\u53E4\u53F0\u706F",
+        title: this.t("opt.lightSource.desk-lamp"),
         svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-1.5-4h-11z"/><path d="M12 7V4h5v16"/><path d="M13 20h7"/></svg>'
       },
       {
         id: "moonlight",
-        title: "\u7A97\u683C\u65E5\u5F71",
+        title: this.t("opt.lightSource.moonlight"),
         svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>'
       }
     ];
@@ -29353,7 +34077,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const row3 = document.createElement("div");
     row3.style.cssText = "display:flex;align-items:center;gap:7px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);";
     const sunIcon = document.createElement("span");
-    sunIcon.title = "\u706F\u5149\u4EAE\u5EA6";
+    sunIcon.title = this.t("lamp.brightness");
     sunIcon.style.cssText = "display:inline-flex;align-items:center;justify-content:center;color:#d6b26a;opacity:0.9;flex-shrink:0;";
     sunIcon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
     const range = document.createElement("input");
@@ -29362,7 +34086,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
     range.max = "100";
     range.step = "1";
     range.className = "tn-lamp-brightness-range";
-    range.setAttribute("aria-label", "\u706F\u5149\u4EAE\u5EA6");
+    range.setAttribute("aria-label", this.t("lamp.brightness"));
     const initVal = this.lighting ? this.lighting.getIntensity() : clamp(Math.round(Number(this.settings?.lightIntensity ?? 80)), 10, 100);
     range.value = String(initVal);
     range.style.setProperty("--tn-pct", (initVal - 10) / 90 * 100 + "%");
@@ -29405,7 +34129,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
     for (const [id, b] of this._lampModeBtns.entries()) {
       const selected = id === currentMode;
       if (id === "desk-lamp") {
-        b.title = selected ? isLampHidden ? "\u590D\u53E4\u53F0\u706F\uFF08\u5F53\u524D\u62DF\u771F\u590D\u53E4\u53F0\u706F\u5DF2\u9690\u85CF\uFF0C\u70B9\u51FB\u6062\u590D\u663E\u793A\uFF09" : "\u590D\u53E4\u53F0\u706F\uFF08\u70B9\u51FB\u9690\u85CF\u62DF\u771F\u590D\u53E4\u53F0\u706F\uFF0C\u4FDD\u7559\u706F\u5149\uFF09" : "\u5207\u6362\u5230\u590D\u53E4\u53F0\u706F\u6A21\u5F0F";
+        b.title = selected ? isLampHidden ? this.t("lamp.deskLampHidden") : this.t("lamp.deskLampVisible") : this.t("lamp.switchToDeskLamp");
         b.setAttribute("aria-label", b.title);
         b.style.opacity = selected && isLampHidden ? "0.58" : "1";
       }
@@ -29584,7 +34308,8 @@ var TypewriterNocturnePlugin = class extends Plugin {
   bindLampHoverToolbar(btn, leaf) {
     if (!this._lampPointerTrackBound) {
       this._lampPointerTrackBound = true;
-      window.addEventListener(
+      this.registerDomEvent(
+        window,
         "pointermove",
         (e) => {
           this._lastPointerPos = { x: e.clientX, y: e.clientY };
@@ -29642,10 +34367,37 @@ var TypewriterNocturnePlugin = class extends Plugin {
     this.settings.sound = !this.settings.sound;
     if (this.settings.sound) this.audio.unlock();
     else this.audio.stopTelegraph();
-    await this.saveSettings();
-    new Notice(
-      this.settings.sound ? "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F" : "\u673A\u68B0\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED"
-    );
+    await this.saveData(this.settings);
+    new Notice(this.t(this.settings.sound ? "notice.soundOn" : "notice.soundOff"));
+  }
+  async toggleBackground() {
+    this.settings.renderBackground = false;
+    new Notice(this.t("notice.betaBackgroundLocked"));
+  }
+  async repairInkMarks() {
+    const view = this.getActiveView();
+    if (!view || !view.file) {
+      new Notice(this.t("notice.inkNeedFile"));
+      return;
+    }
+    const cm = this.getCM(view);
+    if (!cm) {
+      new Notice(this.t("notice.inkNeedEdit"));
+      return;
+    }
+    try {
+      const count = await this.ink.repairFile(view.file.path, cm);
+      new Notice(
+        count > 0 ? this.t("notice.inkRepaired", { count }) : this.t("notice.inkNoRecord")
+      );
+    } catch (err) {
+      console.warn("Typewriter Prelude: ink repair failed.", err);
+      new Notice(this.t("notice.inkFailed"));
+    }
+  }
+  async cycleInk() {
+    if (!this.ink) return;
+    await this.ink.cycle({ showNotice: true });
   }
   getMarkdownLeaves() {
     return this.app.workspace.getLeavesOfType("markdown");
@@ -29676,7 +34428,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
     if (!btn || !btn.isConnected) {
       btn = leaf.view.addAction(
         "type",
-        "\u5207\u6362\u6253\u5B57\u673A\u6837\u5F0F",
+        this.t("action.switchMachine"),
         () => this.cycleMachineStyle()
       );
       btn.addClass("tn-machine-style-action");
@@ -29685,14 +34437,12 @@ var TypewriterNocturnePlugin = class extends Plugin {
     } else if (!btn.querySelector("svg")) {
       applyTypewriterOutlineIcon(btn);
     }
-    const show = !!this.settings.enabled && !isReading;
-    const isBraun = (this.settings.machineStyle || "classic") === "braun";
+    const show = !!this.settings.enabled && !isReading && this.settings.renderMachine !== false;
+    const curStyle = this.settings.machineStyle || "classic";
     btn.style.display = show ? "" : "none";
-    btn.toggleClass("is-active", show && isBraun);
-    btn.setAttr(
-      "aria-label",
-      isBraun ? "\u5207\u6362\u4E3A\u590D\u53E4\u673A\u68B0\u6253\u5B57\u673A" : "\u5207\u6362\u4E3A\u535A\u6717\u7535\u5668\u6253\u5B57\u673A"
-    );
+    btn.toggleClass("is-active", show && curStyle !== "classic");
+    const nextLabel = curStyle === "classic" ? this.t("action.switchToBraun") : curStyle === "braun" ? this.t("action.switchToHermes") : this.t("action.switchToClassic");
+    btn.setAttr("aria-label", nextLabel);
   }
   syncLampButton(leaf) {
     if (!leaf || !leaf.view || typeof leaf.view.addAction !== "function")
@@ -29710,19 +34460,244 @@ var TypewriterNocturnePlugin = class extends Plugin {
       btn.removeAttribute("aria-label");
       btn.removeAttribute("title");
     } else {
-      btn.setAttr("aria-label", "\u5F00\u542F\u706F\u5149");
+      btn.setAttr("aria-label", this.t("action.turnOnLamp"));
     }
     btn.style.display = this.settings.enabled ? "" : "none";
+  }
+  getOrCreateLeafSurface(leaf, host) {
+    const canvasHost = host.querySelector(".view-content") || host;
+    let surface = this.leafSurfaces.get(leaf);
+    if (surface && !surface.destroyed && surface.canvasHost === canvasHost && canvasHost.isConnected) {
+      return surface;
+    }
+    if (surface) this.destroyLeafSurface(leaf);
+    const wingsCanvas = document.createElement("div");
+    wingsCanvas.className = "tn-wings-layer";
+    const backdropCanvas = document.createElement("canvas");
+    backdropCanvas.className = "tn-backdrop-layer";
+    const paperCanvas = document.createElement("canvas");
+    paperCanvas.className = "tn-paper-layer";
+    const lightCanvas = document.createElement("canvas");
+    lightCanvas.className = "tn-light-layer";
+    canvasHost.append(wingsCanvas, backdropCanvas, paperCanvas, lightCanvas);
+    const theaterWings = new TheaterWingsLayer(wingsCanvas);
+    const paperBackdrop = new PaperBackdropLayer(backdropCanvas);
+    const glowLayer = new GlowLayer(lightCanvas);
+    const paperLight = PaperLight.create(paperCanvas, () => {
+      const activeStage = this.stages.get(leaf);
+      if (activeStage && !activeStage.destroyed && activeStage.active) {
+        activeStage.renderLight();
+      }
+    });
+    surface = {
+      canvasHost,
+      backdropCanvas,
+      wingsCanvas,
+      theaterWings,
+      paperCanvas,
+      lightCanvas,
+      paperBackdrop,
+      paperLight,
+      glowLayer,
+      paperSurfaceKey: null,
+      destroyed: false
+    };
+    this.leafSurfaces.set(leaf, surface);
+    return surface;
+  }
+  destroyLeafSurface(leaf) {
+    const surface = this.leafSurfaces && this.leafSurfaces.get(leaf);
+    if (!surface) return;
+    this.leafSurfaces.delete(leaf);
+    if (surface.destroyed) return;
+    surface.destroyed = true;
+    if (surface.paperBackdrop) {
+      try {
+        surface.paperBackdrop.destroy();
+      } catch (_) {
+      }
+    }
+    if (surface.theaterWings) {
+      try {
+        surface.theaterWings.destroy();
+      } catch (_) {
+      }
+    }
+    if (surface.paperLight) {
+      try {
+        surface.paperLight.dispose();
+      } catch (_) {
+      }
+    }
+    for (const el of [
+      surface.wingsCanvas,
+      surface.backdropCanvas,
+      surface.paperCanvas,
+      surface.lightCanvas
+    ]) {
+      if (el) el.remove();
+    }
+  }
+  resolveStageBox(totalWidth, editorLeft = null) {
+    const w = Math.max(160, Math.round(totalWidth || 0));
+    const ws = this.app && this.app.workspace;
+    const leftSplit = ws && ws.leftSplit;
+    const leftCollapsed = !!(leftSplit && leftSplit.collapsed);
+    if (leftSplit && !leftCollapsed && leftSplit.containerEl && leftSplit.containerEl.offsetWidth > 40) {
+      this.rememberedLeftSplit = leftSplit.containerEl.offsetWidth;
+    }
+    if (this.settings && (this.settings.enabled === false || this.settings.renderBackground === false)) {
+      return { x: 0, width: w, leftWing: 0, rightWing: 0 };
+    }
+    if (leftCollapsed) {
+      this.wingsActive = true;
+      this.wasLeftCollapsed = true;
+      if (this.wingSettleTimer) {
+        clearTimeout(this.wingSettleTimer);
+        this.wingSettleTimer = null;
+      }
+    }
+    if (!leftCollapsed && !this.wingsActive) {
+      this.baselineCenterWidth = w;
+      if (Number.isFinite(editorLeft)) this.anchorScreenX = Math.round(editorLeft);
+      return { x: 0, width: w, leftWing: 0, rightWing: 0 };
+    }
+    const allowLeft = leftCollapsed || this.wasLeftCollapsed;
+    let rawLeftWing = 0;
+    if (allowLeft) {
+      if (Number.isFinite(editorLeft) && Number.isFinite(this.anchorScreenX)) {
+        rawLeftWing = Math.max(0, Math.round(this.anchorScreenX - editorLeft));
+      } else if (leftCollapsed) {
+        rawLeftWing = Math.max(0, Math.round(this.rememberedLeftSplit || 280));
+      }
+    }
+    const maxLeftWing = Math.max(0, w - 260);
+    const leftWing = Math.min(rawLeftWing, maxLeftWing);
+    const stageW = Math.max(160, w - leftWing);
+    if (!leftCollapsed && leftWing === 0) {
+      this.wingsActive = false;
+      this.wasLeftCollapsed = false;
+      if (this.wingSettleTimer) {
+        clearTimeout(this.wingSettleTimer);
+        this.wingSettleTimer = null;
+      }
+      this.baselineCenterWidth = w;
+      if (Number.isFinite(editorLeft)) this.anchorScreenX = Math.round(editorLeft);
+      return { x: 0, width: w, leftWing: 0, rightWing: 0 };
+    }
+    if (!leftCollapsed && !this.wingSettleTimer) {
+      this.wingSettleTimer = setTimeout(() => {
+        this.wingSettleTimer = null;
+        const curWs = this.app && this.app.workspace;
+        const lc = !!(curWs && curWs.leftSplit && curWs.leftSplit.collapsed);
+        if (!lc) {
+          this.wingsActive = false;
+          this.wasLeftCollapsed = false;
+          for (const st of this.stages.values()) {
+            if (st && !st.destroyed) st.resize();
+          }
+        }
+      }, 420);
+    }
+    return { x: leftWing, width: stageW, leftWing, rightWing: 0 };
+  }
+  syncSiblingView(host, isReading, activeStage, settings, room, paper) {
+    const sibling = host.querySelector(
+      isReading ? ".markdown-source-view" : ".markdown-reading-view"
+    );
+    if (!sibling) return;
+    sibling.classList.add("tn-nocturne-active");
+    sibling.classList.toggle("tn-reading-mode", !isReading);
+    sibling.classList.toggle("tn-mode-off", !settings.enabled);
+    sibling.classList.toggle("tn-paper-dark", !!paper.dark);
+    sibling.dataset.paper = settings.paper;
+    sibling.dataset.room = settings.room;
+    setPaperFilterStyle(sibling, settings.filterStyle);
+    sibling.style.setProperty("--tn-paper", paper.color);
+    sibling.style.setProperty("--tn-ink", paper.ink);
+    sibling.dataset.ink = this.ink ? this.ink.getCurrent() : "default";
+    sibling.style.setProperty("--tn-accent", paper.accent);
+    sibling.style.setProperty("--tn-room", room.room);
+    sibling.style.setProperty("--tn-metal", room.metal);
+    sibling.style.setProperty("--tn-light-color", room.lamp);
+    const layoutRef = activeStage && activeStage.machineLayout;
+    if (!layoutRef || layoutRef.width < 10 || layoutRef.height < 10) return;
+    const targetIsReading = !isReading;
+    const deferTargetEdit = !targetIsReading && isReading && !!(this.standby && this.standby.isFeatureEnabled());
+    const targetLayout = machineLayout(
+      layoutRef.width,
+      layoutRef.height,
+      targetIsReading,
+      this.resolveStageBox(layoutRef.width, host && host.getBoundingClientRect ? host.getBoundingClientRect().left : null),
+      settings.renderMachine === false || deferTargetEdit
+    );
+    const sibL = Math.max(0, Math.round(targetLayout.leftWing || 0));
+    sibling.style.setProperty("--tn-wing-left", sibL + "px");
+    sibling.classList.toggle("tn-has-left-wing", sibL > 0);
+    sibling.style.removeProperty("--tn-wing-right");
+    sibling.classList.remove("tn-has-right-wing");
+    const paperLeft = clamp(targetLayout.sheet.x, 0, layoutRef.width);
+    const paperRight = clamp(
+      targetLayout.sheet.x + targetLayout.sheet.width,
+      paperLeft,
+      layoutRef.width
+    );
+    const textBottom = clamp(targetLayout.text.height, 0, layoutRef.height);
+    const paperBottom = clamp(
+      targetLayout.sheet.y + targetLayout.sheet.height,
+      textBottom,
+      layoutRef.height
+    );
+    sibling.style.setProperty(
+      "--tn-machine-height",
+      targetLayout.machineHeight + "px"
+    );
+    sibling.style.setProperty("--tn-editor-paper-left", paperLeft + "px");
+    sibling.style.setProperty("--tn-editor-paper-right", paperRight + "px");
+    sibling.style.setProperty("--tn-paper-text-height", textBottom + "px");
+    sibling.style.setProperty(
+      "--tn-paper-tail-height",
+      paperBottom - textBottom + "px"
+    );
+    if (!targetIsReading && settings.enabled && !deferTargetEdit) {
+      const viewH = layoutRef.height;
+      const requestedTargetY = viewH * (clamp(Number(settings.cursorPosition ?? 72), 18, 78) / 100);
+      const paperLimitY = Math.max(64, targetLayout.text.height - 20);
+      const typingLineY = clamp(
+        Math.min(requestedTargetY, paperLimitY),
+        64,
+        paperLimitY
+      );
+      const padBottom = Math.max(
+        Math.round((targetLayout.machineHeight || 160) + 48),
+        Math.round(viewH - typingLineY + 48)
+      );
+      sibling.style.setProperty("--tn-paper-feed-pad-bottom", padBottom + "px");
+      if (settings.physicalPaperFeed !== false) {
+        const padTop = Math.max(0, Math.round(typingLineY - 96));
+        sibling.style.setProperty("--tn-paper-feed-pad-top", padTop + "px");
+        sibling.classList.add("tn-physical-feed");
+      } else {
+        sibling.style.setProperty("--tn-paper-feed-pad-top", "0px");
+        sibling.classList.remove("tn-physical-feed");
+      }
+    } else {
+      sibling.classList.remove("tn-physical-feed");
+      sibling.style.removeProperty("--tn-paper-feed-pad-top");
+      sibling.style.removeProperty("--tn-paper-feed-pad-bottom");
+    }
   }
   refreshViews() {
     const leaves = this.getMarkdownLeaves();
     const alive = new Set(leaves);
+    if (this.standby) this.standby.prune(alive);
     for (const [leaf, pair] of this.stageCache) {
       if (!alive.has(leaf) || !leaf.view || !leaf.view.containerEl.isConnected) {
         if (pair.edit) pair.edit.destroy();
         if (pair.reading) pair.reading.destroy();
         this.stageCache.delete(leaf);
         this.stages.delete(leaf);
+        this.destroyLeafSurface(leaf);
       }
     }
     for (const [leaf, btn] of this.modeToggleButtons) {
@@ -29759,19 +34734,69 @@ var TypewriterNocturnePlugin = class extends Plugin {
         pair = { edit: null, reading: null };
         this.stageCache.set(leaf, pair);
       }
-      if (pair[otherKey]) pair[otherKey].setActive(false);
+      const cameFromReading = !isReading && !!(pair.reading && !pair.reading.destroyed && pair.reading.active);
+      if (cameFromReading && this.standby) {
+        this.standby.armLeaf(leaf);
+      }
+      if (pair[otherKey] && !pair[otherKey].destroyed) {
+        const otherStage = pair[otherKey];
+        otherStage.setActive(false);
+        if (otherStage.source) {
+          otherStage.source.classList.toggle("tn-mode-off", !this.settings.enabled);
+        }
+        if (!this.settings.enabled) {
+          otherStage.clearModeAnimTimers();
+          otherStage._modeTransitioning = false;
+          otherStage.restoreMachineCanvasHost();
+          if (otherStage.machineCanvas) {
+            otherStage.machineCanvas.style.visibility = "hidden";
+          }
+        }
+        if (this.settings.renderMachine === false) {
+          otherStage.clearModeAnimTimers();
+          otherStage._modeTransitioning = false;
+          otherStage.restoreMachineCanvasHost();
+          otherStage.suspendMachineWebGL();
+          if (otherStage.railCanvas) {
+            otherStage.railCanvas.style.visibility = "hidden";
+          }
+        }
+      }
+      if (isReading && this.standby) {
+        this.standby.clearLeaf(leaf);
+      }
+      const hostRect = host.getBoundingClientRect();
+      const isLeafVisible = leaf === this.app.workspace.activeLeaf || host.offsetParent !== null && hostRect.width >= 10 && hostRect.height >= 10;
+      if (!isLeafVisible) {
+        if (pair.edit && !pair.edit.destroyed) {
+          pair.edit.suspendMachineWebGL();
+        }
+        const bgSurface = this.leafSurfaces.get(leaf);
+        if (bgSurface && bgSurface.paperBackdrop) bgSurface.paperBackdrop.pause();
+        continue;
+      }
       const source = isReading ? host.querySelector(".markdown-reading-view") : host.querySelector(".markdown-source-view");
       const editor = isReading ? source && source.querySelector(".markdown-preview-view") : source && source.querySelector(".cm-editor");
       if (!source || !editor) continue;
+      const surface = this.getOrCreateLeafSurface(leaf, host);
       let stage = pair[modeKey];
-      if (!stage || stage.destroyed || stage.source !== source || stage.editor !== editor) {
+      if (!stage || stage.destroyed || stage.source !== source || stage.editor !== editor || stage.surface !== surface) {
+        const isColdFromReading = !isReading && !!(pair.reading && !pair.reading.destroyed);
         if (stage) stage.destroy();
-        stage = new NocturneStage(this, leaf, source, editor, isReading);
+        stage = new NocturneStage(this, leaf, source, editor, isReading, surface);
+        if (isColdFromReading && !(this.standby && this.standby.isLeafInStandby(leaf))) stage._animateOnFirstReady = true;
         pair[modeKey] = stage;
+      } else if (!isReading) {
+        stage.syncScrollBinding();
       }
       stage.setActive(true);
       this.stages.set(leaf, stage);
       stage.update(this.settings);
+      this.syncSiblingView(host, isReading, stage, this.settings, room, paper);
+      if (this.ink) this.ink.syncView(leaf);
+      if (!this.settings.enabled && surface && surface.paperBackdrop) {
+        surface.paperBackdrop.pause();
+      }
       if (stage.deskLamp && this.settings.enabled) {
         stage.renderLight();
       }
@@ -29797,8 +34822,10 @@ var TypewriterNocturnePlugin = class extends Plugin {
   }
   onKeyDown(event) {
     if (!this.settings.enabled || !this.isInsideActiveEditor(event)) return;
+    if (this.ink && !(event.ctrlKey || event.metaKey || event.altKey)) this.ink.markUserInput();
     const stage = this.activeStage();
     if (!stage) return;
+    if (this.standby && this.standby.isStageInStandby(stage)) return;
     const modified = event.ctrlKey || event.metaKey || event.altKey;
     const isSpace = event.key === " " || event.code === "Space";
     const isBackspace = event.key === "Backspace" || event.code === "Backspace";
@@ -29816,6 +34843,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
       } else if (isBackspace || isDelete) {
         this.audio.play("backspace", event.repeat, stage.pan());
         stage.strike(0.55);
+        this.scheduleMarginBellCheck(stage, { disarmOnly: true });
       } else if (event.key === "Enter" || event.code === "Enter" || event.code === "NumpadEnter") {
         this.audio.play("commit", event.repeat, stage.pan());
         stage.strike(0.8);
@@ -29835,6 +34863,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
     if (event.key === "Enter" || event.code === "Enter" || event.code === "NumpadEnter") {
       this.audio.play("return", event.repeat, stage.pan());
       stage.carriageReturn();
+      this.resetMarginBellState();
     } else if (isBackspace || isDelete) {
       this.audio.play("backspace", event.repeat, stage.pan());
       stage.strike(0.55);
@@ -29849,22 +34878,87 @@ var TypewriterNocturnePlugin = class extends Plugin {
       if (!modified) {
         this.audio.play("space", event.repeat, stage.pan());
         stage.strike(0.75);
+        this.scheduleMarginBellCheck(stage);
       }
     } else if (isImeTextKey && !modified) {
       this.audio.play("key", event.repeat, stage.pan(), char);
       stage.strike(1);
-      const cm = this.getCM(this.getActiveView());
-      try {
-        const pos = cm.state.selection.main.head, rect = cm.coordsAtPos(pos), box = cm.dom.getBoundingClientRect();
-        const line = cm.state.doc.lineAt(pos).number;
-        if (rect && (rect.left - box.left) / Math.max(1, box.width) > 0.93 && this.lastMarginBellLine !== line) {
-          this.audio.play("bell", false, stage.pan());
-          this.lastMarginBellLine = line;
-        }
-      } catch (_) {
-      }
+      this.scheduleMarginBellCheck(stage);
     }
     this.scheduleCursorSync(true);
+  }
+  resetMarginBellState() {
+    this._lastMarginBellVisualKey = null;
+    this._compStartMarginSnap = null;
+  }
+  captureVisualLineSnapshot() {
+    const cm = this.getCM(this.getActiveView());
+    if (!cm || !cm.contentDOM || !cm.state || !cm.state.selection) return null;
+    try {
+      const pos = cm.state.selection.main.head;
+      const docLen = cm.state.doc.length;
+      const lineNum = cm.state.doc.lineAt(pos).number;
+      const rect = cm.coordsAtPos(pos, -1) || cm.coordsAtPos(pos);
+      if (!rect) return null;
+      const cRect = cm.contentDOM.getBoundingClientRect();
+      const cStyle = getComputedStyle(cm.contentDOM);
+      const padL = parseFloat(cStyle.paddingLeft) || 0;
+      const padR = parseFloat(cStyle.paddingRight) || 0;
+      const textLeft = cRect.left + padL;
+      const textWidth = Math.max(40, cRect.right - padR - textLeft);
+      const lineH = Math.max(12, rect.bottom - rect.top);
+      const rowIdx = Math.round((rect.top - cRect.top) / Math.max(10, lineH * 0.72));
+      return {
+        docLen,
+        lineNum,
+        top: rect.top,
+        lineH,
+        rowKey: lineNum + ":" + rowIdx,
+        ratio: (rect.right - textLeft) / textWidth
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+  scheduleMarginBellCheck(stage, opts = {}) {
+    if (!this.settings.enabled || !this.settings.sound || this.settings.marginBell === false || !stage)
+      return;
+    const snap = opts.snap || this.captureVisualLineSnapshot();
+    const disarmOnly = !!opts.disarmOnly;
+    const runCheck = () => {
+      if (!this.settings.enabled || !this.settings.sound || this.settings.marginBell === false)
+        return;
+      const after = this.captureVisualLineSnapshot();
+      if (!after) return;
+      if (disarmOnly) {
+        if (after.ratio < 0.78 && this._lastMarginBellVisualKey === after.rowKey) {
+          this._lastMarginBellVisualKey = null;
+        }
+        return;
+      }
+      if (snap && after.docLen <= snap.docLen) return;
+      const softWrapped = !!snap && after.lineNum === snap.lineNum && after.top - snap.top > Math.max(8, snap.lineH * 0.55);
+      if (softWrapped) {
+        if (this._lastMarginBellVisualKey !== snap.rowKey) {
+          this._lastMarginBellVisualKey = snap.rowKey;
+          this.audio.play("bell", false, stage.pan());
+        }
+        return;
+      }
+      if (after.ratio >= 0.935) {
+        if (this._lastMarginBellVisualKey !== after.rowKey) {
+          this._lastMarginBellVisualKey = after.rowKey;
+          this.audio.play("bell", false, stage.pan());
+        }
+      } else if (after.ratio < 0.75 && this._lastMarginBellVisualKey === after.rowKey) {
+        this._lastMarginBellVisualKey = null;
+      }
+    };
+    const id = requestAnimationFrame(() => {
+      this.frames.delete(id);
+      runCheck();
+    });
+    this.frames.add(id);
   }
   scheduleCursorSync(recenter) {
     if (!this.settings.enabled) return;
@@ -29887,6 +34981,50 @@ var TypewriterNocturnePlugin = class extends Plugin {
       })
     );
   }
+  /* tn-patch:table-editing-v1 */
+  getNestedEditorCaretRect(cm) {
+    if (!cm || !cm.contentDOM) return null;
+    const activeEl = document.activeElement;
+    if (!activeEl || activeEl === cm.contentDOM || !cm.contentDOM.contains(activeEl)) {
+      return null;
+    }
+    const nestedEditor = activeEl.closest(".cm-editor");
+    if (!nestedEditor || nestedEditor === cm.dom) return null;
+    const domSel = window.getSelection();
+    if (domSel && domSel.rangeCount > 0) {
+      try {
+        const range = domSel.getRangeAt(0).cloneRange();
+        range.collapse(false);
+        const rects = range.getClientRects();
+        if (rects && rects.length > 0) {
+          const r = rects[rects.length - 1];
+          if (r && (r.height > 0 || r.top > 0 || r.left > 0)) return r;
+        }
+        const br = range.getBoundingClientRect();
+        if (br && (br.height > 0 || br.top > 0 || br.left > 0)) return br;
+        let node = range.startContainer;
+        if (node && node.nodeType === 3) node = node.parentElement;
+        if (node && node.nodeType === 1) {
+          const lineEl = node.closest(".cm-line") || node;
+          const lr = lineEl.getBoundingClientRect();
+          if (lr && lr.height > 0) {
+            const padL = parseFloat(getComputedStyle(lineEl).paddingLeft) || 0;
+            const x = lr.left + padL;
+            return { left: x, right: x, top: lr.top, bottom: lr.bottom };
+          }
+        }
+      } catch (_) {
+      }
+    }
+    const fallbackEl = activeEl.querySelector(".cm-activeLine, .cm-line") || activeEl;
+    const fr = fallbackEl.getBoundingClientRect();
+    if (fr && fr.height > 0) {
+      const padL = parseFloat(getComputedStyle(fallbackEl).paddingLeft) || 0;
+      const x = fr.left + padL;
+      return { left: x, right: x, top: fr.top, bottom: fr.bottom };
+    }
+    return null;
+  }
   syncCaret(recenter) {
     if (!this.settings.enabled) return;
     const view = this.getActiveView();
@@ -29898,11 +35036,13 @@ var TypewriterNocturnePlugin = class extends Plugin {
     if (!source) return;
     const stage = this.stages.get(leaf);
     if (!stage) return;
+    if (this.standby && this.standby.isStageInStandby(stage)) return;
     try {
       const sel = cm.state.selection.main;
       const pos = sel.head;
       const assoc = sel.assoc || 1;
-      const initialCaret = cm.coordsAtPos(pos, assoc);
+      const nestedCaret = this.getNestedEditorCaretRect(cm);
+      const initialCaret = nestedCaret || cm.coordsAtPos(pos, assoc);
       if (!initialCaret) return;
       const viewport = cm.scrollDOM.getBoundingClientRect();
       const editorRect = cm.dom.getBoundingClientRect();
@@ -29918,7 +35058,7 @@ var TypewriterNocturnePlugin = class extends Plugin {
         );
         cm.scrollDOM.scrollTop = clamp(cm.scrollDOM.scrollTop + delta, 0, max);
       }
-      const caret = cm.coordsAtPos(pos, assoc) || initialCaret;
+      const caret = (nestedCaret ? this.getNestedEditorCaretRect(cm) : cm.coordsAtPos(pos, assoc)) || initialCaret;
       const x = (caret.left + caret.right) * 0.5 - editorRect.left;
       const caretBottom = caret.bottom - editorRect.top;
       stage.setCursor(x, caretBottom, Math.max(1, caret.bottom - caret.top));
@@ -29927,25 +35067,50 @@ var TypewriterNocturnePlugin = class extends Plugin {
   }
 };
 var NocturneStage = class {
-  constructor(plugin, leaf, source, editor, isReading = false) {
+  constructor(plugin, leaf, source, editor, isReading = false, surface = null) {
     this.plugin = plugin;
     this.leaf = leaf;
     this.source = source;
     this.editor = editor;
     this.isReading = isReading;
+    this.surface = surface;
+    this.canvasHost = surface && surface.canvasHost || this.source;
     this.active = true;
     this.destroyed = false;
-    this.backdropCanvas = document.createElement("canvas");
-    this.backdropCanvas.className = "tn-backdrop-layer";
-    this.paperCanvas = document.createElement("canvas");
-    this.paperCanvas.className = "tn-paper-layer";
-    this.lightCanvas = document.createElement("canvas");
-    this.lightCanvas.className = "tn-light-layer";
-    this.railCanvas = document.createElement("canvas");
-    this.railCanvas.className = "tn-rail-layer";
-    this.machineCanvas = document.createElement("canvas");
-    this.machineCanvas.className = "tn-machine-layer";
-    this.machineCanvas.style.visibility = "hidden";
+    if (surface) {
+      this.backdropCanvas = surface.backdropCanvas;
+      this.wingsCanvas = surface.wingsCanvas;
+      this.theaterWings = surface.theaterWings;
+      this.paperCanvas = surface.paperCanvas;
+      this.lightCanvas = surface.lightCanvas;
+      this.paperBackdrop = surface.paperBackdrop;
+      this.paperLight = surface.paperLight;
+      this.glowLayer = surface.glowLayer;
+    } else {
+      this.backdropCanvas = document.createElement("canvas");
+      this.backdropCanvas.className = "tn-backdrop-layer";
+      this.paperCanvas = document.createElement("canvas");
+      this.paperCanvas.className = "tn-paper-layer";
+      this.lightCanvas = document.createElement("canvas");
+      this.lightCanvas.className = "tn-light-layer";
+      this.canvasHost.append(this.backdropCanvas, this.paperCanvas, this.lightCanvas);
+      this.paperBackdrop = new PaperBackdropLayer(this.backdropCanvas);
+      this.paperLight = PaperLight.create(this.paperCanvas, () => {
+        if (!this.destroyed && this.active) this.renderLight();
+      });
+      this.glowLayer = new GlowLayer(this.lightCanvas);
+    }
+    if (!this.isReading) {
+      this.railCanvas = document.createElement("canvas");
+      this.railCanvas.className = "tn-rail-layer";
+      this.machineCanvas = document.createElement("canvas");
+      this.machineCanvas.className = "tn-machine-layer";
+      this.machineCanvas.style.visibility = "hidden";
+      this.canvasHost.append(this.railCanvas, this.machineCanvas);
+    } else {
+      this.railCanvas = null;
+      this.machineCanvas = null;
+    }
     this.cursor = {
       x: editor.clientWidth * 0.5,
       y: editor.clientHeight * 0.44,
@@ -29957,20 +35122,12 @@ var NocturneStage = class {
     this.machineSpool = 0;
     this.machineSway = 0;
     this.platenTurn = 0;
-    this.source.append(
-      this.backdropCanvas,
-      this.paperCanvas,
-      this.lightCanvas,
-      this.railCanvas,
-      this.machineCanvas
-    );
-    this.paperBackdrop = new PaperBackdropLayer(this.backdropCanvas);
-    this.paperLight = PaperLight.create(this.paperCanvas, () => {
-      if (!this.destroyed) this.renderLight();
-    });
-    this.glowLayer = new GlowLayer(this.lightCanvas);
     this.source.classList.add("tn-nocturne-active");
     this.source.classList.toggle("tn-reading-mode", this.isReading);
+    this.source.classList.toggle(
+      "tn-mode-off",
+      !(plugin && plugin.settings && plugin.settings.enabled)
+    );
     this.deskLamp = new VictorianDeskLamp({
       host: leaf.view.containerEl,
       editor: this.editor,
@@ -30018,7 +35175,10 @@ var NocturneStage = class {
         if (!this._scrollLightRaf) {
           this._scrollLightRaf = requestAnimationFrame(() => {
             this._scrollLightRaf = 0;
-            if (!this.destroyed && this.active) this.renderLight();
+            if (!this.destroyed && this.active) {
+              this.renderLight();
+              if (this.machineReady) this.renderRail();
+            }
           });
         }
       }
@@ -30033,7 +35193,7 @@ var NocturneStage = class {
     this.source.addEventListener("pointerdown", this.machinePointerDown, true);
     this.machineMouseDownBlock = (e) => {
       if (e.button !== 0) return;
-      if (this.isInMachineInteractionZone && this.isInMachineInteractionZone(e.clientX, e.clientY)) {
+      if (this.isInMachineInteractionZone && this.isInMachineInteractionZone(e.clientX, e.clientY) || this.hitTestMachine && this.hitTestMachine(e.clientX, e.clientY)) {
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === "function")
@@ -30047,16 +35207,76 @@ var NocturneStage = class {
     this.resizeObserver = new ResizeObserver(() => {
       if (this._modeTransitioning) return;
       if (this._suppressInitialResize) return;
-      this.resize();
+      this.resize({ fromObserver: true });
     });
     this.resizeObserver.observe(this.editor);
-    this._suppressInitialResize = true;
-    requestAnimationFrame(() => {
-      if (this.destroyed) return;
+    const initRect = this.editor.getBoundingClientRect();
+    if (initRect.width >= 10 && initRect.height >= 10) {
       this._suppressInitialResize = false;
-      this.resize();
       this.update(plugin.settings);
-    });
+    } else {
+      this._suppressInitialResize = true;
+      requestAnimationFrame(() => {
+        if (this.destroyed) return;
+        this._suppressInitialResize = false;
+        this.resize();
+        this.update(plugin.settings);
+      });
+    }
+  }
+  syncScrollBinding() {
+    if (this.isReading || this.destroyed) return;
+    const cm = this.plugin.getCM(this.leaf.view);
+    const latestScrollDOM = cm && cm.scrollDOM;
+    if (latestScrollDOM === this.scrollDOM) return;
+    if (this.scrollDOM) {
+      this.scrollDOM.removeEventListener("scroll", this.scrollHandler);
+    }
+    this.scrollDOM = latestScrollDOM || null;
+    if (this.scrollDOM) {
+      this.scrollDOM.addEventListener("scroll", this.scrollHandler, {
+        passive: true
+      });
+    }
+  }
+  suspendMachineWebGL() {
+    if (this.destroyed || this.isReading || this._modeTransitioning) return;
+    if (this.pendingMachine) {
+      if (this.pendingMachine.timer) clearTimeout(this.pendingMachine.timer);
+      try {
+        this.pendingMachine.renderer && this.pendingMachine.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
+      this.pendingMachine = null;
+    }
+    if (this.pendingSpecBuild) {
+      try {
+        this.pendingSpecBuild.renderer && this.pendingSpecBuild.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingSpecBuild.canvas) this.pendingSpecBuild.canvas.remove();
+      this.pendingSpecBuild = null;
+    }
+    if (this.machineRenderer) {
+      try {
+        this.machineRenderer.dispose();
+      } catch (_) {
+      }
+      this.machineRenderer = null;
+      this.machineReady = false;
+      this.machineAttempted = false;
+      this.machineSpecKey = null;
+      this._lastMachineDims = null;
+      if (this.machineCanvas) {
+        const freshCanvas = document.createElement("canvas");
+        freshCanvas.className = "tn-machine-layer";
+        freshCanvas.style.cssText = this.machineCanvas.style.cssText;
+        freshCanvas.style.visibility = "hidden";
+        this.machineCanvas.replaceWith(freshCanvas);
+        this.machineCanvas = freshCanvas;
+      }
+    }
   }
   clearModeAnimTimers() {
     if (this._modeAnimRaf1) {
@@ -30144,50 +35364,26 @@ var NocturneStage = class {
     }
   }
   animateMachineExit() {
-    if (this.destroyed || this.isReading || !this.machineCanvas || !this.machineReady)
+    if (this.destroyed || this.isReading || !this.machineCanvas || !this.machineReady || !(this.plugin && this.plugin.settings && this.plugin.settings.enabled) || this.plugin.settings.renderMachine === false || this.plugin.standby && this.plugin.standby.isMachineDeferred(this)) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
       return;
+    }
     if (this.plugin && this.plugin.settings && this.plugin.settings.reducedMotion) {
       this.clearModeAnimTimers();
       this._modeTransitioning = false;
       this.restoreMachineCanvasHost();
+      this.machineCanvas.style.visibility = "hidden";
       return;
     }
     const canvas = this.machineCanvas;
-    const overlayHost = this._getExitOverlayHost();
-    const overlayRect = this._exitOverlayRect;
     const dropDistance = this._resolveMachineDropDistance(canvas);
     const exitMs = 500;
     this.clearModeAnimTimers();
     this._modeTransitioning = true;
-    if (overlayHost && overlayRect && overlayRect.width > 10 && overlayRect.height > 10) {
-      if (!this._exitSavedStyle) {
-        this._exitSavedStyle = {
-          position: canvas.style.position,
-          left: canvas.style.left,
-          top: canvas.style.top,
-          right: canvas.style.right,
-          bottom: canvas.style.bottom,
-          width: canvas.style.width,
-          height: canvas.style.height,
-          zIndex: canvas.style.zIndex,
-          pointerEvents: canvas.style.pointerEvents
-        };
-      }
-      if (canvas.parentElement !== overlayHost) {
-        overlayHost.appendChild(canvas);
-        this._machineCanvasReparented = true;
-      }
-      canvas.style.position = "absolute";
-      canvas.style.left = `${overlayRect.left}px`;
-      canvas.style.top = `${overlayRect.top}px`;
-      canvas.style.right = "auto";
-      canvas.style.bottom = "auto";
-      canvas.style.width = `${overlayRect.width}px`;
-      canvas.style.height = `${overlayRect.height}px`;
-      canvas.style.zIndex = "25";
-      canvas.style.pointerEvents = "none";
-      canvas.style.visibility = "visible";
-    }
+    canvas.style.visibility = "visible";
     canvas.style.willChange = "transform";
     canvas.style.transition = "none";
     canvas.style.transform = "translate3d(0, 0, 0)";
@@ -30198,45 +35394,44 @@ var NocturneStage = class {
     this._modeAnimRaf1 = requestAnimationFrame(() => {
       this._modeAnimRaf1 = 0;
       if (this.destroyed || this.machineCanvas !== canvas) return;
-      try {
-        this.renderMachine();
-      } catch (_) {
-      }
       void canvas.offsetHeight;
-      this._modeAnimRaf2 = requestAnimationFrame(() => {
-        this._modeAnimRaf2 = 0;
-        if (this.destroyed || this.machineCanvas !== canvas) return;
-        canvas.style.transition = `transform ${exitMs}ms cubic-bezier(0.22, 0.61, 0.36, 1)`;
-        canvas.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
-      });
+      canvas.style.transition = "transform " + exitMs + "ms cubic-bezier(0.22, 0.61, 0.36, 1)";
+      canvas.style.transform = "translate3d(0, " + dropDistance + "px, 0)";
     });
     this._modeExitTimer = setTimeout(() => {
       this._modeExitTimer = null;
       this._modeTransitioning = false;
-      if (this.destroyed || this.active || this.machineCanvas !== canvas)
-        return;
+      if (this.destroyed || this.active || this.machineCanvas !== canvas) return;
+      canvas.style.visibility = "hidden";
       this.restoreMachineCanvasHost();
     }, exitMs + 60);
   }
   animateMachineEnter() {
-    if (this.destroyed || this.isReading || !this.machineCanvas) return;
+    if (this.destroyed || this.isReading || !this.machineCanvas || !(this.plugin && this.plugin.settings && this.plugin.settings.enabled) || this.plugin.settings.renderMachine === false || this.plugin.standby && this.plugin.standby.isMachineDeferred(this)) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
+      return;
+    }
     this.clearModeAnimTimers();
     this.restoreMachineCanvasHost();
+    const canvas = this.machineCanvas;
+    if (this.machineReady) canvas.style.visibility = "visible";
     if (this.plugin && this.plugin.settings && this.plugin.settings.reducedMotion)
       return;
-    const canvas = this.machineCanvas;
     const dropDistance = this._resolveMachineDropDistance(canvas);
     const enterMs = 500;
     this._modeTransitioning = true;
     canvas.style.willChange = "transform";
     canvas.style.transition = "none";
-    canvas.style.transform = `translate3d(0, ${dropDistance}px, 0)`;
+    canvas.style.transform = "translate3d(0, " + dropDistance + "px, 0)";
     this._modeAnimRaf1 = requestAnimationFrame(() => {
       this._modeAnimRaf1 = 0;
       if (this.destroyed || !this.active || this.machineCanvas !== canvas)
         return;
       void canvas.offsetHeight;
-      canvas.style.transition = `transform ${enterMs}ms cubic-bezier(0.18, 0.9, 0.28, 1)`;
+      canvas.style.transition = "transform " + enterMs + "ms cubic-bezier(0.18, 0.9, 0.28, 1)";
       canvas.style.transform = "translate3d(0, 0, 0)";
       this._modeAnimTimer = setTimeout(() => {
         this._modeAnimTimer = null;
@@ -30257,6 +35452,11 @@ var NocturneStage = class {
     this.active = active;
     if (!active && this.deskLamp) this.deskLamp.hideImmediate();
     if (!active && this.paperBackdrop) this.paperBackdrop.pause();
+    if (!active && this.railCanvas) {
+      const rctx = this.railCanvas.getContext("2d");
+      if (rctx) rctx.clearRect(0, 0, this.railCanvas.width, this.railCanvas.height);
+      this.railCanvas.style.visibility = "hidden";
+    }
     if (this.focusTracker) this.focusTracker.setActive(active);
     if (active && !wasActive) this._skipNextLampAnim = true;
     if (!active) {
@@ -30276,16 +35476,29 @@ var NocturneStage = class {
         cancelAnimationFrame(this._scrollLightRaf);
         this._scrollLightRaf = 0;
       }
-      if (wasActive && this._hasMountedOnce && !this.isReading) {
+      if (this._webglResizeTimer) {
+        clearTimeout(this._webglResizeTimer);
+        this._webglResizeTimer = null;
+      }
+      const isEnabled = !!(this.plugin && this.plugin.settings && this.plugin.settings.enabled);
+      if (isEnabled && wasActive && this._hasMountedOnce && !this.isReading) {
         this.animateMachineExit();
       } else {
         this.clearModeAnimTimers();
         this._modeTransitioning = false;
         this.restoreMachineCanvasHost();
+        if (!isEnabled && this.machineCanvas) {
+          this.machineCanvas.style.visibility = "hidden";
+        }
       }
     } else {
+      const isEnabled = !!(this.plugin && this.plugin.settings && this.plugin.settings.enabled);
       if (this._machineCanvasReparented) this.restoreMachineCanvasHost();
-      if (!wasActive && this._hasMountedOnce && !this.isReading) {
+      if (!isEnabled) {
+        this.clearModeAnimTimers();
+        this._modeTransitioning = false;
+        if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
+      } else if (!wasActive && this._hasMountedOnce && !this.isReading) {
         this.animateMachineEnter();
       }
     }
@@ -30294,6 +35507,13 @@ var NocturneStage = class {
   update(settings) {
     if (this.destroyed) return;
     this.source.classList.toggle("tn-mode-off", !settings.enabled);
+    if (!settings.enabled) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
+      if (this.railCanvas) this.railCanvas.style.visibility = "hidden";
+    }
     if (settings.reducedMotion && this.cursorFrame) {
       cancelAnimationFrame(this.cursorFrame);
       this.cursorFrame = 0;
@@ -30307,53 +35527,79 @@ var NocturneStage = class {
     this.source.style.setProperty("--tn-room", room.room);
     this.source.style.setProperty("--tn-metal", room.metal);
     this.source.style.setProperty("--tn-light-color", room.lamp);
-    this.source.classList.toggle(
-      "tn-paper-dark",
-      "tn-physical-feed",
-      paper.dark
-    );
+    this.source.classList.toggle("tn-paper-dark", !!paper.dark);
     this.source.dataset.paper = settings.paper;
     this.source.dataset.room = settings.room;
+    this.source.dataset.ink = this.plugin && this.plugin.ink ? this.plugin.ink.getCurrent() : "default";
     setPaperFilterStyle(this.source, settings.filterStyle);
     this.resize();
     this.syncDustAnimation();
   }
-  resize() {
+  resize(opts = {}) {
     if (this.destroyed || !this.active) return;
     const rect = this.editor.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
-    const sourceRect = this.source.getBoundingClientRect();
-    const offsetX = rect.left - sourceRect.left;
-    const offsetY = rect.top - sourceRect.top;
+    const hostRect = this.canvasHost.getBoundingClientRect();
+    const offsetX = rect.left - hostRect.left;
+    const offsetY = rect.top - hostRect.top;
     const dpr = window.devicePixelRatio || 1;
     const ratio = Math.min(2, dpr);
     const w = Math.max(1, Math.floor(rect.width * ratio));
     const h = Math.max(1, Math.floor(rect.height * ratio));
     this.renderRatio = ratio;
-    for (const canvas of [
-      this.paperCanvas,
-      this.lightCanvas,
-      this.railCanvas
-    ]) {
+    const sizedCanvases = this.railCanvas ? [this.paperCanvas, this.lightCanvas, this.railCanvas] : [this.paperCanvas, this.lightCanvas];
+    for (const canvas of sizedCanvases) {
       if (canvas !== this.paperCanvas || !this.paperLight) {
         if (canvas.width !== w) canvas.width = w;
         if (canvas.height !== h) canvas.height = h;
       }
-      canvas.style.left = `${offsetX}px`;
-      canvas.style.top = `${offsetY}px`;
+      canvas.style.left = offsetX + "px";
+      canvas.style.top = offsetY + "px";
       canvas.style.right = "auto";
       canvas.style.bottom = "auto";
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      canvas.style.width = rect.width + "px";
+      canvas.style.height = rect.height + "px";
     }
-    this.machineCanvas.style.left = `${offsetX}px`;
-    this.machineCanvas.style.top = `${offsetY}px`;
-    this.machineCanvas.style.right = "auto";
-    this.machineCanvas.style.bottom = "auto";
-    this.machineCanvas.style.width = `${rect.width}px`;
-    this.machineCanvas.style.height = `${rect.height}px`;
+    if (this.machineCanvas) {
+      this.machineCanvas.style.left = offsetX + "px";
+      this.machineCanvas.style.top = offsetY + "px";
+      this.machineCanvas.style.right = "auto";
+      this.machineCanvas.style.bottom = "auto";
+      this.machineCanvas.style.width = rect.width + "px";
+      this.machineCanvas.style.height = rect.height + "px";
+    }
     this._cacheExitOverlayRect(rect);
-    this.machineLayout = machineLayout(rect.width, rect.height, this.isReading);
+    const stageBox = this.plugin && typeof this.plugin.resolveStageBox === "function" ? this.plugin.resolveStageBox(rect.width, rect.left) : null;
+    const hideMachine = this.plugin.settings.renderMachine === false || !!(this.plugin.standby && this.plugin.standby.isMachineDeferred(this));
+    this.machineLayout = machineLayout(rect.width, rect.height, this.isReading, stageBox, hideMachine);
+    this.lastOffsetX = offsetX;
+    this.lastCanvasRatio = ratio;
+    const box = this.buildMachineSpecLayout();
+    const stageX = box.stageX;
+    const stageW = box.stageW;
+    this.machineSpecLayout = box.mLayout;
+    const stagePxW = Math.max(1, Math.floor(stageW * ratio));
+    if (this.railCanvas) {
+      if (this.railCanvas.width !== stagePxW) this.railCanvas.width = stagePxW;
+      if (this.railCanvas.height !== h) this.railCanvas.height = h;
+      this.railCanvas.style.left = offsetX + stageX + "px";
+      this.railCanvas.style.width = stageW + "px";
+    }
+    this.syncMachineCanvasCss();
+    const wingL = Math.max(0, Math.round(this.machineLayout.leftWing || 0));
+    this.source.style.setProperty("--tn-wing-left", wingL + "px");
+    this.source.classList.toggle("tn-has-left-wing", wingL > 0);
+    this.source.style.removeProperty("--tn-wing-right");
+    this.source.classList.remove("tn-has-right-wing");
+    if (this.wingsCanvas && this.theaterWings) {
+      this.wingsCanvas.style.left = offsetX + "px";
+      this.wingsCanvas.style.top = offsetY + "px";
+      this.wingsCanvas.style.right = "auto";
+      this.wingsCanvas.style.bottom = "auto";
+      this.wingsCanvas.style.width = rect.width + "px";
+      this.wingsCanvas.style.height = rect.height + "px";
+      this.theaterWings.resize(rect.width, rect.height, ratio);
+    }
     this.source.style.setProperty(
       "--tn-machine-height",
       `${this.machineLayout.machineHeight}px`
@@ -30379,21 +35625,21 @@ var NocturneStage = class {
     );
     this.syncPaperFeedMetrics(rect);
     if (this.backdropCanvas && this.paperBackdrop) {
-      this.backdropCanvas.style.left = offsetX + "px";
+      const backdropW = Math.max(1, paperRight - paperLeft);
+      this.backdropCanvas.style.left = offsetX + paperLeft + "px";
       this.backdropCanvas.style.top = offsetY + "px";
       this.backdropCanvas.style.right = "auto";
       this.backdropCanvas.style.bottom = "auto";
-      this.backdropCanvas.style.width = rect.width + "px";
+      this.backdropCanvas.style.width = backdropW + "px";
       this.backdropCanvas.style.height = rect.height + "px";
       try {
         const pz = getComputedStyle(this.paperCanvas).zIndex;
         if (pz && pz !== "auto") this.backdropCanvas.style.zIndex = pz;
       } catch (_) {
       }
-      this.paperBackdrop.resize(rect.width, rect.height, ratio);
+      this.paperBackdrop.resize(backdropW, rect.height, ratio);
     }
     this.glowLayer.resize(rect.width, rect.height, ratio);
-    this.configureMachine();
     if (this.deskLamp) this.deskLamp.resize();
     if (this.focusTracker)
       this.focusTracker.updateBounds(
@@ -30401,14 +35647,38 @@ var NocturneStage = class {
         rect,
         this.machineLayout.sheet
       );
-    this.renderPaperSurface();
+    const prevW = this._lastResizeW;
+    const prevH = this._lastResizeH;
+    const dimsChanged = Number.isFinite(prevW) && Number.isFinite(prevH) && (Math.abs(rect.width - prevW) > 0.5 || Math.abs(rect.height - prevH) > 0.5);
+    this._lastResizeW = rect.width;
+    this._lastResizeH = rect.height;
+    const deferHeavyWebGL = !!(opts && opts.fromObserver && this._hasInitialWebGLBuild && dimsChanged);
+    if (deferHeavyWebGL) {
+      if (this._webglResizeTimer) clearTimeout(this._webglResizeTimer);
+      this._webglResizeTimer = setTimeout(() => {
+        this._webglResizeTimer = null;
+        if (this.destroyed || !this.active) return;
+        this.configureMachine();
+        this.renderPaperSurface();
+        this.renderLight();
+        this.renderRail();
+      }, 120);
+    } else {
+      if (this._webglResizeTimer) {
+        clearTimeout(this._webglResizeTimer);
+        this._webglResizeTimer = null;
+      }
+      this._hasInitialWebGLBuild = true;
+      this.configureMachine();
+      this.renderPaperSurface();
+    }
     this.renderLight();
     this.renderRail();
   }
   syncPaperFeedMetrics(editorRect) {
     if (this.destroyed || !this.source) return;
     const settings = this.plugin && this.plugin.settings;
-    if (this.isReading || !settings || !settings.enabled || !this.machineLayout) {
+    if (this.isReading || !settings || !settings.enabled || !this.machineLayout || this.plugin.standby && this.plugin.standby.isStageInStandby(this)) {
       this._paperFeedPadTop = 0;
       this._paperFeedTopMargin = 56;
       this.source.classList.remove("tn-physical-feed");
@@ -30446,17 +35716,94 @@ var NocturneStage = class {
       this.source.classList.remove("tn-physical-feed");
     }
   }
+  buildMachineSpecLayout() {
+    const layout = this.machineLayout;
+    const style = this.plugin && this.plugin.settings && this.plugin.settings.machineStyle || "classic";
+    const tnIsHermes = style === "hermes";
+    if (!layout) {
+      return { mLayout: null, padX: tnIsHermes ? 180 : 0, specW: 0, stageX: 0, stageW: 0, tnIsHermes, style };
+    }
+    const stageX = layout.stageX || 0;
+    const stageW = layout.stageWidth || layout.width;
+    const padX = tnIsHermes ? 180 : 0;
+    const specW = stageW + padX * 2;
+    const mLayout = !tnIsHermes && stageX === 0 && stageW === layout.width ? layout : {
+      ...layout,
+      width: specW,
+      stageX: 0,
+      stageWidth: stageW,
+      leftWing: 0,
+      rightWing: 0,
+      margin: layout.margin - stageX + padX,
+      platen: {
+        left: layout.platen.left - stageX + padX,
+        right: layout.platen.right - stageX + padX
+      },
+      sheet: {
+        ...layout.sheet,
+        x: layout.sheet.x - stageX + padX
+      },
+      text: {
+        ...layout.text,
+        x: layout.text.x - stageX + padX
+      }
+    };
+    return { mLayout, padX, specW, stageX, stageW, tnIsHermes, style };
+  }
+  syncMachineCanvasCss() {
+    if (!this.machineCanvas || !this.machineLayout) return;
+    const box = this.buildMachineSpecLayout();
+    const offsetX = Number.isFinite(this.lastOffsetX) ? this.lastOffsetX : 0;
+    const dpr = this.lastCanvasRatio || Math.min(window.devicePixelRatio || 1, 2);
+    const cw = this.machineCanvas.width || 0;
+    const matchesTarget = cw <= 0 || Math.abs(cw - Math.round(box.specW * dpr)) <= 8 || Math.abs(cw - Math.round(box.specW)) <= 8;
+    if (!this.displayedMachineBox || this.displayedMachineBox.padX === box.padX || matchesTarget) {
+      this.displayedMachineBox = { padX: box.padX, specW: box.specW, style: box.style };
+    }
+    const cur = this.displayedMachineBox;
+    this.machineCanvas.style.left = offsetX + box.stageX - cur.padX + "px";
+    this.machineCanvas.style.width = cur.specW + "px";
+  }
   configureMachine() {
     if (this.isReading || !this.plugin.settings.enabled || !this.machineLayout)
       return;
+    if (this.plugin.settings.renderMachine === false) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      this.suspendMachineWebGL();
+      this._pendingMachineDims = null;
+      if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
+      if (this.railCanvas) this.railCanvas.style.visibility = "hidden";
+      this.renderRail();
+      return;
+    }
+    if (this.plugin.standby && this.plugin.standby.isMachineDeferred(this)) {
+      this.clearModeAnimTimers();
+      this._modeTransitioning = false;
+      this.restoreMachineCanvasHost();
+      if (this.machineCanvas) this.machineCanvas.style.visibility = "hidden";
+      if (this.railCanvas) this.railCanvas.style.visibility = "hidden";
+      return;
+    }
+    const hostEl = this.leaf && this.leaf.view && this.leaf.view.containerEl;
+    if (hostEl && hostEl.offsetParent === null && this.leaf !== this.plugin.app.workspace.activeLeaf) {
+      return;
+    }
     const desiredStyle = this.plugin.settings.machineStyle || "classic";
     const settings = this.plugin.settings;
     const paper = PAPERS[settings.paper] || PAPERS.onionskin;
     const cm = this.plugin.getCM(this.leaf.view);
     const rect = this.editor.getBoundingClientRect();
+    const box = this.buildMachineSpecLayout();
+    this.machineSpecLayout = box.mLayout;
+    const mLayout = box.mLayout || this.machineLayout;
+    const tnIsHermes = box.tnIsHermes;
+    const stageX = box.stageX;
+    const padX = box.padX;
     let cellWidth = 9;
-    let gridLeft = this.machineLayout.margin;
-    let gridRight = this.machineLayout.sheet.x + this.machineLayout.sheet.width - 12;
+    let gridLeft = mLayout.margin;
+    let gridRight = mLayout.sheet.x + mLayout.sheet.width - 12;
     if (cm) {
       if (Number.isFinite(cm.defaultCharacterWidth) && cm.defaultCharacterWidth > 0) {
         cellWidth = cm.defaultCharacterWidth;
@@ -30467,8 +35814,8 @@ var NocturneStage = class {
           const cStyle = getComputedStyle(cm.contentDOM);
           const padL = parseFloat(cStyle.paddingLeft) || 0;
           const padR = parseFloat(cStyle.paddingRight) || 0;
-          const innerL = cRect.left + padL - rect.left;
-          const innerR = cRect.right - padR - rect.left;
+          const innerL = cRect.left + padL - rect.left - stageX + padX;
+          const innerR = cRect.right - padR - rect.left - stageX + padX;
           if (innerR - innerL > cellWidth * 4) {
             gridLeft = innerL;
             gridRight = innerR;
@@ -30479,32 +35826,51 @@ var NocturneStage = class {
     }
     gridLeft = clamp(
       gridLeft,
-      this.machineLayout.sheet.x + 8,
-      this.machineLayout.sheet.x + this.machineLayout.sheet.width - cellWidth * 2
+      mLayout.sheet.x + 8,
+      mLayout.sheet.x + mLayout.sheet.width - cellWidth * 2
     );
     gridRight = clamp(
       gridRight,
       gridLeft + cellWidth * 2,
-      this.machineLayout.sheet.x + this.machineLayout.sheet.width - 8
+      mLayout.sheet.x + mLayout.sheet.width - 8
     );
+    gridLeft = Math.round(gridLeft);
+    gridRight = Math.round(gridRight);
+    cellWidth = Math.round(cellWidth * 10) / 10;
     const columns = Math.max(1, Math.floor((gridRight - gridLeft) / cellWidth));
     this.machineGrid = { left: gridLeft, right: gridRight };
+    const layoutW = Math.round(mLayout.width);
+    const layoutH = Math.round(mLayout.height);
+    const curRatio = this.renderRatio || 1;
+    if (this.machineRenderer && this.machineReady && this.machineStyleKey === desiredStyle && !this.pendingMachine && this._lastMachineDims && this._lastMachineDims.w === layoutW && this._lastMachineDims.h === layoutH && this._lastMachineDims.paper === settings.paper && this._lastMachineDims.ratio === curRatio && Math.abs(this._lastMachineDims.left - gridLeft) <= 2 && Math.abs(this._lastMachineDims.right - gridRight) <= 2) {
+      this.renderRail();
+      return;
+    }
+    this._pendingMachineDims = {
+      w: layoutW,
+      h: layoutH,
+      paper: settings.paper,
+      ratio: curRatio,
+      left: gridLeft,
+      right: gridRight
+    };
     let serif = "serif";
     try {
       serif = getComputedStyle(this.editor).fontFamily || serif;
     } catch (_) {
     }
     const isBraun = desiredStyle === "braun";
+    const isHermes = desiredStyle === "hermes";
     const spec = {
-      layout: this.machineLayout,
+      layout: mLayout,
       pixelRatio: this.renderRatio || 1,
       quality: "high",
       grid: { left: gridLeft, right: gridRight, cols: columns, cellWidth },
       theme: {
-        room: isBraun ? "#1a1c20" : "#0b0907",
+        room: isBraun ? "#1a1c20" : isHermes ? "#1d231f" : "#0b0907",
         light: "#ffd29a",
         source: "carriage",
-        trim: isBraun ? "#d5d9de" : "#c9a35c",
+        trim: isBraun ? "#d5d9de" : isHermes ? "#9ab09e" : "#c9a35c",
         environment: 0.55,
         exposure: 1
       },
@@ -30539,7 +35905,7 @@ var NocturneStage = class {
         if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
         this.pendingMachine = null;
       }
-      const factory = isBraun && typeof createBraunMachine === "function" ? createBraunMachine : createMachine;
+      const factory = isBraun && typeof createBraunMachine === "function" ? createBraunMachine : isHermes && typeof createHermesMachine === "function" ? createHermesMachine : createMachine;
       const stagingCanvas = document.createElement("canvas");
       stagingCanvas.className = "tn-machine-layer";
       stagingCanvas.style.cssText = this.machineCanvas.style.cssText;
@@ -30571,6 +35937,7 @@ var NocturneStage = class {
         this.machineStyleKey = desiredStyle;
         this.machineSpecKey = machineKey;
         this.machineReady = true;
+        if (this._pendingMachineDims) this._lastMachineDims = this._pendingMachineDims;
         this.pendingMachine = null;
         if (enterMs > 0) {
           stagingCanvas.style.willChange = "transform";
@@ -30683,6 +36050,77 @@ var NocturneStage = class {
       this.machineReady = false;
       this.machineSpecKey = null;
     }
+    if (this.pendingSpecBuild) {
+      if (this.pendingSpecBuild.specKey === machineKey) return;
+      try {
+        this.pendingSpecBuild.renderer && this.pendingSpecBuild.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingSpecBuild.canvas) this.pendingSpecBuild.canvas.remove();
+      this.pendingSpecBuild = null;
+    }
+    if (this.machineRenderer && this.machineReady) {
+      if (this.machineSpecKey === machineKey) return;
+      const factory = isBraun && typeof createBraunMachine === "function" ? createBraunMachine : isHermes && typeof createHermesMachine === "function" ? createHermesMachine : createMachine;
+      const stagingCanvas = document.createElement("canvas");
+      stagingCanvas.className = "tn-machine-layer";
+      stagingCanvas.style.cssText = this.machineCanvas.style.cssText;
+      stagingCanvas.style.visibility = "hidden";
+      this.machineCanvas.after(stagingCanvas);
+      const job = { specKey: machineKey, canvas: stagingCanvas, renderer: null };
+      this.pendingSpecBuild = job;
+      try {
+        job.renderer = factory(stagingCanvas, () => {
+          if (this.destroyed || this.pendingSpecBuild !== job) {
+            try {
+              job.renderer && job.renderer.dispose();
+            } catch (_) {
+            }
+            stagingCanvas.remove();
+            return;
+          }
+          const oldRenderer = this.machineRenderer;
+          const oldCanvas = this.machineCanvas;
+          stagingCanvas.style.cssText = oldCanvas.style.cssText;
+          stagingCanvas.style.visibility = "visible";
+          this.machineRenderer = job.renderer;
+          this.machineCanvas = stagingCanvas;
+          this.machineSpecKey = machineKey;
+          this.machineReady = true;
+          this.pendingSpecBuild = null;
+          if (this._pendingMachineDims) this._lastMachineDims = this._pendingMachineDims;
+          this.renderRail();
+          try {
+            oldRenderer && oldRenderer.dispose();
+          } catch (_) {
+          }
+          if (oldCanvas && oldCanvas !== stagingCanvas) oldCanvas.remove();
+        });
+        if (job.renderer) {
+          job.renderer.build(spec);
+        } else {
+          stagingCanvas.remove();
+          this.pendingSpecBuild = null;
+        }
+      } catch (error) {
+        console.error("Typewriter Prelude: 3D machine rebuild failed.", error);
+        try {
+          job.renderer && job.renderer.dispose();
+        } catch (_) {
+        }
+        stagingCanvas.remove();
+        this.pendingSpecBuild = null;
+      }
+      return;
+    }
+    if (this.machineRenderer && !this.machineReady) {
+      try {
+        this.machineRenderer.dispose();
+      } catch (_) {
+      }
+      this.machineRenderer = null;
+      this.machineAttempted = false;
+    }
     this.ensureMachineRenderer();
     if (!this.machineRenderer) return;
     if (this.machineReady && this.machineSpecKey === machineKey) return;
@@ -30700,18 +36138,40 @@ var NocturneStage = class {
       this.machineRenderer = null;
     }
   }
+  refreshMachineRendering() {
+    this.clearModeAnimTimers();
+    this._modeTransitioning = false;
+    this.restoreMachineCanvasHost();
+    this.suspendMachineWebGL();
+    if (this.plugin.settings.renderMachine !== false) {
+      this._animateOnFirstReady = true;
+    }
+    if (this.machineCanvas) {
+      this.machineCanvas.style.visibility = "hidden";
+      this.machineCanvas.style.transition = "";
+      this.machineCanvas.style.transform = "";
+      this.machineCanvas.style.willChange = "";
+    }
+    this.configureMachine();
+    this.renderRail();
+  }
   ensureMachineRenderer() {
-    if (this.isReading || this.machineAttempted || !this.plugin.settings.enabled)
+    if (this.isReading || this.machineAttempted || !this.plugin.settings.enabled || this.plugin.settings.renderMachine === false)
       return;
     this.machineAttempted = true;
     const style = this.plugin.settings.machineStyle || "classic";
     this.machineStyleKey = style;
-    const factory = style === "braun" && typeof createBraunMachine === "function" ? createBraunMachine : createMachine;
+    const factory = style === "braun" && typeof createBraunMachine === "function" ? createBraunMachine : style === "hermes" && typeof createHermesMachine === "function" ? createHermesMachine : createMachine;
     try {
       this.machineRenderer = factory(this.machineCanvas, () => {
         if (this.destroyed) return;
         this.machineReady = true;
+        if (this._pendingMachineDims) this._lastMachineDims = this._pendingMachineDims;
         this.renderRail();
+        if (this._animateOnFirstReady && this.active && !this.isReading) {
+          this._animateOnFirstReady = false;
+          this.animateMachineEnter();
+        }
       });
     } catch (error) {
       console.error(
@@ -30741,13 +36201,17 @@ var NocturneStage = class {
       rect
     };
     const key = JSON.stringify([
+      this.plugin.settings.paper,
+      paper.color,
       width,
       height,
       spec.pixelRatio,
       paper.surface,
       rect
     ]);
-    if (key === this.paperSurfaceKey) return;
+    const prevKey = this.surface ? this.surface.paperSurfaceKey : this.paperSurfaceKey;
+    if (key === prevKey) return;
+    if (this.surface) this.surface.paperSurfaceKey = key;
     this.paperSurfaceKey = key;
     try {
       this.paperLight.build(spec);
@@ -30833,7 +36297,9 @@ var NocturneStage = class {
         height: rect.height,
         headX: focusCoords ? focusCoords.x : clamp(this.cursorX() - rect.x, 0, rect.width),
         railY: focusCoords ? focusCoords.y : clamp(layout.bailY - sheet.y + 12 - rect.y, 0, rect.height),
-        pointerFocus
+        pointerFocus,
+        isReading: !!this.isReading,
+        typingBottomY: clamp(layout.text.height - rect.y, 0, rect.height)
       }
     );
     const roomColor = toUnit(room.room);
@@ -30854,7 +36320,7 @@ var NocturneStage = class {
     const shadeIntensity = clamp(settings.lightIntensity, 0, 100) / 100;
     const ambient = clamp(1 - shade * (0.55 + 0.45 * shadeIntensity), floor, 1);
     const scrollTop = !this.isReading && this.scrollDOM ? Math.max(0, this.scrollDOM.scrollTop || 0) : 0;
-    const usePhysicalFeed = !this.isReading && settings.enabled && settings.physicalPaperFeed !== false;
+    const usePhysicalFeed = !this.isReading && settings.enabled && settings.physicalPaperFeed !== false && !(this.plugin.standby && this.plugin.standby.isStageInStandby(this));
     const rawPaperTop = usePhysicalFeed ? Math.max(
       0,
       (this._paperFeedPadTop || 0) - (this._paperFeedTopMargin || 56) - scrollTop
@@ -30875,6 +36341,19 @@ var NocturneStage = class {
       scrollY: usePhysicalFeed ? scrollTop : 0
     };
     this.paperLight?.render(frame);
+    const renderWings = settings.renderBackground !== false;
+    if (this.theaterWings) {
+      this.theaterWings.sync({
+        enabled: !!(settings.enabled && renderWings),
+        leftWing: layout.leftWing || 0,
+        rightWing: layout.rightWing || 0,
+        deskTopY: layout.machineTop || height * 0.72,
+        palette: settings.theaterCurtain || "burgundy",
+        lighting: !!settings.lighting,
+        intensity,
+        isReading: !!this.isReading
+      });
+    }
     if (this.paperBackdrop) {
       const baseTankH = Math.max(
         96,
@@ -30930,20 +36409,26 @@ var NocturneStage = class {
     const settings = this.plugin.settings;
     const room = ROOMS[settings.room] || ROOMS["paper-and-ink"];
     const source = this.plugin.lighting ? this.plugin.lighting.getLightSource() : settings.lightSource === "carriage" || settings.lightSource === "moonlight" ? settings.lightSource : "desk-lamp";
+    this.syncMachineCanvasCss();
+    const curBox = this.displayedMachineBox || this.buildMachineSpecLayout();
+    const mLayout = this.machineSpecLayout || this.machineLayout;
+    const stageX = this.machineLayout.stageX || 0;
+    const padX = curBox.padX || 0;
     const grid = this.machineGrid || {
-      left: this.machineLayout.platen.left,
-      right: this.machineLayout.platen.right
+      left: mLayout.platen.left,
+      right: mLayout.platen.right
     };
     let textLeft = grid.left;
     let textRight = grid.right;
     const cm = this.plugin.getCM(this.leaf.view);
+    const mCanvasRect = this.machineCanvas ? this.machineCanvas.getBoundingClientRect() : null;
+    const mCanvasLeft = mCanvasRect && mCanvasRect.width > 0 ? mCanvasRect.left : this.editor.getBoundingClientRect().left + stageX - padX;
     if (cm && cm.contentDOM) {
       try {
-        const eRect = this.editor.getBoundingClientRect();
         const cRect = cm.contentDOM.getBoundingClientRect();
         const cStyle = getComputedStyle(cm.contentDOM);
-        const innerL = cRect.left + (parseFloat(cStyle.paddingLeft) || 0) - eRect.left;
-        const innerR = cRect.right - (parseFloat(cStyle.paddingRight) || 0) - eRect.left;
+        const innerL = cRect.left + (parseFloat(cStyle.paddingLeft) || 0) - mCanvasLeft;
+        const innerR = cRect.right - (parseFloat(cStyle.paddingRight) || 0) - mCanvasLeft;
         if (innerR - innerL > 40) {
           textLeft = innerL;
           textRight = innerR;
@@ -30951,7 +36436,25 @@ var NocturneStage = class {
       } catch (_) {
       }
     }
-    const headX = clamp(this.cursorX(), textLeft, textRight);
+    let liveLocalHeadX = null;
+    if (cm && cm.state && cm.state.selection) {
+      try {
+        const pos = cm.state.selection.main.head;
+        const coords = cm.coordsAtPos(pos);
+        if (coords && Number.isFinite(coords.left)) {
+          liveLocalHeadX = coords.left - mCanvasLeft;
+        }
+      } catch (_) {
+      }
+    }
+    if (liveLocalHeadX === null && Number.isFinite(this.lastStageHeadX)) {
+      liveLocalHeadX = this.lastStageHeadX + padX;
+    }
+    if (liveLocalHeadX === null) {
+      liveLocalHeadX = this.cursorX() - stageX + padX;
+    }
+    const headX = clamp(liveLocalHeadX, textLeft, textRight);
+    this.lastStageHeadX = headX - padX;
     const motionScale = clamp(Number(settings.headMotionIntensity ?? 35), 0, 100) / 100;
     return this.machineRenderer.render({
       headX,
@@ -30965,7 +36468,6 @@ var NocturneStage = class {
       lamp: settings.enabled && settings.lighting && source === "carriage",
       lighting: settings.enabled && settings.lighting,
       intensity: settings.lighting ? settings.lightIntensity / 100 : 0,
-      dialBacklight: settings.braunDialBacklight || "amber",
       activeRoom: settings.room,
       activeKeySlot: this.resolveRoomForMachine().activeList.indexOf(
         settings.room
@@ -30975,6 +36477,8 @@ var NocturneStage = class {
       trimColor: room.trim,
       lightSource: source,
       leverKick: this.leverKick || 0,
+      inkColor: this.plugin && this.plugin.ink ? this.plugin.ink.getCurrent() : "default",
+      inkKnobKick: this.inkKnobKick || 0,
       ledBreathSpeed: settings.braunLedBreath ?? 30,
       printheadStyle: this.plugin && this.plugin.settings && this.plugin.settings.printheadStyle || "precision-needle",
       leverStep: (() => {
@@ -30986,17 +36490,21 @@ var NocturneStage = class {
     });
   }
   hitTestMachine(clientX, clientY) {
-    if (this.isReading || !this.plugin.settings.enabled || !this.machineReady || !this.machineRenderer || typeof this.machineRenderer.hitTest !== "function" || !this.machineLayout)
+    if (this.isReading || !this.plugin.settings.enabled || this.plugin.settings.renderMachine === false || this.plugin.standby && this.plugin.standby.isMachineDeferred(this) || !this.machineReady || !this.machineRenderer || typeof this.machineRenderer.hitTest !== "function" || !this.machineLayout)
       return null;
     const rect = this.machineCanvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-    if (x < 0 || x > rect.width || y < this.machineLayout.machineTop || y > rect.height)
+    const minHitY = Math.max(
+      0,
+      this.machineLayout.machineTop - (this.machineLayout.platenRadius || 24) * 3.6
+    );
+    if (x < 0 || x > rect.width || y < minHitY || y > rect.height)
       return null;
     return this.machineRenderer.hitTest(x, y);
   }
   isInMachineInteractionZone(clientX, clientY) {
-    if (this.isReading || !this.plugin.settings.enabled || !this.machineLayout)
+    if (this.isReading || !this.plugin.settings.enabled || this.plugin.settings.renderMachine === false || this.plugin.standby && this.plugin.standby.isMachineDeferred(this) || !this.machineLayout)
       return false;
     const rect = this.machineCanvas.getBoundingClientRect();
     const x = clientX - rect.left;
@@ -31008,6 +36516,12 @@ var NocturneStage = class {
     return x >= 0 && x <= rect.width && y >= boundaryY && y <= rect.height;
   }
   onMachinePointerMove(e) {
+    const hit = this.hitTestMachine(e.clientX, e.clientY);
+    if (hit) {
+      this.source.style.cursor = "pointer";
+      this.machineHovering = true;
+      return;
+    }
     if (!this.isInMachineInteractionZone(e.clientX, e.clientY)) {
       if (this.machineHovering) {
         this.source.style.cursor = "";
@@ -31015,9 +36529,24 @@ var NocturneStage = class {
       }
       return;
     }
-    const hit = this.hitTestMachine(e.clientX, e.clientY);
-    this.source.style.cursor = hit ? "pointer" : "default";
+    this.source.style.cursor = "default";
     this.machineHovering = true;
+  }
+  kickInkControl() {
+    if (this.inkKnobKickTimer) cancelAnimationFrame(this.inkKnobKickTimer);
+    this.inkKnobKick = 1;
+    const spring = () => {
+      this.inkKnobKick = (this.inkKnobKick || 0) * 0.82;
+      for (const st of this.plugin.stages.values()) st.renderRail();
+      if ((this.inkKnobKick || 0) > 0.015) {
+        this.inkKnobKickTimer = requestAnimationFrame(spring);
+      } else {
+        this.inkKnobKick = 0;
+        this.inkKnobKickTimer = null;
+        for (const st of this.plugin.stages.values()) st.renderRail();
+      }
+    };
+    this.inkKnobKickTimer = requestAnimationFrame(spring);
   }
   onMachinePointerDown(e) {
     if (e.button !== 0) return;
@@ -31047,14 +36576,20 @@ var NocturneStage = class {
         s.room = list[0] || "paper-and-ink";
         s.lighting = true;
         new Notice(
-          "\u706F\u5149\u5207\u6362\uFF1A" + (ROOMS[s.room]?.name || s.room) + "\uFF08\u5DF2\u5F00\u542F\uFF09"
+          this.plugin.t("notice.lightSwitchOn", {
+            name: this.plugin.trRoomName(s.room)
+          })
         );
       } else if (curIdx < list.length - 1) {
         s.room = list[curIdx + 1];
-        new Notice("\u706F\u5149\u5207\u6362\uFF1A" + (ROOMS[s.room]?.name || s.room));
+        new Notice(
+          this.plugin.t("notice.lightSwitch", {
+            name: this.plugin.trRoomName(s.room)
+          })
+        );
       } else {
         s.lighting = false;
-        new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A\u5DF2\u5173\u95ED");
+        new Notice(this.plugin.t("notice.lightOff"));
       }
       this.leverKick = 1;
       if (this.leverKickTimer) cancelAnimationFrame(this.leverKickTimer);
@@ -31074,26 +36609,26 @@ var NocturneStage = class {
       if (this.plugin.lighting && typeof this.plugin.lighting.syncUI === "function") {
         this.plugin.lighting.syncUI();
       }
-    } else if (hit === "dial-backlight") {
-      const order = ["amber", "cool", "off"];
-      const cur = order.includes(s.braunDialBacklight) ? s.braunDialBacklight : "amber";
-      const next = order[(order.indexOf(cur) + 1) % order.length];
-      s.braunDialBacklight = next;
-      const labels = { amber: "\u6696\u7425\u73C0", cool: "\u51B7\u767D", off: "\u5173\u95ED" };
-      new Notice("\u523B\u5EA6\u80CC\u5149\uFF1A" + labels[next]);
-      for (const st of this.plugin.stages.values()) st.renderRail();
-      this.plugin.saveData(s);
+    } else if (hit === "hermes-ink-knob" || hit === "braun-ink-dial" || hit === "classic-ink-lever") {
+      if (this.plugin.ink) {
+        this.plugin.ink.cycle({ showNotice: true });
+      }
+      this.kickInkControl();
     } else if (hit.startsWith("braun-key:")) {
       const slot = Number(hit.slice(10));
       const targetRoom = this.resolveRoomForMachine().activeList[slot];
       if (targetRoom && ROOMS[targetRoom]) {
         if (s.room === targetRoom && s.lighting) {
           s.lighting = false;
-          new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A\u5DF2\u5173\u95ED");
+          new Notice(this.plugin.t("notice.lightOff"));
         } else {
           s.room = targetRoom;
           s.lighting = true;
-          new Notice("\u6253\u5B57\u673A\u706F\u5149\uFF1A" + ROOMS[targetRoom].name + "\uFF08\u5DF2\u5F00\u542F\uFF09");
+          new Notice(
+            this.plugin.t("notice.lightSwitchOn", {
+              name: this.plugin.trRoomName(targetRoom)
+            })
+          );
         }
         this.plugin.saveSettings();
       }
@@ -31102,26 +36637,40 @@ var NocturneStage = class {
       if (ROOMS[roomKey] && s.room !== roomKey) {
         s.room = roomKey;
         this.plugin.saveSettings();
-        new Notice("\u706F\u5149\u4E3B\u9898\uFF1A" + ROOMS[roomKey].name);
+        new Notice(
+          this.plugin.t("notice.lightTheme", {
+            name: this.plugin.trRoomName(roomKey)
+          })
+        );
       }
     }
   }
   renderRail() {
+    if (!this.railCanvas || !this.machineCanvas) return;
     const ctx = this.railCanvas.getContext("2d");
     if (!ctx) return;
-    const width = this.machineLayout ? this.machineLayout.width : this.editor.clientWidth;
-    const height = this.machineLayout ? this.machineLayout.height : this.editor.clientHeight;
+    const mLayout = this.machineSpecLayout || this.machineLayout;
+    const stageX = this.machineLayout && this.machineLayout.stageX || 0;
+    const width = mLayout ? mLayout.width : this.editor.clientWidth;
+    const height = mLayout ? mLayout.height : this.editor.clientHeight;
     const ratio = this.renderRatio || 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.railCanvas.width, this.railCanvas.height);
-    if (this.isReading || !this.plugin.settings.enabled || width < 80 || height < 40) {
+    if (this.isReading || !this.plugin.settings.enabled || this.plugin.settings.renderMachine === false || this.plugin.standby && this.plugin.standby.isMachineDeferred(this) || width < 80 || height < 40) {
       this.machineCanvas.style.visibility = "hidden";
+      this.railCanvas.style.visibility = "hidden";
       return;
     }
+    this.railCanvas.style.visibility = "visible";
     if (this.machineRenderer && this.machineReady) {
       const rendered = this.renderMachine();
-      this.machineCanvas.style.visibility = rendered ? "visible" : "hidden";
-      if (rendered) return;
+      if (rendered !== false) {
+        this.machineCanvas.style.visibility = "visible";
+        return;
+      }
+      if (this.machineCanvas.style.visibility === "visible") {
+        return;
+      }
     } else {
       this.machineCanvas.style.visibility = "hidden";
     }
@@ -31134,7 +36683,7 @@ var NocturneStage = class {
       20,
       height - 36
     );
-    const carriageX = clamp(this.cursorX(), left + 34, right - 34);
+    const carriageX = clamp(this.cursorX() - stageX, left + 34, right - 34);
     const pulse = this.railPulse || 0;
     const metal = ctx.createLinearGradient(0, y - 5, 0, y + 5);
     metal.addColorStop(0, "#f6f7f5");
@@ -31456,6 +37005,10 @@ var NocturneStage = class {
       this.focusTracker = null;
     }
     if (this.resizeObserver) this.resizeObserver.disconnect();
+    if (this._webglResizeTimer) {
+      clearTimeout(this._webglResizeTimer);
+      this._webglResizeTimer = null;
+    }
     if (this.cursorFrame) cancelAnimationFrame(this.cursorFrame);
     if (this.scrollDOM)
       this.scrollDOM.removeEventListener("scroll", this.scrollHandler);
@@ -31476,6 +37029,18 @@ var NocturneStage = class {
     this.source.style.cursor = "";
     if (this.railFrame) cancelAnimationFrame(this.railFrame);
     if (this.dustFrame) cancelAnimationFrame(this.dustFrame);
+    if (this._scrollLightRaf) {
+      cancelAnimationFrame(this._scrollLightRaf);
+      this._scrollLightRaf = 0;
+    }
+    if (this.leverKickTimer) {
+      cancelAnimationFrame(this.leverKickTimer);
+      this.leverKickTimer = null;
+    }
+    if (this.inkKnobKickTimer) {
+      cancelAnimationFrame(this.inkKnobKickTimer);
+      this.inkKnobKickTimer = null;
+    }
     this.clearModeAnimTimers();
     this.restoreMachineCanvasHost();
     if (this.source) {
@@ -31483,6 +37048,7 @@ var NocturneStage = class {
       this.source.style.opacity = "";
     }
     if (this.pendingMachine) {
+      if (this.pendingMachine.timer) clearTimeout(this.pendingMachine.timer);
       try {
         this.pendingMachine.renderer && this.pendingMachine.renderer.dispose();
       } catch (_) {
@@ -31490,25 +37056,37 @@ var NocturneStage = class {
       if (this.pendingMachine.canvas) this.pendingMachine.canvas.remove();
       this.pendingMachine = null;
     }
-    if (this.machineRenderer) this.machineRenderer.dispose();
-    if (this.paperBackdrop) {
-      this.paperBackdrop.destroy();
-      this.paperBackdrop = null;
+    if (this.pendingSpecBuild) {
+      try {
+        this.pendingSpecBuild.renderer && this.pendingSpecBuild.renderer.dispose();
+      } catch (_) {
+      }
+      if (this.pendingSpecBuild.canvas) this.pendingSpecBuild.canvas.remove();
+      this.pendingSpecBuild = null;
     }
-    if (this.paperLight) this.paperLight.dispose();
-    for (const el of [
-      this.backdropCanvas,
-      this.paperCanvas,
-      this.lightCanvas,
-      this.railCanvas,
-      this.machineCanvas
-    ])
-      el.remove();
+    if (this.machineRenderer) this.machineRenderer.dispose();
+    if (!this.surface) {
+      if (this.paperBackdrop) {
+        this.paperBackdrop.destroy();
+      }
+      if (this.paperLight) this.paperLight.dispose();
+      for (const el of [
+        this.backdropCanvas,
+        this.paperCanvas,
+        this.lightCanvas
+      ]) {
+        if (el) el.remove();
+      }
+    }
+    this.paperBackdrop = null;
+    if (this.railCanvas) this.railCanvas.remove();
+    if (this.machineCanvas) this.machineCanvas.remove();
     this.source.classList.remove(
       "tn-nocturne-active",
       "tn-reading-mode",
       "tn-mode-off",
-      "tn-paper-dark"
+      "tn-paper-dark",
+      "tn-physical-feed"
     );
     delete this.source.dataset.paper;
     delete this.source.dataset.room;
@@ -31537,626 +37115,138 @@ var NocturneStage = class {
       this.source.style.removeProperty(v);
   }
 };
-var TypewriterAudio = class {
-  constructor(getSettings) {
-    this.getSettings = getSettings;
-    this.ctx = null;
-    this.master = null;
-    this.rand = random(Date.now());
-    this.buffers = /* @__PURE__ */ new Map();
-    this.preparing = /* @__PURE__ */ new Map();
-    this.offlineWarningShown = false;
-    this.telegraphNextAt = 0;
-    this.telegraphBus = null;
-    this.telegraphNodes = /* @__PURE__ */ new Set();
-    this.telegraphQueue = [];
-    this.telegraphTimer = null;
-  }
-  unlock() {
-    if (!this.getSettings().sound) return;
-    try {
-      if (!this.ctx) {
-        const C = window.AudioContext || window.webkitAudioContext;
-        if (!C) {
-          console.warn(
-            "Typewriter sounds unavailable: AudioContext is not supported."
-          );
-          return;
-        }
-        this.ctx = new C({ latencyHint: "interactive" });
-        this.master = this.ctx.createGain();
-        this.master.gain.value = this.getSettings().volume / 100;
-        this.master.connect(this.ctx.destination);
-        const con = this.ctx.createConvolver();
-        con.buffer = this.makeRoom();
-        const wet = this.ctx.createGain();
-        wet.gain.value = 0.16;
-        this.master.connect(con).connect(wet).connect(this.ctx.destination);
-      }
-      if (this.ctx.state === "suspended") void this.ctx.resume();
-      void this.prepare(this.getSettings().voice);
-    } catch (error) {
-      console.warn(
-        "Typewriter sounds could not be initialized:",
-        error.message
-      );
-    }
-  }
-  prepare(voiceName) {
-    if (this.preparing.has(voiceName)) return this.preparing.get(voiceName);
-    if (voiceName === "telegraph") return Promise.resolve();
-    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!Offline) {
-      if (!this.offlineWarningShown) {
-        console.warn(
-          "Offline sound variations unavailable; using live synthesis."
-        );
-        this.offlineWarningShown = true;
-      }
-      return Promise.resolve();
-    }
-    const work = Promise.all(
-      Object.keys(SOUND_DURATIONS).map(async (kind) => {
-        const variants = [];
-        for (let i = 0; i < 4; i++)
-          variants.push(
-            voiceName === "braun" ? await renderBraunOfflineSound(
-              kind,
-              i * 7919 + kind.length,
-              SOUND_DURATIONS[kind]
-            ) : await renderOfflineSound(
-              kind,
-              SOUND_VOICES[voiceName] || SOUND_VOICES.standard,
-              i * 7919 + kind.length
-            )
-          );
-        this.buffers.set(`${voiceName}:${kind}`, variants);
-      })
-    ).then(() => void 0).catch((error) => {
-      console.warn(
-        "Pre-rendered typewriter sounds unavailable; using live synthesis:",
-        error.message
-      );
-    });
-    this.preparing.set(voiceName, work);
-    return work;
-  }
-  makeRoom() {
-    const len = Math.floor(0.34 * this.ctx.sampleRate), b = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = b.getChannelData(c);
-      for (let i = 0; i < len; i++)
-        d[i] = (this.rand() * 2 - 1) * Math.pow(1 - i / len, 3.8);
-    }
-    return b;
-  }
-  noiseBuffer(seconds) {
-    const b = this.ctx.createBuffer(
-      1,
-      Math.ceil(seconds * this.ctx.sampleRate),
-      this.ctx.sampleRate
-    ), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = this.rand() * 2 - 1;
-    return b;
-  }
-  envelope(gain, at, peak, decay, attack = 6e-4) {
-    gain.gain.setValueAtTime(1e-4, at);
-    gain.gain.linearRampToValueAtTime(Math.max(1e-4, peak), at + attack);
-    gain.gain.exponentialRampToValueAtTime(1e-4, at + attack + decay);
-  }
-  filteredNoise(freq, duration, gainValue, type = "bandpass", when = 0, q = 0.8, dest = this.master, track = null) {
-    const c = this.ctx, src = c.createBufferSource();
-    src.buffer = this.noiseBuffer(duration + 0.02);
-    const f = c.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    const g = c.createGain();
-    this.envelope(g, when, gainValue, duration);
-    src.connect(f).connect(g).connect(this.output(dest));
-    if (track) {
-      track.add(src);
-      src.onended = () => track.delete(src);
-    }
-    src.start(when);
-    src.stop(when + duration + 0.025);
-  }
-  thump(freq, peak, decay, when = 0) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(freq * 1.75, when);
-    o.frequency.exponentialRampToValueAtTime(freq, when + 0.025);
-    this.envelope(g, when, peak, decay);
-    o.connect(g).connect(this.output());
-    o.start(when);
-    o.stop(when + decay + 0.05);
-  }
-  tone(freq, peak, decay, when = 0, type = "triangle") {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    this.envelope(g, when, peak, decay, 15e-4);
-    o.connect(g).connect(this.output());
-    o.start(when);
-    o.stop(when + decay + 0.05);
-  }
-  output(dest = this.master) {
-    const p = this.ctx.createStereoPanner();
-    p.pan.value = this.pan || 0;
-    p.connect(dest);
-    return p;
-  }
-  ensureTelegraphBus() {
-    if (!this.telegraphBus) {
-      this.telegraphBus = this.ctx.createGain();
-      this.telegraphBus.gain.value = 1;
-      this.telegraphBus.connect(this.master);
-    }
-    return this.telegraphBus;
-  }
-  stopTelegraph() {
-    this.telegraphQueue.length = 0;
-    if (this.telegraphTimer) {
-      clearTimeout(this.telegraphTimer);
-      this.telegraphTimer = null;
-    }
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    if (this.telegraphBus) {
-      const oldBus = this.telegraphBus;
-      try {
-        oldBus.gain.cancelScheduledValues(now);
-        oldBus.gain.setValueAtTime(Math.max(1e-4, oldBus.gain.value), now);
-        oldBus.gain.linearRampToValueAtTime(1e-4, now + 0.01);
-      } catch (_) {
-      }
-      this.telegraphBus = null;
-    }
-    for (const node of this.telegraphNodes) {
-      try {
-        node.stop(now + 0.012);
-      } catch (_) {
-      }
-    }
-    this.telegraphNodes.clear();
-    this.telegraphNextAt = 0;
-  }
-  // 电报信号音
-  telegraphPulse(at, duration, pan, velocity = 1) {
-    const c = this.ctx;
-    const bus = this.ensureTelegraphBus();
-    const osc = c.createOscillator();
-    const filter = c.createBiquadFilter();
-    const gain = c.createGain();
-    const base = 650 + (this.rand() - 0.5) * 28;
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(base, at);
-    osc.frequency.linearRampToValueAtTime(
-      base + (this.rand() - 0.5) * 8,
-      at + duration
-    );
-    filter.type = "lowpass";
-    filter.frequency.value = 1800;
-    filter.Q.value = 0.55;
-    const level = 0.52 * velocity;
-    gain.gain.setValueAtTime(1e-4, at);
-    gain.gain.linearRampToValueAtTime(level, at + 5e-3);
-    gain.gain.setValueAtTime(
-      level * 0.88,
-      Math.max(at + 6e-3, at + duration - 8e-3)
-    );
-    gain.gain.linearRampToValueAtTime(1e-4, at + duration + 8e-3);
-    const panner = c.createStereoPanner();
-    panner.pan.value = Math.max(-1, Math.min(1, pan));
-    osc.connect(filter).connect(gain).connect(panner).connect(bus);
-    this.telegraphNodes.add(osc);
-    osc.onended = () => this.telegraphNodes.delete(osc);
-    osc.start(at);
-    osc.stop(at + duration + 0.02);
-    this.filteredNoise(
-      2350,
-      9e-3,
-      0.13 * velocity,
-      "bandpass",
-      at,
-      2.2,
-      bus,
-      this.telegraphNodes
-    );
-    this.filteredNoise(
-      1850,
-      7e-3,
-      0.075 * velocity,
-      "highpass",
-      at + duration,
-      0.8,
-      bus,
-      this.telegraphNodes
-    );
-  }
-  scheduleTelegraphChar(item) {
-    const s = this.getSettings();
-    const { char, repeat, pan } = item;
-    const pattern = MORSE[String(char || "").toUpperCase()];
-    const wpm = clamp(Number(s.telegraphWpm) || 26, 12, 40);
-    const unit = 1.2 / wpm;
-    const now = this.ctx.currentTime;
-    const start = Math.max(now + 0.01, this.telegraphNextAt || 0);
-    this.pan = clamp(pan, -1, 1);
-    if (!pattern) {
-      this.telegraphPulse(start, 0.045, this.pan, repeat ? 0.55 : 0.82);
-      this.telegraphNextAt = start + 0.09;
-      return this.telegraphNextAt;
-    }
-    let at = start;
-    const velocity = repeat ? 0.62 : 1;
-    for (let i = 0; i < pattern.length; i++) {
-      const duration = unit * (pattern[i] === "-" ? 3 : 1);
-      this.telegraphPulse(at, duration, this.pan, velocity);
-      at += duration;
-      if (i < pattern.length - 1) {
-        at += unit;
-      }
-    }
-    this.telegraphNextAt = at + 3 * unit;
-    return this.telegraphNextAt;
-  }
-  pumpTelegraphQueue() {
-    if (this.telegraphTimer || !this.telegraphQueue.length) return;
-    const s = this.getSettings();
-    if (!this.ctx || !s.enabled || !s.sound || s.volume <= 0 || s.voice !== "telegraph") {
-      this.stopTelegraph();
-      return;
-    }
-    const item = this.telegraphQueue.shift();
-    const endAt = this.scheduleTelegraphChar(item);
-    const delayMs = Math.max(10, (endAt - this.ctx.currentTime - 0.04) * 1e3);
-    this.telegraphTimer = setTimeout(() => {
-      this.telegraphTimer = null;
-      this.pumpTelegraphQueue();
-    }, delayMs);
-  }
-  // 将输入字符转换成莫尔斯电码（支持打断模式与轻量顺序队列）
-  telegraphCharacter(char, repeat = false, pan = 0) {
-    const s = this.getSettings();
-    if (s.telegraphInterrupt) {
-      this.stopTelegraph();
-      this.scheduleTelegraphChar({ char, repeat, pan });
-      return;
-    }
-    this.telegraphQueue.push({ char, repeat, pan });
-    this.pumpTelegraphQueue();
-  }
-  telegraphSpecial(kind, repeat = false, pan = 0) {
-    const s = this.getSettings();
-    if (s.telegraphInterrupt && kind !== "bell" && kind !== "cord" && kind !== "switch") {
-      this.stopTelegraph();
-    }
-    const now = this.ctx.currentTime;
-    const scale = repeat ? 0.62 : 1;
-    this.pan = pan;
-    if (kind === "space") {
-      this.filteredNoise(900, 0.055, 0.16 * scale, "lowpass", now, 0.7);
-      this.thump(175, 0.22 * scale, 0.055, now);
-    } else if (kind === "return") {
-      for (let i = 0; i < 4; i++) {
-        this.filteredNoise(
-          1850 + i * 130,
-          0.013,
-          0.22 * scale,
-          "bandpass",
-          now + i * 0.035,
-          3
-        );
-      }
-      this.filteredNoise(720, 0.24, 0.23 * scale, "lowpass", now + 0.12, 0.7);
-      this.thump(115, 0.72 * scale, 0.11, now + 0.38);
-      this.telegraphPulse(now + 0.47, 0.06, pan, 0.45 * scale);
-      this.telegraphNextAt = Math.max(this.telegraphNextAt || 0, now + 0.58);
-    } else if (kind === "backspace" || kind === "nudge" || kind === "history" || kind === "tab") {
-      const frequency = {
-        tab: 1450,
-        history: 980,
-        backspace: 1250,
-        nudge: 2100
-      }[kind];
-      this.filteredNoise(frequency, 0.018, 0.6 * scale, "bandpass", now, 2.6);
-      this.thump(kind === "tab" ? 150 : 210, 0.72 * scale, 0.035, now + 8e-3);
-    } else if (kind === "bell") {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 880;
-      this.envelope(gain, now, 0.2 * scale, 0.48, 3e-3);
-      osc.connect(gain).connect(this.output());
-      osc.start(now);
-      osc.stop(now + 0.52);
-    } else if (kind === "cord" || kind === "switch") {
-      [0, 0.025, 0.048].forEach((t) => {
-        this.filteredNoise(3400, 0.012, 0.15 * scale, "bandpass", now + t, 5);
-      });
-      this.thump(165, 0.42 * scale, 0.045, now + 0.07);
-      this.filteredNoise(850, 0.08, 0.12 * scale, "lowpass", now + 0.1, 0.8);
-    } else if (kind === "select" || kind === "commit") {
-      this.filteredNoise(2200, 0.012, 0.16 * scale, "bandpass", now, 2);
-      this.telegraphPulse(now + 0.025, 0.075, pan, 0.72 * scale);
-    }
-  }
-  play(kind, repeat = false, pan = 0, char = "") {
-    const s = this.getSettings();
-    if (!s.enabled || !s.sound || s.volume <= 0) return;
-    this.unlock();
-    if (!this.ctx || !this.master) return;
-    this.pan = clamp(pan, -1, 1);
-    const now = this.ctx.currentTime;
-    this.master.gain.setTargetAtTime(s.volume / 100, now, 0.035);
-    if (s.voice === "telegraph") {
-      if (kind === "key") {
-        this.telegraphCharacter(char, repeat, this.pan);
-      } else {
-        this.telegraphSpecial(kind, repeat, this.pan);
-      }
-      return;
-    }
-    void this.prepare(s.voice);
-    const variants = this.buffers.get(`${s.voice}:${kind}`);
-    if (variants && variants.length) {
-      const source = this.ctx.createBufferSource();
-      source.buffer = variants[Math.floor(this.rand() * variants.length)];
-      source.playbackRate.value = 1 + (this.rand() - 0.5) * 0.09;
-      const level = this.ctx.createGain();
-      level.gain.value = SOUND_LOUDNESS[kind] * (1 + (this.rand() - 0.5) * 0.35) * (repeat ? 0.55 : 1);
-      const panner = this.ctx.createStereoPanner();
-      panner.pan.value = this.pan;
-      source.connect(level).connect(panner).connect(this.master);
-      source.start();
-      return;
-    }
-    if (s.voice === "braun") {
-      playBraunLive(this.ctx, this.master, this.pan, kind, repeat, this.rand);
-      return;
-    }
-    const v = s.voice === "portable" ? {
-      body: 185,
-      bodyGain: 0.48,
-      click: 3400,
-      clickGain: 0.72,
-      ring: 4200,
-      ringGain: 0.13
-    } : s.voice === "electric" ? {
-      body: 112,
-      bodyGain: 0.66,
-      click: 1850,
-      clickGain: 0.38,
-      ring: 2550,
-      ringGain: 0.045
-    } : s.voice === "whisper" ? {
-      body: 155,
-      bodyGain: 0.28,
-      click: 2850,
-      clickGain: 0.26,
-      ring: 3600,
-      ringGain: 0.03
-    } : {
-      body: 138,
-      bodyGain: 0.72,
-      click: 2450,
-      clickGain: 0.56,
-      ring: 3150,
-      ringGain: 0.095
-    };
-    const weight = repeat ? 0.52 + 0.1 * this.rand() : 0.9 + 0.1 * this.rand(), variation = 0.88 + this.rand() * 0.24;
-    if (kind === "key" || kind === "space" || kind === "backspace" || kind === "commit") {
-      const mul = kind === "space" ? 1.12 : kind === "backspace" ? 0.72 : kind === "commit" ? 1.22 : 1;
-      const click = v.click * variation, body = v.body * (0.92 + this.rand() * 0.18);
-      this.filteredNoise(
-        click,
-        6e-3 + this.rand() * 4e-3,
-        v.clickGain * (kind === "space" ? 0.42 : 1) * weight,
-        "highpass",
-        now,
-        1.2
-      );
-      this.thump(
-        body * (2 - mul),
-        v.bodyGain * mul * weight,
-        0.042 + this.rand() * 0.024,
-        now
-      );
-      if (kind !== "space") {
-        this.filteredNoise(
-          v.ring * (0.91 + this.rand() * 0.18),
-          0.045 + this.rand() * 0.045,
-          v.ringGain * weight,
-          "bandpass",
-          now + 3e-3,
-          11 + this.rand() * 7
-        );
-        this.tone(
-          v.ring * (0.96 + this.rand() * 0.08),
-          v.ringGain * 0.17 * weight,
-          0.045 + this.rand() * 0.035,
-          now + 4e-3,
-          "triangle"
-        );
-      }
-      this.filteredNoise(
-        click * 0.68,
-        8e-3,
-        v.clickGain * 0.2 * weight,
-        "bandpass",
-        now + 0.018 + this.rand() * 8e-3,
-        2.4
-      );
-      if (kind === "commit") {
-        this.thump(body * 0.68, 0.2 * weight, 0.045, now + 0.045);
-        this.filteredNoise(
-          click * 0.82,
-          6e-3,
-          0.2 * weight,
-          "highpass",
-          now + 0.051
-        );
-      }
-    } else if (kind === "return") {
-      for (let i = 0; i < 5; i++) {
-        const t = i * 0.024 + this.rand() * 4e-3;
-        this.filteredNoise(
-          1850 + i * 95,
-          7e-3,
-          0.28 - i * 0.035,
-          "bandpass",
-          now + t,
-          2.5 + this.rand() * 1.5
-        );
-      }
-      this.filteredNoise(920, 0.24, 0.17, "bandpass", now + 0.105, 1.2);
-      this.filteredNoise(1550, 0.09, 0.12, "lowpass", now + 0.16, 0.7);
-      this.thump(v.body * 0.72, v.bodyGain * 0.72, 0.085, now + 0.39);
-      this.filteredNoise(1800, 0.018, 0.28, "highpass", now + 0.395, 1.4);
-    } else if (kind === "nudge") {
-      this.filteredNoise(
-        3050 + this.rand() * 700,
-        5e-3,
-        0.6,
-        "bandpass",
-        now,
-        4 + this.rand() * 2
-      );
-      this.filteredNoise(
-        v.click * 0.86,
-        35e-4,
-        v.clickGain * 0.36,
-        "highpass",
-        now + 4e-3
-      );
-      this.tone(v.ring, 0.105, 0.022, now + 6e-3, "triangle");
-    } else if (kind === "history") {
-      this.filteredNoise(
-        2450 + this.rand() * 300,
-        8e-3,
-        0.69,
-        "bandpass",
-        now,
-        3.5
-      );
-      this.thump(v.body * 1.35, v.bodyGain * 0.6, 0.032, now + 6e-3);
-      this.filteredNoise(
-        2800 + this.rand() * 400,
-        9e-3,
-        0.6,
-        "bandpass",
-        now + 0.028,
-        3
-      );
-    } else if (kind === "tab") {
-      this.thump(v.body * 0.92, v.bodyGain * 0.48, 0.045, now);
-      for (let i = 0; i < 5; i++)
-        this.filteredNoise(
-          2650 + i * 95,
-          5e-3,
-          0.14,
-          "bandpass",
-          now + 0.025 + i * 0.014,
-          3.4
-        );
-      this.thump(v.body * 0.78, v.bodyGain * 0.62, 0.055, now + 0.11);
-      this.tone(v.ring * 0.72, 0.035, 0.045, now + 0.115, "triangle");
-    } else if (kind === "switch") {
-      this.filteredNoise(
-        3400 + this.rand() * 500,
-        7e-3,
-        0.1,
-        "bandpass",
-        now,
-        5
-      );
-      this.thump(205, 0.22, 0.035, now + 0.012);
-      this.filteredNoise(1450, 0.018, 0.08, "bandpass", now + 0.045, 1.8);
-    } else if (kind === "bell") {
-      [
-        [1960, 0.3, 0.92],
-        [2790, 0.105, 0.48],
-        [3970, 0.055, 0.26]
-      ].forEach(([freq, gain, decay], i) => {
-        this.tone(
-          freq * (0.995 + this.rand() * 0.01),
-          gain,
-          decay,
-          now + i * 15e-4,
-          "sine"
-        );
-      });
-    }
-  }
-  destroy() {
-    this.stopTelegraph();
-    if (this.ctx) {
-      this.ctx.close().catch(
-        (error) => console.warn("Typewriter audio could not be closed:", error.message)
-      );
-      this.ctx = null;
-      this.master = null;
-    }
-    this.buffers.clear();
-    this.preparing.clear();
-  }
-};
 var TypewriterSettingTab = class extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
+    this.sectionOpenState = {
+      paper: true,
+      machine: true,
+      lighting: true,
+      audio: true,
+      motion: false,
+      beta: false,
+      commands: false
+    };
+  }
+  ensureStyles() {
+    if (document.getElementById("tn-settings-ui-style")) return;
+    const style = document.createElement("style");
+    style.id = "tn-settings-ui-style";
+    style.textContent = [
+      ".tn-settings-root .tn-title-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px;margin:0 0 14px;gap:8px;border:1px solid var(--background-modifier-border);border-radius:10px;background:var(--background-secondary);}",
+      ".tn-settings-root .tn-collapsible-body > .setting-item:first-of-type{border-top:none;padding-top:6px;}",
+      ".tn-settings-root details.tn-collapsible{margin:14px 0;border:1px solid var(--background-modifier-border);border-radius:10px;background:var(--background-secondary-alt,var(--background-secondary));overflow:hidden;}",
+      ".tn-settings-root details.tn-collapsible > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-weight:600;font-size:0.95em;color:var(--text-normal);user-select:none;transition:background 140ms ease;}",
+      ".tn-settings-root details.tn-collapsible > summary::-webkit-details-marker{display:none;}",
+      ".tn-settings-root details.tn-collapsible > summary:hover{background:var(--background-modifier-hover);}",
+      ".tn-settings-root .tn-summary-left{display:flex;align-items:center;gap:8px;min-width:0;}",
+      ".tn-settings-root .tn-summary-hint{font-size:0.84em;font-weight:400;color:var(--text-muted);margin-left:auto;text-align:right;}",
+      ".tn-settings-root .tn-summary-chevron{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--text-muted);transition:transform 160ms ease;flex-shrink:0;}",
+      ".tn-settings-root details.tn-collapsible[open] > summary .tn-summary-chevron{transform:rotate(90deg);}",
+      ".tn-settings-root details.tn-collapsible[open] > summary{border-bottom:1px solid var(--background-modifier-border);}",
+      ".tn-settings-root .tn-collapsible-body{padding:6px 16px 8px;}",
+      ".tn-settings-root .tn-beta-badge{display:inline-flex;align-items:center;padding:1px 7px;margin-left:6px;border-radius:999px;font-size:0.72em;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-accent);background:color-mix(in srgb,var(--interactive-accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--interactive-accent) 38%,transparent);vertical-align:middle;}",
+      ".tn-settings-root .tn-setting-locked{opacity:0.56;}",
+      ".tn-settings-root .tn-setting-locked .checkbox-container,.tn-settings-root .tn-setting-locked select{cursor:not-allowed!important;pointer-events:none;}",
+      ".tn-settings-root .tn-commands-list{margin:8px 0 10px;padding-left:20px;line-height:1.75;color:var(--text-normal);}",
+      ".tn-settings-root .tn-settings-footnote{margin:4px 0 8px;font-size:0.88em;color:var(--text-muted);}"
+    ].join("");
+    document.head.appendChild(style);
+  }
+  createCollapsibleSection(container, key, title, hint, { beta = false } = {}) {
+    const details = container.createEl("details", { cls: "tn-collapsible" });
+    details.open = !!this.sectionOpenState[key];
+    details.addEventListener("toggle", () => {
+      this.sectionOpenState[key] = details.open;
+    });
+    const summary = details.createEl("summary");
+    const left = summary.createDiv({ cls: "tn-summary-left" });
+    const chevron = left.createSpan({ cls: "tn-summary-chevron" });
+    chevron.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+    left.createSpan({ text: title });
+    if (beta) {
+      left.createSpan({ cls: "tn-beta-badge", text: this.plugin.t("badge.beta") });
+    }
+    if (hint) {
+      summary.createSpan({ cls: "tn-summary-hint", text: hint });
+    }
+    return details.createDiv({ cls: "tn-collapsible-body" });
+  }
+  addBetaBadgeToSetting(setting) {
+    if (!setting || !setting.nameEl) return;
+    setting.nameEl.createSpan({
+      cls: "tn-beta-badge",
+      text: this.plugin.t("badge.beta")
+    });
   }
   display() {
+    this.ensureStyles();
     const c = this.containerEl;
     c.empty();
-    {
-      const h = c.createDiv({
-        cls: "setting-item tn-title-card",
-        attr: {
-          style: "display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px;margin:0 0 14px;gap:8px;"
-        }
-      });
-      h.createEl("h2", {
-        text: "Typewriter Prelude",
-        attr: {
-          style: "margin:0;font-size:1.7em;letter-spacing:0.04em;line-height:1.25;"
-        }
-      });
-      h.createDiv({
-        text: "\u201C\u6211\u5728\u706F\u4E0B\u5199\u5B57\uFF0C\u5149\u5728\u7EB8\u4E0A\u547C\u5438\u3002\u201D",
-        attr: { style: "font-size:1.05em;letter-spacing:0.06em;opacity:0.85;" }
-      });
-    }
-    const p = this.plugin, s = p.settings, save = () => p.saveSettings();
-    new Setting(c).setName("\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883").setDesc("\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5149\u6807\u4E0B\u65B9\u7684\u673A\u68B0\u6ED1\u8F68\u548C\u52A8\u6001\u706F\u5149\u3002").addToggle(
-      (t) => t.setValue(s.enabled).onChange(async (v) => {
+    c.addClass("tn-settings-root");
+    const p = this.plugin;
+    const s = p.settings;
+    const tr = (key, params, fallback) => p.t(key, params, fallback);
+    const save = () => p.saveSettings();
+    const headerCard = c.createDiv({ cls: "tn-title-card" });
+    headerCard.createEl("h2", {
+      text: "Typewriter Prelude",
+      attr: { style: "margin:0;font-size:1.7em;letter-spacing:0.04em;line-height:1.25;" }
+    });
+    headerCard.createDiv({
+      text: tr("brand.tagline"),
+      attr: { style: "font-size:1.05em;letter-spacing:0.06em;opacity:0.85;" }
+    });
+    new Setting(c).setName(tr("setting.enabled.name")).setDesc(tr("setting.enabled.desc")).addToggle(
+      (toggle) => toggle.setValue(s.enabled).onChange(async (v) => {
         s.enabled = v;
         if (!v) p.audio.stopTelegraph();
         await save();
       })
     );
-    new Setting(c).setName("\u7EB8\u5F20\u6750\u8D28").setDesc(
-      "\u7F8A\u76AE\u7EB8\u4E3A\u9ED8\u8BA4\u6696\u8272\u7EB8\u9762\uFF1B\u5176\u4ED6\u6750\u8D28\u4FDD\u7559\u5404\u81EA\u7684\u9897\u7C92\u3001\u7EA4\u7EF4\u3001\u6761\u7EB9\u4E0E\u7EC7\u7EB9\u3002"
-    ).addDropdown((d) => {
-      for (const [k, v] of Object.entries(PAPERS)) d.addOption(k, v.name);
+    new Setting(c).setName(tr("setting.uiLanguage.name")).setDesc(tr("setting.uiLanguage.desc")).addDropdown(
+      (d) => d.addOption("zh", "\u4E2D\u6587").addOption("en", "English").setValue(normalizeLang(s.uiLanguage)).onChange(async (v) => {
+        s.uiLanguage = normalizeLang(v);
+        await p.saveData(s);
+        p.onLanguageChanged();
+        this.display();
+      })
+    );
+    const paperSec = this.createCollapsibleSection(
+      c,
+      "paper",
+      tr("section.paper"),
+      tr("section.paperHint")
+    );
+    new Setting(paperSec).setName(tr("setting.paper.name")).setDesc(tr("setting.paper.desc")).addDropdown((d) => {
+      for (const [k, v] of Object.entries(PAPERS)) {
+        d.addOption(k, tr("opt.paper." + k, null, v.name));
+      }
       d.setValue(s.paper).onChange(async (v) => {
         s.paper = v;
         await save();
       });
     });
-    new Setting(c).setName("\u7EB8\u9762\u6EE4\u955C").setDesc(
-      "\u7EAF\u51C0\u4FDD\u7559\u4E2D\u6027\u6696\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u4E3A\u7EB8\u9762\u52A0\u5165\u51B7\u84DD\u66AE\u8272\u3002\u6EE4\u955C\u53EA\u4F5C\u7528\u4E8E\u7EB8\u9762\uFF0C\u4E0D\u538B\u6697\u6253\u5B57\u673A\u6A21\u578B\u3002"
-    ).addDropdown(
-      (d) => d.addOption("clean", "\u7EAF\u51C0\u6EE4\u955C").addOption("hokkaido-blue-hour", "\u5317\u6D77\u9053\u84DD\u8C03").setValue(s.filterStyle).onChange(async (v) => {
+    new Setting(paperSec).setName(tr("setting.ink.name")).setDesc(tr("setting.ink.desc")).addDropdown((d) => {
+      for (const [k, v] of Object.entries(INK_PRESETS)) {
+        d.addOption(k, tr("opt.ink." + k, null, v.name));
+      }
+      const curVal = p.ink ? p.ink.getConfiguredInk() : "default";
+      d.setValue(curVal).onChange(async (v) => {
+        if (p.ink) {
+          await p.ink.setInk(v, { showNotice: false, save: true });
+        }
+      });
+    });
+    new Setting(paperSec).setName(tr("setting.filterStyle.name")).setDesc(tr("setting.filterStyle.desc")).addDropdown(
+      (d) => d.addOption("clean", tr("opt.filter.clean")).addOption("hokkaido-blue-hour", tr("opt.filter.hokkaido-blue-hour")).setValue(s.filterStyle).onChange(async (v) => {
         s.filterStyle = v;
         p.applyPaperFilter();
         await p.saveData(s);
       })
     );
-    new Setting(c).setName("\u6EE4\u955C\u5F3A\u5EA6").setDesc(
-      "\u8C03\u6574\u5F00\u706F\u6A21\u5F0F\uFF08\u53CA\u540C\u6B65\u5F00\u542F\u65F6\uFF09\u6240\u9009\u7EB8\u9762\u6EE4\u955C\u7684\u660E\u6697\u4E0E\u8272\u8C03\u5E45\u5EA6\uFF0C\u53EF\u8FB9\u62D6\u52A8\u8FB9\u9884\u89C8\u3002"
-    ).addSlider(
+    new Setting(paperSec).setName(tr("setting.filterStrength.name")).setDesc(tr("setting.filterStrength.desc")).addSlider(
       (sl) => sl.setLimits(0, 500, 1).setValue(s.filterStrength).setDynamicTooltip().onChange(async (v) => {
         s.filterStrength = v;
         p.applyPaperFilter();
@@ -32165,24 +37255,22 @@ var TypewriterSettingTab = class extends PluginSettingTab {
     );
     let lampOffFilterSetting, lampOffFilterSlider;
     const syncLampOffControl = () => {
-      if (lampOffFilterSlider)
+      if (lampOffFilterSlider) {
         lampOffFilterSlider.setDisabled(s.syncFilterWithLamp);
-      if (lampOffFilterSetting)
+      }
+      if (lampOffFilterSetting) {
         lampOffFilterSetting.settingEl.style.opacity = s.syncFilterWithLamp ? "0.5" : "";
+      }
     };
-    new Setting(c).setName("\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C").setDesc(
-      "\u5F00\u542F\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u6CBF\u7528\u4E0A\u65B9\u201C\u6EE4\u955C\u5F3A\u5EA6\u201D\uFF1B\u5173\u95ED\u540E\uFF0C\u5173\u706F\u6A21\u5F0F\u7684\u9634\u5F71\u6EE4\u955C\u7531\u4E0B\u65B9\u6ED1\u52A8\u6761\u72EC\u7ACB\u8C03\u63A7\u3002"
-    ).addToggle(
-      (t) => t.setValue(s.syncFilterWithLamp).onChange(async (v) => {
+    new Setting(paperSec).setName(tr("setting.syncFilterWithLamp.name")).setDesc(tr("setting.syncFilterWithLamp.desc")).addToggle(
+      (toggle) => toggle.setValue(s.syncFilterWithLamp).onChange(async (v) => {
         s.syncFilterWithLamp = v;
         syncLampOffControl();
         p.applyPaperFilter();
         await p.saveData(s);
       })
     );
-    lampOffFilterSetting = new Setting(c).setName("\u5173\u706F\u9634\u5F71\u6EE4\u955C\u5F3A\u5EA6").setDesc(
-      "\u4EC5\u5728\u5173\u95ED\u201C\u5F00\u5173\u706F\u540C\u6B65\u6EE4\u955C\u201D\u65F6\u751F\u6548\uFF0C\u72EC\u7ACB\u8C03\u8282\u5173\u706F\u6A21\u5F0F\u4E0B\u7684\u7EB8\u9762\u9634\u5F71\u4E0E\u6EE4\u955C\u5E45\u5EA6\u3002"
-    ).addSlider((sl) => {
+    lampOffFilterSetting = new Setting(paperSec).setName(tr("setting.lampOffFilterStrength.name")).setDesc(tr("setting.lampOffFilterStrength.desc")).addSlider((sl) => {
       lampOffFilterSlider = sl;
       sl.setLimits(0, 500, 1).setValue(s.lampOffFilterStrength).setDynamicTooltip().onChange(async (v) => {
         s.lampOffFilterStrength = v;
@@ -32191,167 +37279,235 @@ var TypewriterSettingTab = class extends PluginSettingTab {
       });
     });
     syncLampOffControl();
-    new Setting(c).setName("\u6253\u5B57\u673A\u6837\u5F0F").setDesc("\u5207\u6362\u5E95\u90E8 3D \u6253\u5B57\u673A\u6A21\u578B\u9020\u578B\u4E0E\u6750\u8D28\u98CE\u683C\u3002").addDropdown(
-      (d) => d.addOption("classic", "\u590D\u53E4\u673A\u68B0").addOption("braun", "\u535A\u6717\u7535\u5668").setValue(s.machineStyle || "classic").onChange(async (v) => {
+    const machineSec = this.createCollapsibleSection(
+      c,
+      "machine",
+      tr("section.machine"),
+      tr("section.machineHint")
+    );
+    new Setting(machineSec).setName(tr("setting.machineStyle.name")).setDesc(tr("setting.machineStyle.desc")).addDropdown(
+      (d) => d.addOption("classic", tr("opt.machine.classic")).addOption("braun", tr("opt.machine.braun")).addOption("hermes", tr("opt.machine.hermes")).setValue(s.machineStyle || "classic").onChange(async (v) => {
         await p.applyMachineStyleChange(v, { showNotice: false });
       })
     );
-    new Setting(c).setName("\u6253\u5B57\u9488\u5934\u96F6\u4EF6").setDesc("\u5207\u6362\u535A\u6717\u6253\u5B57\u673A\u7684 3D \u51FB\u6253\u9488\u5934\u96F6\u4EF6\uFF0C\u652F\u6301\u5B9E\u65F6\u70ED\u63D2\u62D4\u66F4\u6362\u3002").addDropdown(
-      (d) => d.addOption("precision-needle", "\u7CBE\u5BC6\u649E\u9488").addOption("standard-block", "\u6807\u51C6\u4EEA\u5668").setValue(s.printheadStyle || "standard-block").onChange(async (v) => {
+    new Setting(machineSec).setName(tr("setting.renderMachine.name")).setDesc(tr("setting.renderMachine.desc")).addToggle(
+      (toggle) => toggle.setValue(s.renderMachine !== false).onChange(async (v) => {
+        s.renderMachine = v;
+        if (v) {
+          for (const pair of p.stageCache.values()) {
+            if (pair.edit && !pair.edit.destroyed) {
+              pair.edit._animateOnFirstReady = true;
+            }
+          }
+        }
+        await save();
+      })
+    );
+    new Setting(machineSec).setName(tr("setting.printheadStyle.name")).setDesc(tr("setting.printheadStyle.desc")).addDropdown(
+      (d) => d.addOption("precision-needle", tr("opt.printhead.precision-needle")).addOption("standard-block", tr("opt.printhead.standard-block")).setValue(s.printheadStyle || "standard-block").onChange(async (v) => {
         s.printheadStyle = v;
         await save();
         for (const st of p.stages.values()) st.renderRail();
       })
     );
-    new Setting(c).setName("\u914D\u5957\u706F\u6548\u7EC4").setDesc(
-      "\u9009\u62E9\u4E09\u8272\u6309\u952E\u4E0E\u706F\u5149\u6548\u679C\u914D\u5957\u7684\u706F\u6548\u7EC4\uFF08\u81EA\u52A8\u6A21\u5F0F\uFF1A\u539F\u7248\u9ED8\u8BA4\u7ECF\u5178\u706F\u7EC4\uFF0C\u535A\u6717\u9ED8\u8BA4\u535A\u6717\u706F\u7EC4\uFF09\u3002"
-    ).addDropdown(
-      (d) => d.addOption("auto", "\u81EA\u52A8\u8DDF\u968F\u673A\u578B").addOption("braun", "\u535A\u6717\u5DE5\u4E1A\u706F\u7EC4").addOption("classic", "\u7ECF\u5178\u590D\u53E4\u706F\u7EC4").setValue(s.braunLightSet || "auto").onChange(async (v) => {
-        s.braunLightSet = v;
-        const useBraun = v === "braun" || v === "auto" && (s.machineStyle || "classic") === "braun";
-        const b = ["braun-cobalt", "braun-mercury", "braun-amber-orange"], cl = ["paper-and-ink", "midnight-study", "moonlit-poetry"];
-        if (useBraun && !b.includes(s.room)) s.room = b[2];
-        else if (!useBraun && !cl.includes(s.room)) s.room = cl[0];
-        await save();
-        this.display();
-      })
-    );
-    new Setting(c).setName("\u706F\u5149\u6548\u679C").setDesc("\u51B3\u5B9A\u7EB8\u9762\u5149\u8272\u548C\u91D1\u5C5E\u6ED1\u8F68\u8272\u8C03\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002").addDropdown((d) => {
-      this.roomDropdown = d;
-      for (const [k, v] of Object.entries(ROOMS)) d.addOption(k, v.name);
-      d.setValue(s.room).onChange(async (v) => {
-        await p.lighting.setRoom(v);
-      });
-    });
-    new Setting(c).setName("\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6").setDesc("\u8C03\u8282\u5149\u6807\u9AD8\u5EA6\uFF1B\u9ED8\u8BA4\u8D34\u8FD1\u7EB8\u9762\u6253\u5B57\u7EBF\uFF0C\u4E14\u4E0D\u4F1A\u8FDB\u5165\u673A\u5668\u906E\u6321\u533A\u3002").addSlider(
+    new Setting(machineSec).setName(tr("setting.cursorPosition.name")).setDesc(tr("setting.cursorPosition.desc")).addSlider(
       (sl) => sl.setLimits(18, 78, 1).setValue(s.cursorPosition).setDynamicTooltip().onChange(async (v) => {
         s.cursorPosition = v;
         await save();
       })
     );
-    new Setting(c).setName("\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F").setDesc(
-      "\u7F16\u8F91\u89C6\u56FE\u4E0B\u6A21\u62DF\u6253\u5B57\u673A\u4ECE\u6EDA\u7B52\u5411\u4E0A\u51FA\u7EB8\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0E\u7EB8\u9762\u7EB9\u7406\u968F\u6EDA\u52A8\u540C\u6B65\u4E0A\u79FB\uFF0C\u5E76\u81EA\u52A8\u8865\u9F50\u5E95\u90E8\u9632\u906E\u6321\u7559\u767D\u3002"
-    ).addToggle(
-      (t) => t.setValue(s.physicalPaperFeed !== false).onChange(async (v) => {
+    new Setting(machineSec).setName(tr("setting.physicalPaperFeed.name")).setDesc(tr("setting.physicalPaperFeed.desc")).addToggle(
+      (toggle) => toggle.setValue(s.physicalPaperFeed !== false).onChange(async (v) => {
         s.physicalPaperFeed = v;
         await save();
       })
     );
-    new Setting(c).setName("\u9876\u90E8\u7559\u767D\u80CC\u666F").setDesc(
-      "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F\u4E0B\uFF0C\u7EB8\u5F20\u9876\u8FB9\u4E0A\u65B9\u9732\u51FA\u7684\u52A8\u6001\u573A\u666F\u80CC\u666F\uFF08\u7EB8\u5F20\u4E0A\u5347\u65F6\u81EA\u7136\u906E\u6321\uFF0C\u6EE1\u5C4F\u81EA\u52A8\u4F11\u7720\uFF09\u3002"
-    ).addDropdown(
-      (d) => d.addOption("aquarium", "\u591C\u665A\u7684\u6F5C\u6C34\u8247").addOption("cyberpunk", "\u8D5B\u535A\u670B\u514B 2077").addOption("none", "\u5173\u95ED\uFF08\u7EAF\u8272\u7559\u767D\uFF09").setValue(
+    new Setting(machineSec).setName(tr("setting.deferEditWakeUntilClick.name")).setDesc(tr("setting.deferEditWakeUntilClick.desc")).addToggle(
+      (toggle) => toggle.setValue(s.deferEditWakeUntilClick !== false).onChange(async (v) => {
+        s.deferEditWakeUntilClick = v;
+        if (p.standby) p.standby.onSettingChanged(v);
+        await save();
+      })
+    );
+    new Setting(machineSec).setName(tr("setting.paperBackdrop.name")).setDesc(tr("setting.paperBackdrop.desc")).addDropdown(
+      (d) => d.addOption("aquarium", tr("opt.backdrop.aquarium")).addOption("cyberpunk", tr("opt.backdrop.cyberpunk")).addOption("none", tr("opt.backdrop.none")).setValue(
         s.paperBackdrop === "none" || s.paperBackdrop === "cyberpunk" ? s.paperBackdrop : "aquarium"
       ).onChange(async (v) => {
         s.paperBackdrop = v;
         await save();
       })
     );
-    new Setting(c).setName("\u590D\u53E4\u53F0\u706F\u4E0E\u7EB8\u9762\u5149\u7167").setDesc("\u5F00\u542F\u968F\u5149\u6807\u6216\u9F20\u6807\u79FB\u52A8\u7684\u805A\u5149\u675F\u3001\u7EB8\u9762\u6E10\u6655\u53CA\u6ED1\u8F68\u5C40\u90E8\u9AD8\u5149\u3002").addToggle((t) => {
-      this.lightingToggle = t;
-      t.setValue(s.lighting).onChange(async (v) => {
+    const lightingSec = this.createCollapsibleSection(
+      c,
+      "lighting",
+      tr("section.lighting"),
+      tr("section.lightingHint")
+    );
+    new Setting(lightingSec).setName(tr("setting.lighting.name")).setDesc(tr("setting.lighting.desc")).addToggle((toggle) => {
+      this.lightingToggle = toggle;
+      toggle.setValue(s.lighting).onChange(async (v) => {
         await p.lighting.setLighting(v);
       });
     });
-    new Setting(c).setName("\u706F\u5149\u6A21\u5F0F").setDesc(
-      "\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u7EDF\u4E00\u8C03\u63A7\uFF08\u9605\u8BFB\u89C6\u56FE\u4E0B\u6587\u5B57\u805A\u7126\u81EA\u52A8\u7ED1\u5B9A\u9F20\u6807\u6307\u9488\uFF09\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002"
-    ).addDropdown((d) => {
+    new Setting(lightingSec).setName(tr("setting.lightSource.name")).setDesc(tr("setting.lightSource.desc")).addDropdown((d) => {
       this.lightSourceDropdown = d;
-      d.addOption("carriage", "\u6587\u5B57\u805A\u7126").addOption("desk-lamp", "\u590D\u53E4\u53F0\u706F").addOption("moonlight", "\u7A97\u683C\u65E5\u5F71").setValue(p.lighting.getLightSource()).onChange(async (v) => {
+      d.addOption("carriage", tr("opt.lightSource.carriage")).addOption("desk-lamp", tr("opt.lightSource.desk-lamp")).addOption("moonlight", tr("opt.lightSource.moonlight")).setValue(p.lighting.getLightSource()).onChange(async (v) => {
         await p.lighting.setLightSource(v);
       });
     });
-    new Setting(c).setName("\u706F\u5149\u4EAE\u5EA6").setDesc(
-      "\u5168\u5C40\u7EDF\u4E00\u8C03\u63A7\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u4E0B\u6240\u6709\u706F\u5149\u6A21\u5F0F\u7684\u4EAE\u5EA6\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u5B9E\u65F6\u540C\u6B65\u3002"
-    ).addSlider((sl) => {
+    new Setting(lightingSec).setName(tr("setting.lightIntensity.name")).setDesc(tr("setting.lightIntensity.desc")).addSlider((sl) => {
       this.lightIntensitySlider = sl;
       sl.setLimits(10, 100, 1).setValue(p.lighting ? p.lighting.getIntensity() : s.lightIntensity).setDynamicTooltip().onChange(async (v) => {
         await p.lighting.setIntensity(v);
       });
     });
-    new Setting(c).setName("\u6D6E\u5C18\u7C92\u5B50").setDesc("\u5728\u5149\u675F\u4E2D\u663E\u793A\u8F7B\u5FAE\u6F02\u6D6E\u7684\u5C18\u57C3\u3002").addToggle(
-      (t) => t.setValue(s.dust).onChange(async (v) => {
+    new Setting(lightingSec).setName(tr("setting.braunLightSet.name")).setDesc(tr("setting.braunLightSet.desc")).addDropdown(
+      (d) => d.addOption("auto", tr("opt.lightSet.auto")).addOption("braun", tr("opt.lightSet.braun")).addOption("classic", tr("opt.lightSet.classic")).setValue(s.braunLightSet || "auto").onChange(async (v) => {
+        s.braunLightSet = v;
+        const useBraun = v === "braun" || v === "auto" && (s.machineStyle || "classic") === "braun";
+        const b = ["braun-cobalt", "braun-mercury", "braun-amber-orange"];
+        const cl = ["paper-and-ink", "midnight-study", "moonlit-poetry"];
+        if (useBraun && !b.includes(s.room)) s.room = b[2];
+        else if (!useBraun && !cl.includes(s.room)) s.room = cl[0];
+        await save();
+        this.display();
+      })
+    );
+    new Setting(lightingSec).setName(tr("setting.room.name")).setDesc(tr("setting.room.desc")).addDropdown((d) => {
+      this.roomDropdown = d;
+      for (const [k, v] of Object.entries(ROOMS)) {
+        d.addOption(k, tr("opt.room." + k, null, v.name));
+      }
+      d.setValue(s.room).onChange(async (v) => {
+        await p.lighting.setRoom(v);
+      });
+    });
+    new Setting(lightingSec).setName(tr("setting.dust.name")).setDesc(tr("setting.dust.desc")).addToggle(
+      (toggle) => toggle.setValue(s.dust).onChange(async (v) => {
         s.dust = v;
         await save();
       })
     );
-    new Setting(c).setName("\u673A\u68B0\u6253\u5B57\u97F3\u6548").setDesc("\u79BB\u7EBF\u5408\u6210\u952E\u6746\u6572\u51FB\u3001\u6EDA\u7B52\u56DE\u8F66\u3001\u64D2\u7EB5\u673A\u6784\u3001\u8FB9\u94C3\u548C\u706F\u5149\u5F00\u5173\u58F0\u3002").addToggle(
-      (t) => t.setValue(s.sound).onChange(async (v) => {
+    const audioSec = this.createCollapsibleSection(
+      c,
+      "audio",
+      tr("section.audio"),
+      tr("section.audioHint")
+    );
+    new Setting(audioSec).setName(tr("setting.sound.name")).setDesc(tr("setting.sound.desc")).addToggle(
+      (toggle) => toggle.setValue(s.sound).onChange(async (v) => {
         s.sound = v;
         if (v) p.audio.unlock();
         else p.audio.stopTelegraph();
-        await save();
+        await p.saveData(s);
       })
     );
-    new Setting(c).setName("\u97F3\u91CF").addSlider(
-      (sl) => sl.setLimits(0, 100, 1).setValue(s.volume).setDynamicTooltip().onChange(async (v) => {
-        s.volume = v;
-        await save();
-      })
-    );
-    new Setting(c).setName("\u6253\u5B57\u673A\u97F3\u8272").addDropdown(
-      (d) => d.addOption("standard", "\u6807\u51C6\u673A\u68B0").addOption("whisper", "\u67D4\u548C\u673A\u68B0").addOption("braun", "\u535A\u6717\u673A\u5668").addOption("telegraph", "\u7535\u62A5\u673A").addOption("portable", "\u4FBF\u643A\u5F0F\u6253\u5B57\u673A").addOption("electric", "\u7535\u52A8\u6253\u5B57\u673A").setValue(s.voice).onChange(async (v) => {
+    new Setting(audioSec).setName(tr("setting.voice.name")).setDesc(tr("setting.voice.desc")).addDropdown(
+      (d) => d.addOption("standard", tr("opt.voice.standard")).addOption("braun", tr("opt.voice.braun")).addOption("hermes", tr("opt.voice.hermes")).addOption("telegraph", tr("opt.voice.telegraph")).setValue(
+        ["standard", "braun", "hermes", "telegraph"].includes(s.voice) ? s.voice : "standard"
+      ).onChange(async (v) => {
         s.voice = v;
         if (v !== "telegraph") p.audio.stopTelegraph();
-        await save();
+        await p.saveData(s);
       })
     );
-    new Setting(c).setName("\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09").setDesc("\u4EC5\u5728\u201C\u6253\u5B57\u673A\u97F3\u8272\u201D\u9009\u62E9\u201C\u7535\u62A5\u673A\u201D\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002").addSlider(
+    new Setting(audioSec).setName(tr("setting.volume.name")).setDesc(tr("setting.volume.desc")).addSlider(
+      (sl) => sl.setLimits(0, 100, 1).setValue(s.volume).setDynamicTooltip().onChange(async (v) => {
+        s.volume = v;
+        await p.saveData(s);
+      })
+    );
+    new Setting(audioSec).setName(tr("setting.marginBell.name")).setDesc(tr("setting.marginBell.desc")).addToggle(
+      (toggle) => toggle.setValue(s.marginBell !== false).onChange(async (v) => {
+        s.marginBell = v;
+        if (!v) p.resetMarginBellState();
+        await p.saveData(s);
+      })
+    );
+    new Setting(audioSec).setName(tr("setting.telegraphWpm.name")).setDesc(tr("setting.telegraphWpm.desc")).addSlider(
       (sl) => sl.setLimits(12, 40, 1).setValue(s.telegraphWpm).setDynamicTooltip().onChange(async (v) => {
         s.telegraphWpm = v;
-        await save();
+        await p.saveData(s);
       })
     );
-    new Setting(c).setName("\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3").setDesc(
-      "\u5F00\u542F\u540E\uFF0C\u6309\u4E0B\u65B0\u6309\u952E\u4F1A\u7ACB\u5373\u4E2D\u6B62\u5C1A\u672A\u64AD\u5B8C\u7684\u83AB\u5C14\u65AF\u7535\u7801\u5E76\u64AD\u62A5\u5F53\u524D\u6309\u952E\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u4E25\u683C\u6392\u961F\u64AD\u653E\u3002"
-    ).addToggle(
-      (t) => t.setValue(s.telegraphInterrupt).onChange(async (v) => {
+    new Setting(audioSec).setName(tr("setting.telegraphInterrupt.name")).setDesc(tr("setting.telegraphInterrupt.desc")).addToggle(
+      (toggle) => toggle.setValue(s.telegraphInterrupt).onChange(async (v) => {
         s.telegraphInterrupt = v;
         if (v) p.audio.stopTelegraph();
-        await save();
+        await p.saveData(s);
       })
     );
-    new Setting(c).setName("\u6253\u5B57\u9488\u52A8\u753B\u5F3A\u5EA6").setDesc(
-      "\u8C03\u8282\u6253\u5B57\u65F6\u5B57\u67B6\u7684\u6643\u52A8\u4E0E\u6572\u51FB\u56DE\u5F39\u5E45\u5EA6\uFF080 \u4E3A\u5B8C\u5168\u5E73\u7A33\u65E0\u6643\u52A8\uFF0C100 \u4E3A\u539F\u59CB\u6700\u5927\u5E45\u5EA6\uFF09\u3002"
-    ).addSlider(
+    const motionSec = this.createCollapsibleSection(
+      c,
+      "motion",
+      tr("section.motion"),
+      tr("section.motionHint")
+    );
+    new Setting(motionSec).setName(tr("setting.headMotionIntensity.name")).setDesc(tr("setting.headMotionIntensity.desc")).addSlider(
       (sl) => sl.setLimits(0, 100, 1).setValue(s.headMotionIntensity ?? 35).setDynamicTooltip().onChange(async (v) => {
         s.headMotionIntensity = v;
         await p.saveData(s);
         for (const st of p.stages.values()) st.renderRail();
       })
     );
-    new Setting(c).setName("\u6307\u793A\u706F\u547C\u5438\u9891\u7387").setDesc(
-      "\u8C03\u8282\u535A\u6717\u673A\u8EAB\u6307\u793A\u706F\u7684\u547C\u5438\u8282\u594F\uFF080 \u4E3A\u5E38\u4EAE\u4E0D\u547C\u5438\uFF0C\u6570\u503C\u8D8A\u5927\u547C\u5438\u8D8A\u5FEB\uFF09\u3002"
-    ).addSlider(
+    new Setting(motionSec).setName(tr("setting.braunLedBreath.name")).setDesc(tr("setting.braunLedBreath.desc")).addSlider(
       (sl) => sl.setLimits(0, 100, 1).setValue(s.braunLedBreath ?? 30).setDynamicTooltip().onChange(async (v) => {
         s.braunLedBreath = v;
         await p.saveData(s);
         for (const st of p.stages.values()) st.renderRail();
       })
     );
-    new Setting(c).setName("\u51CF\u5C11\u52A8\u753B").setDesc("\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u548C\u6D6E\u5C18\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002").addToggle(
-      (t) => t.setValue(s.reducedMotion).onChange(async (v) => {
+    new Setting(motionSec).setName(tr("setting.reducedMotion.name")).setDesc(tr("setting.reducedMotion.desc")).addToggle(
+      (toggle) => toggle.setValue(s.reducedMotion).onChange(async (v) => {
         s.reducedMotion = v;
         await save();
       })
     );
-    new Setting(c).setName("\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E").setDesc("\u5C06\u7EB8\u5F20\u3001\u6EE4\u955C\u3001\u706F\u5149\u3001\u97F3\u6548\u4E0E\u5149\u6807\u9AD8\u5EA6\u7B49\u5168\u90E8\u8BBE\u7F6E\u6062\u590D\u4E3A\u521D\u59CB\u9ED8\u8BA4\u503C\u3002").addButton(
-      (b) => b.setButtonText("\u4E00\u952E\u8FD8\u539F").setWarning().onClick(async () => {
+    const betaSec = this.createCollapsibleSection(
+      c,
+      "beta",
+      tr("section.beta"),
+      tr("section.betaHint"),
+      { beta: true }
+    );
+    const bgSetting = new Setting(betaSec).setName(tr("setting.renderBackground.name")).setDesc(tr("setting.renderBackground.desc")).addToggle((toggle) => {
+      toggle.setValue(false).setDisabled(true);
+    });
+    this.addBetaBadgeToSetting(bgSetting);
+    bgSetting.settingEl.addClass("tn-setting-locked");
+    const curtainSetting = new Setting(betaSec).setName(tr("setting.theaterCurtain.name")).setDesc(tr("setting.theaterCurtain.desc")).addDropdown((d) => {
+      for (const [k, v] of Object.entries(CURTAIN_PALETTES)) {
+        d.addOption(k, tr("opt.curtain." + k, null, v.name));
+      }
+      d.setValue(s.theaterCurtain || "burgundy").setDisabled(true);
+    });
+    this.addBetaBadgeToSetting(curtainSetting);
+    curtainSetting.settingEl.addClass("tn-setting-locked");
+    const cmdSec = this.createCollapsibleSection(
+      c,
+      "commands",
+      tr("section.commands"),
+      tr("section.commandsHint")
+    );
+    const ul = cmdSec.createEl("ul", { cls: "tn-commands-list" });
+    [
+      tr("cmd.toggleMode"),
+      tr("cmd.toggleLamp"),
+      tr("cmd.toggleSound"),
+      tr("cmd.toggleBackground"),
+      tr("cmd.recenterCursor"),
+      tr("cmd.repairInk"),
+      tr("cmd.cycleInk")
+    ].forEach((x) => ul.createEl("li", { text: x }));
+    cmdSec.createEl("p", {
+      text: tr("commands.footnote"),
+      cls: "tn-settings-footnote"
+    });
+    new Setting(c).setName(tr("setting.reset.name")).setDesc(tr("setting.reset.desc")).addButton(
+      (b) => b.setButtonText(tr("setting.reset.btn")).setWarning().onClick(async () => {
         await p.resetSettings();
       })
     );
-    c.createEl("h3", { text: "\u4EA4\u4E92\u547D\u4EE4" });
-    const ul = c.createEl("ul");
-    [
-      "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
-      "\u5207\u6362\u6ED1\u8F68\u52A8\u6001\u706F\u5149",
-      "\u5207\u6362\u673A\u68B0\u6253\u5B57\u97F3\u6548",
-      "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u673A\u4F4D\u7F6E"
-    ].forEach((x) => ul.createEl("li", { text: x }));
-    c.createEl("p", {
-      text: "\u53EF\u4EE5\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u4E0A\u8FF0\u547D\u4EE4\u5206\u914D\u5FEB\u6377\u952E\u3002",
-      cls: "tn-settings-footnote"
-    });
   }
 };
 module.exports = TypewriterNocturnePlugin;

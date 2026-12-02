@@ -11,12 +11,9 @@
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off) {
+  z-index: 2;
   background: transparent !important;
   color: var(--tn-ink) !important;
-}
-
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off)[data-paper="parchment"] {
-  background-color: var(--tn-paper) !important;
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off) :is(.cm-editor, .markdown-preview-view) {
@@ -123,6 +120,7 @@
   user-select: none;
 }
 
+.tn-backdrop-layer { z-index: 3; }
 .tn-paper-layer { z-index: 3; mix-blend-mode: multiply; }
 .tn-light-layer { z-index: 4; mix-blend-mode: screen; }
 .tn-rail-layer,
@@ -174,14 +172,26 @@
   display: none !important;
 }
 
-/* === Anti-Flash Transition Cushion === */
-.tn-view-active .view-content,
+/* tn-patch:shared-surface-no-flash-v2 */
+/* === Shared Surface & Anti-Flash Cushion === */
+.tn-view-active .view-content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--tn-room);
+}
+
 .tn-view-active .markdown-reading-view:not(.tn-nocturne-active),
 .tn-view-active .markdown-source-view:not(.tn-nocturne-active) {
   background-color: var(--tn-room);
 }
 
-.tn-view-active .markdown-reading-view:not(.tn-nocturne-active) .markdown-preview-view {
-  background-color: var(--tn-paper);
-  color: var(--tn-ink);
+/* tn-patch:theater-wings-v1 */
+.workspace-leaf-content:not(.tn-view-active) > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer, .tn-rail-layer, .tn-machine-layer) {
+  display: none !important;
+}
+
+/* tn-patch:theater-transition-v2 */
+.workspace-leaf-content.tn-view-active > .view-content {
+  overflow: hidden !important;
 }

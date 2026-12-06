@@ -1,12 +1,36 @@
+/* tn-patch:apple-fluid-page-turn-v1 */
+/* tn-patch:stage4-audio-and-glow-v1 */
 /* tn-patch:typewriter-audio-offline-dep-v1 */
 /* tn-patch:audio-voices-cleanup-v1 */
 "use strict";
 
 const { HermesAudioEngine } = require("./hermes-audio.js");
+const { renderBraunOfflineSound, playBraunLive } = require("./braun-audio.js");
+const {
+  clamp,
+  random,
+  MORSE,
+  SOUND_DURATIONS,
+  SOUND_LOUDNESS,
+  SOUND_VOICES,
+  renderOfflineSound,
+} = require("./sound-synth.js");
+
+const DEFAULT_DEPS = {
+  clamp,
+  random,
+  MORSE,
+  SOUND_DURATIONS,
+  SOUND_LOUDNESS,
+  SOUND_VOICES,
+  renderOfflineSound,
+  renderBraunOfflineSound,
+  playBraunLive,
+};
 
 class TypewriterAudio {
   constructor(getSettings, dependencies = {}) {
-    this.deps = dependencies;
+    this.deps = Object.assign({}, DEFAULT_DEPS, dependencies);
     this.getSettings = getSettings;
     this.ctx = null;
     this.master = null;
@@ -19,10 +43,12 @@ class TypewriterAudio {
     this.telegraphNodes = new Set();
     this.telegraphQueue = [];
     this.telegraphTimer = null;
+    this.busCleanupTimers = new Set();
     this.hermesEngine = new HermesAudioEngine();
     this.activeSources = new Set();
     this.activeNodes = new Set();
     this.noiseBuffers = new Map();
+    this._lastPageTurnAt = 0;
     this.destroyed = false;
   }
   unlock() {
@@ -131,7 +157,7 @@ class TypewriterAudio {
     this.noiseBuffers.set(key, b);
     return b;
   }
-  trackSource(source, nodes = []) {
+  trackSource(source, nodes = [], onDone = null) {
     this.activeSources.add(source);
     for (const node of [source, ...nodes]) this.activeNodes.add(node);
     const cleanup = () => {
@@ -140,7 +166,9 @@ class TypewriterAudio {
         this.activeNodes.delete(node);
         try { node.disconnect(); } catch (_) {}
       }
-      source.onended = null;
+      if (typeof onDone === "function") {
+        try { onDone(); } catch (_) {}
+      }
     };
     source.addEventListener("ended", cleanup, { once: true });
     return source;
@@ -171,11 +199,8 @@ class TypewriterAudio {
     this.envelope(g, when, gainValue, duration);
     const panner = this.output(dest);
     src.connect(f).connect(g).connect(panner);
-    this.trackSource(src, [f, g, panner]);
-    if (track) {
-      track.add(src);
-      src.onended = () => track.delete(src);
-    }
+    if (track) track.add(src);
+    this.trackSource(src, [f, g, panner], track ? () => track.delete(src) : null);
     src.start(when);
     src.stop(when + duration + 0.025);
   }
@@ -236,6 +261,11 @@ class TypewriterAudio {
         oldBus.gain.linearRampToValueAtTime(0.0001, now + 0.01);
       } catch (_) {}
       this.telegraphBus = null;
+      const tid = setTimeout(() => {
+        this.busCleanupTimers.delete(tid);
+        try { oldBus.disconnect(); } catch (_) {}
+      }, 30);
+      this.busCleanupTimers.add(tid);
     }
     for (const node of this.telegraphNodes) {
       try {
@@ -285,8 +315,9 @@ class TypewriterAudio {
     osc.connect(filter).connect(gain).connect(panner).connect(bus);
 
     this.telegraphNodes.add(osc);
-    this.trackSource(osc, [filter, gain, panner]);
-    osc.onended = () => this.telegraphNodes.delete(osc);
+    this.trackSource(osc, [filter, gain, panner], () =>
+      this.telegraphNodes.delete(osc),
+    );
 
     osc.start(at);
     osc.stop(at + duration + 0.02);
@@ -470,6 +501,70 @@ class TypewriterAudio {
       this.filteredNoise(2200, 0.012, 0.16 * scale, "bandpass", now, 2);
 
       this.telegraphPulse(now + 0.025, 0.075, pan, 0.72 * scale);
+    }
+  }
+  playPageTurn(mode = "sheet", pan = 0) {
+    const s = this.getSettings();
+    if (
+      this.destroyed ||
+      !s ||
+      !s.enabled ||
+      !s.sound ||
+      s.pageTurnSound === false ||
+      s.volume <= 0
+    ) {
+      return;
+    }
+    const nowMs = performance.now();
+    if (nowMs - this._lastPageTurnAt < 110) return;
+    this._lastPageTurnAt = nowMs;
+    this.unlock();
+    if (!this.ctx || !this.master || this.ctx.state !== "running") return;
+    const c = this.ctx;
+    const now = c.currentTime;
+    this.master.gain.setTargetAtTime(s.volume / 100, now, 0.035);
+    this.pan = this.deps.clamp(pan, -0.45, 0.45);
+    const isSheet = mode === "sheet";
+    const dur = isSheet ? 0.21 : 0.145;
+    const vary = 0.92 + this.rand() * 0.16;
+
+    // 1. 柔和纸面摩挲主体（带通扫频噪声，温柔贴耳无刺耳毛刺）
+    const bodySrc = c.createBufferSource();
+    bodySrc.buffer = this.noiseBuffer(dur + 0.04);
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = isSheet ? 1.05 : 1.25;
+    const fStart = (isSheet ? 920 : 1280) * vary;
+    const fPeak = (isSheet ? 1780 : 2150) * vary;
+    const fEnd = (isSheet ? 1120 : 1420) * vary;
+    bp.frequency.setValueAtTime(fStart, now);
+    bp.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.42);
+    bp.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 3400;
+    const bodyGain = c.createGain();
+    const peakGain = isSheet ? 0.13 : 0.105;
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(peakGain, now + (isSheet ? 0.036 : 0.024));
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    const panner = this.output();
+    bodySrc.connect(bp).connect(lp).connect(bodyGain).connect(panner);
+    this.trackSource(bodySrc, [bp, lp, bodyGain, panner]);
+    bodySrc.start(now);
+    bodySrc.stop(now + dur + 0.03);
+
+    // 2. 极轻的纸纤维空气质感与落纸微触
+    this.filteredNoise(
+      2950 * vary,
+      isSheet ? 0.095 : 0.068,
+      isSheet ? 0.024 : 0.02,
+      "highpass",
+      now + 0.014,
+      0.7,
+    );
+    if (isSheet) {
+      this.thump(132 * vary, 0.032, 0.045, now + 0.125);
     }
   }
   play(kind, repeat = false, pan = 0, char = "") {
@@ -695,9 +790,13 @@ class TypewriterAudio {
     for (const node of this.activeNodes) {
       try { node.disconnect(); } catch (_) {}
     }
+    for (const tid of this.busCleanupTimers) clearTimeout(tid);
+    this.busCleanupTimers.clear();
     this.activeSources.clear();
     this.activeNodes.clear();
-    if (this.hermesEngine) this.hermesEngine.destroy();
+    if (this.hermesEngine) {
+      try { this.hermesEngine.destroy(); } catch (_) {}
+    }
     if (this.ctx) {
       this.ctx
         .close()

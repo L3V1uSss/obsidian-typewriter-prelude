@@ -1,3 +1,7 @@
+/* tn-patch:eyecare-hd-preserve-original-v2 */
+/* tn-patch:eyecare-hd-lighting-v1 */
+/* tn-patch:hermes-carriage-uniform-light-v1 */
+/* tn-patch:stage4-audio-and-glow-v1 */
 // Adapted from Typewriter Nocturne's MIT-licensed glow-layer.ts.
 const {lightAmount} = require('./light-model');
 
@@ -16,6 +20,13 @@ const wrap = value => ((value % 1) + 1) % 1;
 const POOL_COLUMNS = 192;
 
 function poolStrength(frame) {
+  if (frame.quality === 'eyecare-hd') {
+    if (frame.appearance === 'dark') {
+      return frame.rig.source === 'moonlight' ? 0.38 : 0.48;
+    }
+    // 浅色纸在护眼高清模式下关闭前景 screen 光雾层，避免正文与插图泛白模糊
+    return 0;
+  }
   if (frame.appearance === 'dark') return 1;
   if (frame.rig.source === 'moonlight') return 0.2;
   return frame.rig.source === 'desk-lamp' ? 0.1 : 0;
@@ -91,7 +102,7 @@ class GlowLayer {
 
   render(frame) {
     const context = this.context;
-    if (!context) return;
+    if (!context || !this.pool || !this.sprite) return;
     context.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
     context.clearRect(0, 0, this.width, this.height);
     if (!frame.lamp || !frame.rect || frame.rect.width <= 0 || frame.rect.height <= 0) return;
@@ -103,6 +114,7 @@ class GlowLayer {
     context.rect(rect.x, rect.y, rect.width, rect.height);
     context.clip();
 
+    const isEyeCare = frame.quality === 'eyecare-hd';
     const pool = poolStrength(frame);
     if (pool > 0) {
       this.ensurePool(rig, frame.poolRgb, rect);
@@ -110,19 +122,23 @@ class GlowLayer {
       context.imageSmoothingQuality = 'high';
       context.globalAlpha = pool;
       context.drawImage(this.soft, rect.x, rect.y, rect.width, rect.height);
-      context.globalAlpha = pool * (frame.appearance === 'dark' ? 0.4 : 0.8);
+      const bloomScale = isEyeCare ? 0.16 : (frame.appearance === 'dark' ? 0.4 : 0.8);
+      context.globalAlpha = pool * bloomScale;
       context.drawImage(this.bloom, rect.x, rect.y, rect.width, rect.height);
       context.globalAlpha = 1;
     }
 
-    if (rig.source === 'desk-lamp') {
+    if (rig.source === 'desk-lamp' && !(isEyeCare && frame.appearance === 'light')) {
       const [localX, localY] = rig.position;
       const x = rect.x + localX;
       const y = rect.y + localY;
       const radius = Math.max(1, this.height * 0.55);
+      const spillAlpha = isEyeCare
+        ? 0.05
+        : (frame.appearance === 'light' ? 0.1 : 0.16);
       const spill = context.createRadialGradient(x, y, 0, x, y, radius);
-      spill.addColorStop(0, `rgba(${frame.rgb}, ${frame.appearance === 'light' ? 0.1 : 0.16})`);
-      spill.addColorStop(1, `rgba(${frame.rgb}, 0)`);
+      spill.addColorStop(0, 'rgba(' + frame.rgb + ', ' + spillAlpha + ')');
+      spill.addColorStop(1, 'rgba(' + frame.rgb + ', 0)');
       context.fillStyle = spill;
       context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
@@ -149,14 +165,20 @@ class GlowLayer {
       context.globalAlpha = 1;
     }
 
-    if (rig.source === 'carriage') {
+    const carriageGlareScale = Number.isFinite(frame.carriageGlareScale)
+      ? Math.max(0, frame.carriageGlareScale)
+      : 1;
+    if (rig.source === 'carriage' && carriageGlareScale > 0.001 && !(isEyeCare && frame.appearance === 'light')) {
       const [localX, localY] = rig.position;
       const x = rect.x + localX;
       const y = rect.y + localY;
       const radius = Math.max(1, 110 * frame.intensity);
+      const baseAlpha = isEyeCare
+        ? 0.09 * carriageGlareScale
+        : (frame.appearance === 'light' ? 0.26 : 0.45) * carriageGlareScale;
       const glare = context.createRadialGradient(x, y, 0, x, y, radius);
-      glare.addColorStop(0, `rgba(${frame.rgb}, ${frame.appearance === 'light' ? 0.26 : 0.45})`);
-      glare.addColorStop(1, `rgba(${frame.rgb}, 0)`);
+      glare.addColorStop(0, 'rgba(' + frame.rgb + ', ' + baseAlpha.toFixed(4) + ')');
+      glare.addColorStop(1, 'rgba(' + frame.rgb + ', 0)');
       context.fillStyle = glare;
       context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
@@ -170,6 +192,22 @@ class GlowLayer {
       context.fillRect(x - 34, y - 34, 68, 68);
     }
     context.restore();
+  }
+
+  destroy() {
+    for (const c of [this.pool, this.soft, this.bloom, this.sprite]) {
+      if (c) {
+        c.width = 0;
+        c.height = 0;
+      }
+    }
+    this.pool = null;
+    this.soft = null;
+    this.bloom = null;
+    this.sprite = null;
+    this.poolKey = '';
+    this.context = null;
+    this.canvas = null;
   }
 }
 

@@ -1,3 +1,5 @@
+/* tn-patch:hermes-full-ribbon-and-bar-gate-v1 */
+/* tn-patch:typing-feel-and-smooth-ime-v1 */
 /* tn-patch:hermes-full-wings-v6 */
 /* tn-patch:hermes-swap-levers-v1 */
 // 1960s Hermes 3000 v6 — Existing Central Model 100% Preserved + Full Symmetrical Outer Sides
@@ -363,6 +365,7 @@ export function createHermesMachine(canvas, onReady) {
   let strikePeak = 0;
   let activeBarIndex = -1;
   let activeKeyIndex = -1;
+  let lastRibbonKey = "";
 
   const ownTex = (t) => {
     ownedTextures.push(t);
@@ -632,10 +635,6 @@ export function createHermesMachine(canvas, onReady) {
       const innerWall = makeMesh(new THREE.BoxGeometry(0.11, 1.46, shoulderDepth - 0.38), mat.sageDark);
       innerWall.position.set(side < 0 ? wellLeft + 0.04 : wellRight - 0.04, 4.3, shoulderCz);
       hoodGroup.add(innerWall);
-
-      const exitSlit = makeMesh(new THREE.BoxGeometry(0.13, 0.56, 0.4), mat.darkMetal);
-      exitSlit.position.set(side < 0 ? wellLeft + 0.06 : wellRight - 0.06, 4.8, STRIKE_Z + 0.42);
-      hoodGroup.add(exitSlit);
     }
 
     const wellFloor = makeMesh(new THREE.BoxGeometry(wellSpan + 0.24, 0.42, 3.35), mat.wellBlack);
@@ -742,6 +741,8 @@ export function createHermesMachine(canvas, onReady) {
     parts.barStartX = barStartX;
     parts.barSpanX = barSpanX;
     parts.barCount = barCount;
+    parts.barMinX = barStartX - actualPitch * 0.5;
+    parts.barMaxX = barStartX + barSpanX + actualPitch * 0.5;
 
     for (let i = 0; i < barCount; i++) {
       const x = barStartX + i * actualPitch;
@@ -836,11 +837,18 @@ export function createHermesMachine(canvas, onReady) {
     machine.add(ribbonBlackMesh, ribbonRedMesh);
     parts.ribbonBlackMesh = ribbonBlackMesh;
     parts.ribbonRedMesh = ribbonRedMesh;
-    parts.ribbonLeftX = wellLeft + 0.06;
-    parts.ribbonRightX = wellRight - 0.06;
-    parts.trackMinX = wellLeft + 0.85;
-    parts.trackMaxX = wellRight - 0.85;
+    const ribbonHalfW = Math.max(wellHalfW + 0.08, cheekInnerHalfW - 0.04);
+    parts.ribbonLeftX = bodyCx - ribbonHalfW;
+    parts.ribbonRightX = bodyCx + ribbonHalfW;
+    parts.trackMinX = parts.ribbonLeftX + 0.78;
+    parts.trackMaxX = parts.ribbonRightX - 0.78;
     parts.strikeZ = STRIKE_Z;
+
+    for (const s of [-1, 1]) {
+      const guideSlit = makeMesh(new THREE.BoxGeometry(0.12, 0.78, 0.26), mat.darkMetal);
+      guideSlit.position.set(s < 0 ? parts.ribbonLeftX : parts.ribbonRightX, 5.08, STRIKE_Z + 0.24);
+      machine.add(guideSlit);
+    }
 
     // 6. Existing Carriage Shell + Additive Outer End-Caps, Platen Shafts & Mirrored Knurled Platen Knobs
     const carriageGroup = new THREE.Group();
@@ -984,6 +992,9 @@ export function createHermesMachine(canvas, onReady) {
   function updateRibbonGeometry(trackX) {
     if (!parts.ribbonBlackMesh || !parts.ribbonRedMesh || !parts.vibratorGroup) return;
     const vy = parts.vibratorGroup.position.y;
+    const ribbonKey = Math.round(trackX * 200) + "|" + Math.round(vy * 200);
+    if (ribbonKey === lastRibbonKey) return;
+    lastRibbonKey = ribbonKey;
     const sz = parts.strikeZ;
     const liftDelta = vy - parts.vibratorBaseY;
     const leftX = parts.ribbonLeftX;
@@ -993,21 +1004,22 @@ export function createHermesMachine(canvas, onReady) {
     const leaveX = tx + 0.44;
     const midLeftX = (leftX + enterX) * 0.5;
     const midRightX = (rightX + leaveX) * 0.5;
-    const midY = 4.82 + liftDelta * 0.28;
+    const endY = 5.08;
+    const midY = 5.10 + liftDelta * 0.32;
     const pts = [
-      new THREE.Vector3(leftX, 4.8, sz + 0.42),
-      new THREE.Vector3(midLeftX, midY, sz + 0.3),
+      new THREE.Vector3(leftX, endY, sz + 0.24),
+      new THREE.Vector3(midLeftX, midY, sz + 0.22),
       new THREE.Vector3(enterX, vy + 0.14, sz + 0.205),
       new THREE.Vector3(leaveX, vy + 0.14, sz + 0.205),
-      new THREE.Vector3(midRightX, midY, sz + 0.3),
-      new THREE.Vector3(rightX, 4.8, sz + 0.42)
+      new THREE.Vector3(midRightX, midY, sz + 0.22),
+      new THREE.Vector3(rightX, endY, sz + 0.24)
     ];
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-    const uRepeat = Math.max(8, Math.round((rightX - leftX) * 1.35));
+    const uRepeat = Math.max(10, Math.round((rightX - leftX) * 1.35));
     parts.ribbonBlackMesh.geometry.dispose();
     parts.ribbonRedMesh.geometry.dispose();
-    parts.ribbonBlackMesh.geometry = makeBraunRibbonBand(curve, 0.175, 0.35, 128, uRepeat);
-    parts.ribbonRedMesh.geometry = makeBraunRibbonBand(curve, -0.175, 0.35, 128, uRepeat);
+    parts.ribbonBlackMesh.geometry = makeBraunRibbonBand(curve, 0.175, 0.35, 144, uRepeat);
+    parts.ribbonRedMesh.geometry = makeBraunRibbonBand(curve, -0.175, 0.35, 144, uRepeat);
   }
 
   function disposeScene() {
@@ -1028,6 +1040,7 @@ export function createHermesMachine(canvas, onReady) {
     parts = {};
     scene = null;
     lastBuildSig = null;
+    lastRibbonKey = "";
   }
 
   function build(spec) {
@@ -1206,11 +1219,21 @@ export function createHermesMachine(canvas, onReady) {
 
     if (strike > prevStrike + 0.004 && parts.typebars && parts.typebars.length) {
       strikePeak = Math.max(strike, 0.04);
-      const u = clamp((trackX - (parts.barStartX || 0)) / Math.max(0.001, parts.barSpanX || 1), 0, 1);
-      activeBarIndex = clamp(Math.round(u * (parts.typebars.length - 1)), 0, parts.typebars.length - 1);
+      const inBarRange =
+        trackX >= (parts.barMinX ?? -Infinity) &&
+        trackX <= (parts.barMaxX ?? Infinity);
+      if (inBarRange) {
+        const u = clamp((trackX - (parts.barStartX || 0)) / Math.max(0.001, parts.barSpanX || 1), 0, 1);
+        activeBarIndex = clamp(Math.round(u * (parts.typebars.length - 1)), 0, parts.typebars.length - 1);
+      } else {
+        activeBarIndex = -1;
+      }
       if (parts.keys && parts.keys.length) {
         const topCount = Math.min(24, parts.keys.length);
-        activeKeyIndex = clamp(Math.round(u * (topCount - 1)), 0, topCount - 1);
+        const tMin = parts.trackMinX ?? -5.2;
+        const tSpan = Math.max(0.001, (parts.trackMaxX ?? 5.2) - tMin);
+        const keyU = clamp((trackX - tMin) / tSpan, 0, 1);
+        activeKeyIndex = clamp(Math.round(keyU * (topCount - 1)), 0, topCount - 1);
       }
     } else if (strike > strikePeak) {
       strikePeak = strike;

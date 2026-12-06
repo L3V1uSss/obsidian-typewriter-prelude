@@ -1,3 +1,4 @@
+/* tn-patch:typing-feel-and-smooth-ime-v1 */
 // The typewriter: a lit 3D model drawn with three.js around the terminal (ported from the approved
 // design in docs/preview/index.html). Physically based materials, soft shadows and a dark study
 // environment for the reflections.
@@ -106,6 +107,7 @@ export function createMachine(canvas, onReady) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = studyEnvironment(pmrem);
@@ -121,6 +123,8 @@ export function createMachine(canvas, onReady) {
   let lost = false;
   let ready = false;
   let generation = 0;
+  let lastRibbonKey = '';
+  let lastShadowKey = '';
 
   const own = (texture) => {
     owned.push(texture);
@@ -882,6 +886,8 @@ export function createMachine(canvas, onReady) {
     owned = [];
     parts = {};
     scene = null;
+    lastRibbonKey = '';
+    lastShadowKey = '';
   }
 
   function build(spec) {
@@ -978,11 +984,22 @@ export function createMachine(canvas, onReady) {
     parts.swing.rotation.z = state.sway;
     parts.strikeGroup.position.z = -3.5 * clamp(state.strike, 0, 1.2);
     scene.updateMatrixWorld(true);
-    const curve = new THREE.CatmullRomCurve3(ribbonPoints(), false, 'centripetal');
-    parts.ribbon.forEach((band, i) => {
-      band.geometry.dispose();
-      band.geometry = ribbonBand(curve, i === 0 ? 1.8 : -1.8, 3.6, 160);
-    });
+    const ribbonKey =
+      Math.round(state.headX * 4) +
+      '|' +
+      Math.round((state.vibrator || 0) * 200) +
+      '|' +
+      Math.round((state.sway || 0) * 500) +
+      '|' +
+      Math.round((state.strike || 0) * 200);
+    if (ribbonKey !== lastRibbonKey) {
+      lastRibbonKey = ribbonKey;
+      const curve = new THREE.CatmullRomCurve3(ribbonPoints(), false, 'centripetal');
+      parts.ribbon.forEach((band, i) => {
+        band.geometry.dispose();
+        band.geometry = ribbonBand(curve, i === 0 ? 1.8 : -1.8, 3.6, 160);
+      });
+    }
     const activeSource = state.lightSource || parts.source || 'carriage';
     parts.source = activeSource;
     const lampHex = state.lightColor || '#ffd29a';
@@ -1034,6 +1051,22 @@ export function createMachine(canvas, onReady) {
       parts.hemi.intensity = (activeSource === 'carriage' ? 0.55 : 0.4) * (state.lighting ? (0.75 + 0.35 * intensityNorm) : 0.7);
     }
     parts.key.intensity = (activeSource === 'carriage' ? 2.8 : 2.2) * levelScale;
+    const shadowKey =
+      ribbonKey +
+      '|' +
+      Math.round((state.platenTurn || 0) * 1000) +
+      '|' +
+      Math.round((state.spool || 0) * 200) +
+      '|' +
+      Math.round(kick * 100) +
+      '|' +
+      Math.round(inkKick * 100) +
+      '|' +
+      activeSource;
+    if (shadowKey !== lastShadowKey) {
+      lastShadowKey = shadowKey;
+      renderer.shadowMap.needsUpdate = true;
+    }
     renderer.render(scene, camera);
     return true;
   }

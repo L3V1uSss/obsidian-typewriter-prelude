@@ -1,3 +1,5 @@
+/* tn-patch:anim-perf-and-leak-fixes-v1 */
+/* tn-patch:typing-feel-and-smooth-ime-v1 */
 // Independent 3D Braun-inspired industrial minimalist typewriter model (V7 Refined).
 // Spaced tactile keys (cobalt blue, mercury grey, Braun signal orange)
 // with crisp physical depression travel, lamp toggle + color selection, and dual light-set support.
@@ -330,6 +332,7 @@ export function createBraunMachine(canvas, onReady) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
 
   const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 16;
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -353,6 +356,9 @@ export function createBraunMachine(canvas, onReady) {
   let breathSpeed = 30;
   let breathRaf = 0;
   let lastBreathRender = 0;
+  let paused = false;
+  let lastRibbonKey = '';
+  let lastShadowKey = '';
 
   const own = (texture) => {
     owned.push(texture);
@@ -387,15 +393,26 @@ export function createBraunMachine(canvas, onReady) {
     }
   }
 
+  function setPaused(nextPaused) {
+    const val = !!nextPaused;
+    if (paused === val) return;
+    paused = val;
+    if (paused) {
+      stopBreathLoop();
+    } else {
+      ensureBreathLoop();
+    }
+  }
+
   function ensureBreathLoop() {
-    if (breathSpeed <= 0 || lost || !ready || !scene) {
+    if (paused || document.hidden || breathSpeed <= 0 || lost || !ready || !scene) {
       stopBreathLoop();
       return;
     }
     if (breathRaf) return;
     const tick = (nowMs) => {
       breathRaf = 0;
-      if (breathSpeed <= 0 || lost || !ready || !scene) return;
+      if (paused || document.hidden || breathSpeed <= 0 || lost || !ready || !scene) return;
       if (nowMs - lastBreathRender >= 32) {
         lastBreathRender = nowMs;
         applyBreathingLed(nowMs);
@@ -1132,6 +1149,8 @@ export function createBraunMachine(canvas, onReady) {
     owned = [];
     parts = {};
     scene = null;
+    lastRibbonKey = '';
+    lastShadowKey = '';
   }
 
   function build(spec) {
@@ -1282,11 +1301,22 @@ export function createBraunMachine(canvas, onReady) {
 
     scene.updateMatrixWorld(true);
 
-    const curve = new THREE.CatmullRomCurve3(ribbonPoints(), false, 'centripetal');
-    parts.ribbon.forEach((band, i) => {
-      band.geometry.dispose();
-      band.geometry = ribbonBand(curve, i === 0 ? 1.7 : -1.7, 3.4, 140);
-    });
+    const ribbonKey =
+      Math.round(state.headX * 4) +
+      '|' +
+      Math.round((state.vibrator || 0) * 200) +
+      '|' +
+      Math.round((state.sway || 0) * 500) +
+      '|' +
+      Math.round((state.strike || 0) * 200);
+    if (ribbonKey !== lastRibbonKey) {
+      lastRibbonKey = ribbonKey;
+      const curve = new THREE.CatmullRomCurve3(ribbonPoints(), false, 'centripetal');
+      parts.ribbon.forEach((band, i) => {
+        band.geometry.dispose();
+        band.geometry = ribbonBand(curve, i === 0 ? 1.7 : -1.7, 3.4, 140);
+      });
+    }
 
     const lampOn = state.lamp && activeSource === 'carriage';
     parts.lamp.intensity = lampOn ? 24000 * state.intensity : 0;
@@ -1312,6 +1342,19 @@ export function createBraunMachine(canvas, onReady) {
     applyBreathingLed(nowMs);
     ensureBreathLoop();
 
+    const shadowKey =
+      ribbonKey +
+      '|' +
+      Math.round((state.platenTurn || 0) * 1000) +
+      '|' +
+      activeSource +
+      '|' +
+      parts.printheadStyle;
+    if (shadowKey !== lastShadowKey) {
+      lastShadowKey = shadowKey;
+      renderer.shadowMap.needsUpdate = true;
+    }
+
     renderer.render(scene, camera);
     return true;
   }
@@ -1334,13 +1377,22 @@ export function createBraunMachine(canvas, onReady) {
     lost = false;
     if (lastSpec) build(lastSpec);
   };
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      stopBreathLoop();
+    } else {
+      ensureBreathLoop();
+    }
+  };
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   function dispose() {
     stopBreathLoop();
     canvas.removeEventListener('webglcontextlost', onLost);
     canvas.removeEventListener('webglcontextrestored', onRestored);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     disposeScene();
     Object.values(shared).forEach((texture) => texture.dispose());
     environment.dispose();
@@ -1348,5 +1400,5 @@ export function createBraunMachine(canvas, onReady) {
     renderer.dispose();
   }
 
-  return {build, render, hitTest, dispose};
+  return {build, render, hitTest, setPaused, dispose};
 }

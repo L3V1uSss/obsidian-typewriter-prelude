@@ -1,3 +1,5 @@
+/* tn-patch:eyecare-hd-preserve-original-v2 */
+/* tn-patch:eyecare-hd-lighting-v1 */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 

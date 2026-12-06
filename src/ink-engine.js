@@ -1,3 +1,6 @@
+/* tn-patch:core-phase2-machine-host-and-full-off-v1 */
+/* tn-patch:stage2-modularize-and-css-v1 */
+/* tn-patch:lamp-off-uniform-bold-ink-v1 */
 /* tn-patch:dynamic-ink-engine-reading-v2 */
 // Dynamic Typewriter Ink Engine v2 for Typewriter Prelude
 // - Decoupled module reusable across Classic, Braun, Hermes and future 3D machines
@@ -46,7 +49,6 @@ const INK_PRESETS = {
 };
 
 const INK_ORDER = ["default", "victorian-red", "klein-blue"];
-const STYLE_ID = "tn-ink-engine-style";
 const ANCHOR_LEN = 40;
 // 备份文件写入节流：最多每 30 秒保留一代，降低磁盘/同步写入量
 const BACKUP_INTERVAL_MS = 30 * 1000;
@@ -846,7 +848,6 @@ class TypewriterInkEngine {
     this.pendingDocs = new Map();
     this.lastWrittenJson = null;
     this.lastBackupAt = 0;
-    this.injectStyle();
   }
 
   getStorePath() {
@@ -865,36 +866,6 @@ class TypewriterInkEngine {
       (this.plugin && this.plugin.manifest && this.plugin.manifest.dir) ||
       ".obsidian/plugins/obsidian-typewriter-prelude-main";
     return dir.replace(/\/+$/, "") + "/ink-marks.json";
-  }
-
-  injectStyle() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-    const rules = [
-      ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,",
-      ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red *{color:#8c1d24!important;}",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red *{color:#eb7c82!important;}",
-      ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,",
-      ".tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue *{color:#002fa7!important;}",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue *{color:#6694ff!important;}",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"victorian-red\"]{--tn-active-ink:#8c1d24;}",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink=\"victorian-red\"]{--tn-active-ink:#eb7c82;}",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"klein-blue\"]{--tn-active-ink:#002fa7;}",
-      ".tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink=\"klein-blue\"]{--tn-active-ink:#6694ff;}",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"victorian-red\"] .cm-content,",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"klein-blue\"] .cm-content{caret-color:var(--tn-active-ink)!important;}",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"victorian-red\"] .cm-cursor,",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"victorian-red\"] .cm-dropCursor,",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"klein-blue\"] .cm-cursor,",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"klein-blue\"] .cm-dropCursor{border-left-color:var(--tn-active-ink)!important;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--tn-active-ink) 48%,transparent))!important;}",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"victorian-red\"] .cm-cursor::after,",
-      ".tn-nocturne-active:not(.tn-mode-off)[data-ink=\"klein-blue\"] .cm-cursor::after{background:var(--tn-active-ink)!important;box-shadow:0 0 2px color-mix(in srgb,var(--tn-active-ink) 52%,transparent)!important;}",
-    ];
-    style.textContent = rules.join("");
-    document.head.appendChild(style);
   }
 
   isMachineSupported(style) {
@@ -1223,6 +1194,29 @@ class TypewriterInkEngine {
     return "inherit";
   }
 
+  isEnvironmentEnabled() {
+    return !!(this.plugin && this.plugin.settings && this.plugin.settings.enabled);
+  }
+
+  suspendEnvironment() {
+    this.hydratedViews = new WeakMap();
+    if (this.lastRenderedReadingVer && typeof this.lastRenderedReadingVer.clear === "function") {
+      this.lastRenderedReadingVer.clear();
+    }
+    if (!this.plugin || !this.hydrateEffect || !this.inkField) return;
+    const leaves =
+      typeof this.plugin.getMarkdownLeaves === "function"
+        ? this.plugin.getMarkdownLeaves()
+        : [];
+    for (const leaf of leaves) {
+      const cm = leaf && leaf.view ? this.plugin.getCM(leaf.view) : null;
+      if (!cm || !cm.state || cm.state.field(this.inkField, false) === undefined) continue;
+      try {
+        cm.dispatch({ effects: this.hydrateEffect.of([]) });
+      } catch (_) {}
+    }
+  }
+
   createEditorExtension() {
     if (!cmState || !cmView || !this.hydrateEffect) return [];
     const engine = this;
@@ -1237,12 +1231,23 @@ class TypewriterInkEngine {
       update(value, tr) {
         for (const e of tr.effects) {
           if (e.is(hydrateEffect)) {
+            if (!engine.isEnvironmentEnabled()) {
+              return {
+                spans: [],
+                decorations: cmView.Decoration.none,
+              };
+            }
             const spans = normalizeSpans(e.value || [], tr.newDoc.length);
             return {
               spans,
               decorations: buildDecorations(spans, tr.newDoc.length) || cmView.Decoration.none,
             };
           }
+        }
+        if (!engine.isEnvironmentEnabled()) {
+          return value.spans.length
+            ? { spans: [], decorations: cmView.Decoration.none }
+            : value;
         }
         if (!tr.docChanged) return value;
         const activeInk = engine.getCurrent();
@@ -1260,10 +1265,12 @@ class TypewriterInkEngine {
     const syncPlugin = cmView.ViewPlugin.fromClass(
       class {
         constructor(view) {
-          queueMicrotask(() => engine.hydrateCMView(view));
+          queueMicrotask(() => {
+            if (engine.isEnvironmentEnabled()) engine.hydrateCMView(view);
+          });
         }
         update(update) {
-          if (!update.docChanged) return;
+          if (!engine.isEnvironmentEnabled() || !update.docChanged) return;
           const hasHydrate = update.transactions.some((t) =>
             t.effects.some((e) => e.is(hydrateEffect))
           );
@@ -1286,7 +1293,7 @@ class TypewriterInkEngine {
   }
 
   hydrateCMView(cm, explicitPath) {
-    if (!this.loaded || !cm || !this.hydrateEffect || !this.inkField) return;
+    if (!this.isEnvironmentEnabled() || !this.loaded || !cm || !this.hydrateEffect || !this.inkField) return;
     if (!cm.state || cm.state.field(this.inkField, false) === undefined) return;
     const filePath = explicitPath || this.resolveFilePathForCM(cm);
     if (!filePath) return;
@@ -1410,7 +1417,7 @@ class TypewriterInkEngine {
 
   // Precision reading-mode restoration via section offsets + Markdown visible-stream alignment
   applyReadingMarks(el, ctx) {
-    if (!this.loaded || !el || !ctx || !ctx.sourcePath) return;
+    if (!this.isEnvironmentEnabled() || !this.loaded || !el || !ctx || !ctx.sourcePath) return;
     const sourcePath = ctx.sourcePath;
     const entry = this.store.files[sourcePath];
     this.lastRenderedReadingVer.set(sourcePath, entry ? entry.updatedAt || 1 : 0);
@@ -1462,10 +1469,9 @@ class TypewriterInkEngine {
     if (this.dirty || this.pendingDocs.size) {
       this.flushStore();
     }
-    const styleEl = document.getElementById(STYLE_ID);
-    if (styleEl) styleEl.remove();
     document.querySelectorAll(".tn-nocturne-active").forEach((el) => {
       delete el.dataset.ink;
+      delete el.dataset.boldInk;
     });
   }
 }

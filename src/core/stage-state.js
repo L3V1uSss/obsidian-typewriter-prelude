@@ -83,7 +83,7 @@ function deriveStageCaps(settings, ctx = {}) {
   };
 }
 
-// 宿主内仍有任一激活舞台时保留 tn-has-stage（编辑与阅读视图可同时存在）
+// 宿主内只要还有激活的舞台，就保留 tn-has-stage（编辑视图与阅读视图可能同时存在）
 function syncStageHostClass(el) {
   const host = el.closest(".workspace-leaf-content");
   if (host) {

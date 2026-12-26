@@ -893,6 +893,24 @@ body.tn-lamp-popover-open .tooltip {
 }
 
 /* === Settings Panel UI === */
+.tn-settings-root .tn-lang-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  text-align: center;
+}
+.tn-settings-root .tn-lang-switch-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.tn-settings-root .tn-lang-switch-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 .tn-settings-root .tn-title-card {
   display: flex;
   flex-direction: column;

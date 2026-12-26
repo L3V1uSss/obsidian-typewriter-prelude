@@ -8495,10 +8495,497 @@ var require_ink_engine = __commonJS({
   }
 });
 
+// src/i18n.js
+var require_i18n = __commonJS({
+  "src/i18n.js"(exports2, module2) {
+    "use strict";
+    var DICT = {
+      "zh": {
+        "brand.tagline": "\u201C\u6211\u5728\u706F\u4E0B\u5199\u5B57\uFF0C\u5149\u5728\u7EB8\u4E0A\u547C\u5438\u3002\u201D",
+        "badge.beta": "Beta",
+        "section.paper": "\u7EB8\u5F20\u3001\u58A8\u6C34\u4E0E\u6EE4\u955C",
+        "section.paperHint": "\u7EB8\u9762\u6750\u8D28\u3001\u58A8\u6C34\u4E0E\u6EE4\u955C",
+        "section.machine": "\u6253\u5B57\u673A\u4E0E\u6392\u7248",
+        "section.machineHint": "\u673A\u578B\u3001\u5149\u6807\u4E0E\u51FA\u7EB8",
+        "section.lighting": "\u706F\u5149\u4E0E\u6C1B\u56F4",
+        "section.lightingHint": "\u5149\u6E90\u3001\u4EAE\u5EA6\u3001\u706F\u7EC4\u4E0E\u6D6E\u5C18",
+        "section.audio": "\u673A\u68B0\u97F3\u6548\u4E0E\u7535\u62A5",
+        "section.audioHint": "\u97F3\u8272\u3001\u97F3\u91CF\u3001\u8FB9\u94C3\u4E0E\u7801\u901F",
+        "section.motion": "\u52A8\u6548\u4E0E\u5FAE\u8C03",
+        "section.motionHint": "\u624B\u611F\u3001\u6643\u52A8\u3001\u6307\u793A\u706F\u4E0E\u52A8\u753B",
+        "section.beta": "\u5B9E\u9A8C\u6027\u529F\u80FD",
+        "section.betaHint": "\u5267\u9662\u5E55\u5E03\u4E0E\u684C\u9762\uFF08\u6682\u672A\u5F00\u653E\uFF09",
+        "section.commands": "\u547D\u4EE4\u4E0E\u5FEB\u6377\u952E",
+        "section.commandsHint": "\u53EF\u7ED1\u5B9A\u5FEB\u6377\u952E\u7684\u547D\u4EE4",
+        "setting.enabled.name": "\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883",
+        "setting.enabled.desc": "\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5E95\u90E8\u6253\u5B57\u673A\u548C\u52A8\u6001\u706F\u5149\u3002",
+        "setting.displayMode.name": "\u663E\u793A\u6A21\u5F0F",
+        "setting.displayMode.desc": "\u5207\u6362\u9875\u9762\u5448\u73B0\uFF1A\u539F\u751F\u9875\u9762\u3001\u7EB8\u9762\u706F\u5149\u6216\u58A8\u6C34\u5C4F\uFF0C\u4E0D\u5F71\u54CD\u6253\u5B57\u673A\u3001\u97F3\u6548\u548C\u58A8\u6C34\u3002",
+        "opt.displayMode.native": "\u539F\u751F",
+        "opt.displayMode.paper": "\u7EB8\u9762",
+        "opt.displayMode.kindle": "\u58A8\u6C34\u5C4F",
+        "setting.lampOffPaperStyle.name": "\u5173\u706F\u7EB8\u9762\u8D28\u611F",
+        "setting.lampOffPaperStyle.desc": "\u5173\u706F\u540E\u7684\u7EB8\u9762\u98CE\u683C\uFF1A\u7F8E\u5316\u7248\u5E26\u5747\u5300\u6696\u8C03\uFF0C\u539F\u8272\u4FDD\u7559\u7D20\u7EB8\u672C\u8272\u3002",
+        "opt.lampOffPaperStyle.enhanced": "\u7F8E\u5316\uFF08\u5747\u5300\u6696\u8C03\uFF09",
+        "opt.lampOffPaperStyle.original": "\u539F\u8272",
+        "setting.kindleLighting.name": "\u58A8\u6C34\u5C4F\u524D\u5149",
+        "setting.kindleLighting.desc": "\u5F00\u5173\u58A8\u6C34\u5C4F\u5747\u5300\u524D\u5149\uFF1B\u5173\u95ED\u540E\u5448\u73B0\u65E0\u80CC\u5149\u7684\u81EA\u7136\u7535\u5B50\u7EB8\u8D28\u611F\u3002",
+        "setting.kindleDarkMode.name": "\u58A8\u6C34\u5C4F\u6DF1\u8272\u6A21\u5F0F",
+        "setting.kindleDarkMode.desc": "\u5207\u6362\u6D45\u8272\u4E0E\u6DF1\u8272\u7535\u5B50\u7EB8\uFF0C\u4E24\u79CD\u6A21\u5F0F\u5404\u81EA\u8BB0\u4F4F\u524D\u5149\u4EAE\u5EA6\u3002",
+        "setting.kindleBrightness.name": "\u524D\u5149\u4EAE\u5EA6\uFF080\u201324\uFF09",
+        "setting.kindleBrightness.desc": "\u8C03\u8282\u5F53\u524D\u58A8\u6C34\u5C4F\u6A21\u5F0F\u7684\u524D\u5149\u4EAE\u5EA6\uFF0C\u4E0E\u53F3\u4E0A\u89D2\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
+        "setting.kindleWarmth.name": "\u6696\u5149\u8272\u6E29\uFF080\u201324\uFF09",
+        "setting.kindleWarmth.desc": "\u4ECE\u51B7\u767D\uFF080\uFF09\u8FC7\u6E21\u5230\u67D4\u548C\u6696\u9EC4\uFF0824\uFF09\u3002",
+        "setting.pureEditMode.name": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F",
+        "setting.pureEditMode.desc": "\u7F16\u8F91\u89C6\u56FE\u4E0B\u9690\u85CF\u6253\u5B57\u673A\uFF0C\u5173\u95ED\u7269\u7406\u51FA\u7EB8\u3001\u81EA\u52A8\u5C45\u4E2D\u6EDA\u5C4F\u548C\u6587\u5B57\u805A\u7126\u706F\u5149\uFF0C\u4EC5\u4FDD\u7559\u7EB8\u9762\u3001\u53F0\u706F\u3001\u58A8\u6C34\u548C\u97F3\u6548\u3002",
+        "setting.uiLanguage.name": "\u754C\u9762\u8BED\u8A00 / Interface language",
+        "setting.uiLanguage.desc": "\u5207\u6362\u8BBE\u7F6E\u9762\u677F\u3001\u72B6\u6001\u680F\u4E0E\u63D0\u793A\u8BED\u8A00\u3002 / Language for settings, status bar, and notices.",
+        "setting.letterpressInk.name": "\u6D3B\u5B57\u538B\u5370\u4E0E\u6C89\u58A8",
+        "setting.letterpressInk.desc": "\u52A0\u6DF1\u6D45\u8272\u7EB8\u58A8\u8272\u5E76\u6DFB\u4E00\u70B9\u5FAE\u5F31\u538B\u75D5\uFF0C\u8BA9\u5B57\u66F4\u8D34\u5408\u7EB8\u9762\uFF08\u4E0D\u5F71\u54CD\u4EE3\u7801\u548C\u516C\u5F0F\uFF09\u3002",
+        "setting.paper.name": "\u7EB8\u5F20\u6750\u8D28",
+        "setting.paper.desc": "\u9009\u62E9\u7EB8\u9762\u5E95\u8272\u4E0E\u808C\u7406\uFF0C\u4E0D\u540C\u7EB8\u5F20\u5404\u6709\u9897\u7C92\u3001\u7EA4\u7EF4\u6216\u7EC7\u7EB9\u3002",
+        "setting.ink.name": "\u58A8\u6C34\u989C\u8272",
+        "setting.ink.desc": "\u4EC5\u5BF9\u65B0\u8F93\u5165\u7684\u6587\u5B57\u751F\u6548\uFF0C\u5149\u6807\u540C\u6B65\u53D8\u8272\u3002\u4E5F\u53EF\u76F4\u63A5\u5728\u673A\u8EAB\u4E0A\u62E8\u6746\u6216\u65CB\u94AE\u5207\u6362\u3002",
+        "setting.filterStyle.name": "\u7EB8\u9762\u6EE4\u955C",
+        "setting.filterStyle.desc": "\u7EAF\u51C0\u4FDD\u7559\u81EA\u7136\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u4E3A\u7EB8\u9762\u6DFB\u4E00\u5C42\u51B7\u84DD\u66AE\u8272\uFF0C\u4E0D\u5F71\u54CD\u673A\u8EAB\u3002",
+        "setting.boldInkOverride.name": "\u5F69\u8272\u6587\u5B57\u7EDF\u4E00\u7EA2\u84DD\u58A8\u6C34",
+        "setting.boldInkOverride.desc": "\u8BA9\u52A0\u7C97\u3001\u659C\u4F53\u3001\u94FE\u63A5\u3001\u6807\u7B7E\u3001\u9AD8\u4EAE\u548C\u811A\u6CE8\u7EDF\u4E00\u4F7F\u7528\u4E0B\u65B9\u7EA2/\u84DD\u58A8\u6C34\uFF0C\u4E0D\u8DDF\u4E3B\u9898\u8272\u8D70\uFF08\u4FDD\u7559\u4EE3\u7801\u9AD8\u4EAE\u548C\u624B\u52A8\u58A8\u6C34\uFF09\u3002",
+        "setting.boldInkColor.name": "\u7EDF\u4E00\u58A8\u6C34\u989C\u8272",
+        "setting.boldInkColor.desc": "\u5728\u7EF4\u591A\u5229\u4E9A\u7EA2\u4E0E\u514B\u83B1\u56E0\u84DD\u4E4B\u95F4\u9009\u62E9\u7EDF\u4E00\u58A8\u6C34\u8272\u3002",
+        "setting.filterStrength.name": "\u5F00\u706F\u6EE4\u955C\u5F3A\u5EA6",
+        "setting.filterStrength.desc": "\u8C03\u8282\u5F00\u706F\u65F6\u7EB8\u9762\u6EE4\u955C\u7684\u6DF1\u6D45\uFF0C\u4E0D\u5F71\u54CD\u5173\u706F\u6548\u679C\u3002",
+        "setting.lampOffPaperBrightness.name": "\u5173\u706F\u7EB8\u9762\u4EAE\u5EA6",
+        "setting.lampOffPaperBrightness.desc": "\u5355\u72EC\u8C03\u8282\u5173\u706F\u65F6\u7684\u7EB8\u9762\u4EAE\u5EA6\uFF0855%\u2013100%\uFF09\uFF0C\u9ED8\u8BA4 100%\u3002",
+        "setting.machineStyle.name": "\u6253\u5B57\u673A\u6837\u5F0F",
+        "setting.machineStyle.desc": "\u5207\u6362\u5E95\u90E8 3D \u6253\u5B57\u673A\u578B\u53F7\u4E0E\u6750\u8D28\u3002",
+        "setting.renderMachine.name": "\u6E32\u67D3\u6253\u5B57\u673A\u4E0E\u5BFC\u8F68",
+        "setting.renderMachine.desc": "\u5173\u95ED\u540E\u9690\u85CF 3D \u673A\u8EAB\u5E76\u91CA\u653E\u663E\u5B58\uFF0C\u7EB8\u5F20\u76F4\u63A5\u94FA\u6EE1\u5230\u5E95\u90E8\u3002",
+        "setting.printheadStyle.name": "\u6253\u5B57\u9488\u5934\u96F6\u4EF6",
+        "setting.printheadStyle.desc": "\u5207\u6362\u535A\u6717\u673A\u578B\u7684 3D \u649E\u9488\u6837\u5F0F\uFF0C\u5B9E\u65F6\u751F\u6548\u3002",
+        "setting.cursorPosition.name": "\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6",
+        "setting.cursorPosition.desc": "\u8C03\u8282\u8F93\u5165\u884C\u5728\u9875\u9762\u4E2D\u7684\u7EB5\u5411\u4F4D\u7F6E\uFF0C\u9ED8\u8BA4\u8D34\u8FD1\u6253\u5B57\u7EBF\u5E76\u907F\u5F00\u906E\u6321\u3002",
+        "setting.physicalPaperFeed.name": "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F",
+        "setting.physicalPaperFeed.desc": "\u6A21\u62DF\u7EB8\u5F20\u4ECE\u6EDA\u7B52\u5411\u4E0A\u9001\u7EB8\uFF0C\u7EB8\u9876\u4E0E\u7EB9\u7406\u968F\u6EDA\u52A8\u540C\u6B65\u4E0A\u79FB\u3002",
+        "setting.deferEditWakeUntilClick.name": "\u9605\u8BFB\u5207\u7F16\u8F91\u5EF6\u8FDF\u5524\u9192",
+        "setting.deferEditWakeUntilClick.desc": "\u4ECE\u9605\u8BFB\u5207\u56DE\u7F16\u8F91\u65F6\uFF0C\u5148\u4E0D\u8DF3\u5149\u6807\u4E5F\u4E0D\u5347\u8D77\u673A\u8EAB\uFF0C\u7B49\u4F60\u70B9\u51FB\u843D\u4F4D\u540E\u518D\u54CD\u5E94\u3002",
+        "setting.paperBackdrop.name": "\u9876\u90E8\u7559\u767D\u80CC\u666F",
+        "setting.paperBackdrop.desc": "\u7269\u7406\u51FA\u7EB8\u65F6\u7EB8\u5F20\u9876\u8FB9\u4E0A\u65B9\u9732\u51FA\u7684\u573A\u666F\uFF0C\u7EB8\u5F20\u94FA\u6EE1\u540E\u81EA\u52A8\u4F11\u7720\u3002",
+        "setting.lighting.name": "\u7EB8\u9762\u706F\u5149",
+        "setting.lighting.desc": "\u5F00\u542F\u8DDF\u968F\u5149\u6807\u6216\u6307\u9488\u7684\u805A\u5149\u3001\u7EB8\u9762\u6E10\u6655\u548C\u6ED1\u8F68\u53CD\u5149\u3002",
+        "setting.lightSource.name": "\u706F\u5149\u6A21\u5F0F",
+        "setting.lightSource.desc": "\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u5171\u7528\uFF08\u9605\u8BFB\u4E0B\u6587\u5B57\u805A\u7126\u81EA\u52A8\u8DDF\u968F\u9F20\u6807\uFF09\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
+        "setting.deskLampFinish.name": "\u53F0\u706F\u6D82\u88C5",
+        "setting.deskLampFinish.desc": "\u81EA\u52A8\u6A21\u5F0F\u4E0B\u8DDF\u968F\u673A\u578B\u914D\u8272\uFF08\u590D\u53E4\u673A\u68B0\u2192\u54D1\u5149\u9ED1\u3001\u535A\u6717\u2192\u535A\u6717\u767D\u3001Hermes\u2192\u6D77\u6CAB\u7EFF\uFF09\uFF1B\u624B\u52A8\u9009\u5B9A\u540E\u4FDD\u6301\u4E0D\u53D8\u3002",
+        "setting.lightIntensity.name": "\u706F\u5149\u4EAE\u5EA6",
+        "setting.lightIntensity.desc": "\u7EDF\u4E00\u8C03\u8282\u6240\u6709\u706F\u5149\u6A21\u5F0F\u7684\u4EAE\u5EA6\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
+        "setting.lightQuality.name": "\u706F\u5149\u753B\u8D28",
+        "setting.lightQuality.desc": "\u62A4\u773C\u9AD8\u6E05\u53BB\u6389\u524D\u666F\u5149\u96FE\uFF0C\u6587\u5B57\u548C\u56FE\u7247\u66F4\u9510\u5229\uFF1B\u539F\u7248\u4FDD\u7559\u67D4\u548C\u5149\u6655\u3002",
+        "setting.braunLightSet.name": "\u914D\u5957\u706F\u6548\u7EC4",
+        "setting.braunLightSet.desc": "\u9009\u62E9\u706F\u5149\u914D\u8272\u7EC4\uFF1B\u81EA\u52A8\u6A21\u5F0F\u6309\u5F53\u524D\u673A\u578B\u5339\u914D\u3002",
+        "setting.room.name": "\u706F\u5149\u4E3B\u9898",
+        "setting.room.desc": "\u63A7\u5236\u7EB8\u9762\u5149\u8272\u548C\u6ED1\u8F68\u8272\u8C03\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
+        "setting.dust.name": "\u6D6E\u5C18\u7C92\u5B50",
+        "setting.dust.desc": "\u5728\u5149\u675F\u91CC\u52A0\u5165\u5FAE\u5F31\u6F02\u6D6E\u7684\u5C18\u57C3\u3002",
+        "setting.sound.name": "\u673A\u68B0\u6253\u5B57\u97F3\u6548",
+        "setting.sound.desc": "\u672C\u5730\u5408\u6210\u6572\u952E\u3001\u56DE\u8F66\u3001\u8FB9\u94C3\u548C\u5F00\u5173\u706F\u58F0\u97F3\u3002",
+        "setting.voice.name": "\u6253\u5B57\u673A\u97F3\u8272",
+        "setting.voice.desc": "\u5728\u673A\u68B0\u3001\u535A\u6717\u3001Hermes \u548C\u83AB\u5C14\u65AF\u7535\u62A5\u4E4B\u95F4\u5207\u6362\u97F3\u8272\u3002",
+        "setting.volume.name": "\u97F3\u91CF",
+        "setting.volume.desc": "\u8C03\u8282\u6253\u5B57\u673A\u97F3\u6548\u7684\u4E3B\u97F3\u91CF\u3002",
+        "setting.marginBell.name": "\u884C\u672B\u632F\u94C3",
+        "setting.marginBell.desc": "\u63A5\u8FD1\u884C\u672B\u6216\u81EA\u52A8\u6362\u884C\u65F6\u54CD\u4E00\u58F0\u8FB9\u94C3\uFF0C\u4E0D\u5F71\u54CD\u5176\u4ED6\u97F3\u6548\u3002",
+        "setting.pageTurnSound.name": "\u6362\u9875\u7EB8\u5F20\u58F0",
+        "setting.pageTurnSound.desc": "\u5207\u9875\u52A8\u753B\u65F6\u4F34\u968F\u4E00\u58F0\u8F7B\u67D4\u7FFB\u7EB8\u58F0\uFF08\u9700\u5F00\u542F\u6253\u5B57\u97F3\u6548\uFF09\u3002",
+        "setting.telegraphWpm.name": "\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09",
+        "setting.telegraphWpm.desc": "\u4EC5\u5728\u9009\u62E9\u300C\u7535\u62A5\u673A\u300D\u97F3\u8272\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002",
+        "setting.telegraphInterrupt.name": "\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3",
+        "setting.telegraphInterrupt.desc": "\u5F00\u542F\u540E\u65B0\u6309\u952E\u7ACB\u5373\u5207\u5230\u5F53\u524D\u7801\u58F0\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u64AD\u5B8C\u3002",
+        "setting.typingFeel.name": "\u6253\u5B57\u624B\u611F",
+        "setting.typingFeel.desc": "\u5149\u6807\u4E0E\u6EDA\u52A8\u7684\u8DDF\u624B\u7A0B\u5EA6\uFF1A\u539F\u751F\u96F6\u5EF6\u8FDF\uFF0C\u963B\u5C3C\u5E26\u673A\u68B0\u60EF\u6027\uFF0C\u4E1D\u6ED1\u66F4\u987A\u624B\u3002",
+        "setting.headMotionIntensity.name": "\u6253\u5B57\u9488\u6643\u52A8\u5E45\u5EA6",
+        "setting.headMotionIntensity.desc": "\u8C03\u8282\u6572\u952E\u65F6\u7684\u5B57\u67B6\u56DE\u5F39\u4E0E\u6643\u52A8\uFF0C0 \u4E3A\u5B8C\u5168\u9759\u6B62\u3002",
+        "setting.braunLedBreath.name": "\u6307\u793A\u706F\u547C\u5438\u901F\u5EA6",
+        "setting.braunLedBreath.desc": "\u8C03\u8282\u535A\u6717\u673A\u8EAB\u6307\u793A\u706F\u7684\u547C\u5438\u5FEB\u6162\uFF0C0 \u4E3A\u5E38\u4EAE\u3002",
+        "setting.pageTurnAnimation.name": "\u6362\u9875\u52A8\u753B",
+        "setting.pageTurnAnimation.desc": "\u5207\u6362\u7B14\u8BB0\u65F6\u7684\u6A2A\u5411\u53E0\u9875\u8FC7\u6E21\uFF1B\u5F00\u542F\u300C\u51CF\u5C11\u52A8\u753B\u300D\u65F6\u81EA\u52A8\u5173\u95ED\u3002",
+        "setting.reducedMotion.name": "\u51CF\u5C11\u52A8\u753B",
+        "setting.reducedMotion.desc": "\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u3001\u6D6E\u5C18\u548C\u6362\u9875\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002",
+        "setting.renderBackground.name": "\u6E32\u67D3\u80CC\u666F",
+        "setting.renderBackground.desc": "\u5B9E\u9A8C\u529F\u80FD\uFF08\u6682\u672A\u5F00\u653E\uFF09\uFF1A\u4FA7\u680F\u6536\u8D77\u540E\u9732\u51FA\u7684\u5267\u9662\u5E55\u5E03\u4E0E\u684C\u9762\u3002",
+        "setting.theaterCurtain.name": "\u5267\u9662\u5E55\u5E03\u914D\u8272",
+        "setting.theaterCurtain.desc": "\u9700\u5148\u5F00\u653E\u300C\u6E32\u67D3\u80CC\u666F\u300D\uFF0C\u5F53\u524D\u4E0D\u53EF\u8C03\u6574\u3002",
+        "setting.reset.name": "\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
+        "setting.reset.desc": "\u5C06\u7EB8\u5F20\u3001\u706F\u5149\u3001\u97F3\u6548\u4E0E\u6392\u7248\u8BBE\u7F6E\u6062\u590D\u4E3A\u521D\u59CB\u503C\u3002",
+        "setting.reset.btn": "\u4E00\u952E\u8FD8\u539F",
+        "commands.footnote": "\u53EF\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u8FD9\u4E9B\u547D\u4EE4\u7ED1\u5B9A\u6309\u952E\u3002",
+        "opt.paper.onionskin": "\u8471\u76AE\u7EB8",
+        "opt.paper.cotton": "\u68C9\u7EB8",
+        "opt.paper.laid": "\u6761\u7EB9\u7EB8",
+        "opt.paper.linen": "\u4E9A\u9EBB\u7EB8",
+        "opt.paper.parchment": "\u7F8A\u76AE\u7EB8",
+        "opt.paper.night": "\u591C\u95F4\u7EB8",
+        "opt.ink.default": "\u7ECF\u5178\u78B3\u58A8",
+        "opt.ink.victorian-red": "\u7EF4\u591A\u5229\u4E9A\u7EA2\u58A8\u6C34",
+        "opt.ink.klein-blue": "\u514B\u83B1\u56E0\u84DD\u58A8\u6C34",
+        "opt.filter.clean": "\u7EAF\u51C0\u6EE4\u955C",
+        "opt.filter.hokkaido-blue-hour": "\u5317\u6D77\u9053\u84DD\u8C03",
+        "opt.machine.classic": "\u590D\u53E4\u673A\u68B0",
+        "opt.machine.braun": "\u535A\u6717\u7535\u5668",
+        "opt.machine.hermes": "Hermes",
+        "opt.printhead.precision-needle": "\u7CBE\u5BC6\u649E\u9488",
+        "opt.printhead.standard-block": "\u6807\u51C6\u4EEA\u5668",
+        "opt.lightSet.auto": "\u8DDF\u968F\u673A\u578B",
+        "opt.lightSet.braun": "\u535A\u6717\u706F\u7EC4",
+        "opt.lightSet.classic": "\u7ECF\u5178\u706F\u7EC4",
+        "opt.room.paper-and-ink": "\u7EB8\u4E0E\u58A8\u6C34",
+        "opt.room.midnight-study": "\u5348\u591C\u4E66\u623F",
+        "opt.room.moonlit-poetry": "\u6708\u4E0B\u8BD7\u7B3A",
+        "opt.room.braun-cobalt": "\u94B4\u84DD\u5149\u6655",
+        "opt.room.braun-mercury": "\u6C34\u94F6\u7535\u6C14",
+        "opt.room.braun-amber-orange": "\u7425\u73C0\u6A58\u9EC4",
+        "opt.backdrop.aquarium": "\u591C\u665A\u7684\u6F5C\u6C34\u8247",
+        "opt.backdrop.cyberpunk": "\u8D5B\u535A\u670B\u514B",
+        "opt.backdrop.elden-ring": "\u827E\u5C14\u767B\u6CD5\u73AF",
+        "opt.backdrop.starry-night": "\u68B5\u9AD8\u661F\u7A7A",
+        "opt.backdrop.pentiment": "\u9690\u8FF9\u6E10\u73B0",
+        "opt.backdrop.coastal-town": "\u6EE8\u6D77\u5C0F\u57CE",
+        "opt.backdrop.none": "\u5173\u95ED\uFF08\u7EAF\u8272\u7559\u767D\uFF09",
+        "opt.curtain.burgundy": "\u52C3\u826E\u7B2C\u9152\u7EA2\u4E1D\u7ED2",
+        "opt.curtain.emerald": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
+        "opt.curtain.peacock": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
+        "opt.lightSource.carriage": "\u6587\u5B57\u805A\u7126",
+        "opt.lightSource.desk-lamp": "\u590D\u53E4\u53F0\u706F",
+        "opt.lightSource.moonlight": "\u7A97\u683C\u65E5\u5F71",
+        "opt.lightQuality.eyecare-hd": "\u62A4\u773C\u9AD8\u6E05\uFF08\u63A8\u8350\uFF09",
+        "opt.lightQuality.classic": "\u539F\u7248\u6C1B\u56F4",
+        "opt.deskLampFinish.auto": "\u8DDF\u968F\u673A\u578B\uFF08\u9ED8\u8BA4\uFF09",
+        "opt.deskLampFinish.matte-black": "\u54D1\u5149\u9ED1\u6F06",
+        "opt.deskLampFinish.braun-white": "\u535A\u6717\u767D",
+        "opt.deskLampFinish.hermes-seafoam": "\u6D77\u6CAB\u7EFF\u70E4\u6F06",
+        "opt.deskLampFinish.brass": "\u590D\u53E4\u9EC4\u94DC",
+        "opt.voice.standard": "\u6807\u51C6\u673A\u68B0",
+        "opt.voice.braun": "\u535A\u6717\u673A\u5668",
+        "opt.voice.hermes": "Hermes",
+        "opt.voice.telegraph": "\u7535\u62A5\u673A",
+        "opt.typingFeel.native": "\u539F\u751F\uFF08\u96F6\u5EF6\u8FDF\uFF09",
+        "opt.typingFeel.damped": "\u963B\u5C3C\uFF08\u673A\u68B0\u60EF\u6027\uFF09",
+        "opt.typingFeel.silky": "\u4E1D\u6ED1\uFF08\u987A\u624B\uFF09",
+        "ribbon.toggle": "\u5207\u6362 Typewriter Prelude",
+        "status.on": "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F",
+        "status.kindle": "\u2726 \u58A8\u6C34\u5C4F\uFF1A\u5F00\u542F",
+        "status.native": "\u2726 \u6253\u5B57\u673A\uFF08\u539F\u751F\uFF09",
+        "status.off": "\u6253\u5B57\u673A\uFF1A\u5173\u95ED",
+        "cmd.toggleMode": "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
+        "cmd.togglePureEditMode": "\u5207\u6362\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F",
+        "cmd.toggleLamp": "\u5207\u6362\u52A8\u6001\u706F\u5149",
+        "cmd.toggleSound": "\u5207\u6362\u6253\u5B57\u97F3\u6548",
+        "cmd.toggleBackground": "\u5207\u6362\u6E32\u67D3\u80CC\u666F\uFF08\u6682\u672A\u5F00\u653E\uFF09",
+        "cmd.recenterCursor": "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u7EBF",
+        "cmd.repairInk": "\u4FEE\u590D\u5F53\u524D\u7B14\u8BB0\u7684\u58A8\u6C34\u989C\u8272",
+        "cmd.cycleInk": "\u5207\u6362\u58A8\u6C34\u989C\u8272",
+        "cmd.cycleTypingFeel": "\u5207\u6362\u6253\u5B57\u624B\u611F\uFF08\u539F\u751F / \u963B\u5C3C / \u4E1D\u6ED1\uFF09",
+        "action.switchMachine": "\u5207\u6362\u6253\u5B57\u673A\u6837\u5F0F",
+        "action.switchToClassic": "\u5207\u6362\u4E3A\u590D\u53E4\u673A\u68B0\u6253\u5B57\u673A",
+        "action.switchToBraun": "\u5207\u6362\u4E3A\u535A\u6717\u7535\u5668\u6253\u5B57\u673A",
+        "action.switchToHermes": "\u5207\u6362\u4E3A Hermes \u6253\u5B57\u673A",
+        "action.turnOnLamp": "\u5F00\u542F\u706F\u5149",
+        "lamp.brightness": "\u706F\u5149\u4EAE\u5EA6",
+        "lamp.kindleTitle": "\u58A8\u6C34\u5C4F\u524D\u5149",
+        "lamp.kindleLight": "\u6D45\u8272",
+        "lamp.kindleDark": "\u6DF1\u8272",
+        "lamp.kindleToggleTheme": "\u5207\u6362\u6D45\u8272 / \u6DF1\u8272\u58A8\u6C34\u5C4F\uFF08\u5404\u81EA\u8BB0\u4F4F\u4EAE\u5EA6\uFF09",
+        "lamp.kindleBrightness": "\u524D\u5149\u4EAE\u5EA6",
+        "lamp.kindleWarmth": "\u6696\u5149\u8272\u6E29",
+        "lamp.qualityEyecare": "\u5F53\u524D\uFF1A\u62A4\u773C\u9AD8\u6E05\uFF08\u70B9\u51FB\u5207\u56DE\u539F\u7248\uFF09",
+        "lamp.qualityClassic": "\u5F53\u524D\uFF1A\u539F\u7248\u6C1B\u56F4\uFF08\u70B9\u51FB\u5207\u81F3\u62A4\u773C\u9AD8\u6E05\uFF09",
+        "lamp.qualityBadgeHd": "\u9AD8\u6E05",
+        "lamp.qualityBadgeClassic": "\u539F\u7248",
+        "lamp.deskLampHidden": "\u590D\u53E4\u53F0\u706F\uFF08\u673A\u8EAB\u5DF2\u9690\u85CF\uFF0C\u70B9\u51FB\u6062\u590D\uFF09",
+        "lamp.deskLampVisible": "\u590D\u53E4\u53F0\u706F\uFF08\u70B9\u51FB\u9690\u85CF\u673A\u8EAB\uFF0C\u4FDD\u7559\u706F\u5149\uFF09",
+        "lamp.switchToDeskLamp": "\u5207\u81F3\u590D\u53E4\u53F0\u706F",
+        "lamp.carriageDisabledInPureEdit": "\u6587\u5B57\u805A\u7126\uFF08\u7EAF\u51C0\u7F16\u8F91\u4E0B\u4E0D\u53EF\u7528\uFF09",
+        "lamp.finishLabel": "\u53F0\u706F\u6D82\u88C5\uFF1A{name}",
+        "notice.reset": "\u5DF2\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
+        "notice.modeOn": "Typewriter Prelude \u5DF2\u5F00\u542F",
+        "notice.modeOff": "Typewriter Prelude \u5DF2\u5173\u95ED",
+        "notice.pureEditOn": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F\u5DF2\u5F00\u542F",
+        "notice.pureEditOff": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F\u5DF2\u5173\u95ED",
+        "notice.machineSwitched": "\u5DF2\u5207\u6362\u6253\u5B57\u673A\uFF1A{name}",
+        "notice.soundOn": "\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F",
+        "notice.soundOff": "\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED",
+        "notice.betaBackgroundLocked": "\u6E32\u67D3\u80CC\u666F\u6682\u672A\u5F00\u653E",
+        "notice.inkNeedFile": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5148\u6253\u5F00\u4E00\u7BC7\u7B14\u8BB0",
+        "notice.inkNeedEdit": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5728\u7F16\u8F91\u89C6\u56FE\u4E0B\u4F7F\u7528",
+        "notice.inkRepaired": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u5DF2\u6062\u590D {count} \u6BB5",
+        "notice.inkNoRecord": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u6CA1\u6709\u53EF\u6062\u590D\u7684\u8BB0\u5F55",
+        "notice.inkFailed": "\u58A8\u6C34\u4FEE\u590D\u5931\u8D25\uFF0C\u8BF7\u67E5\u770B\u63A7\u5236\u53F0",
+        "notice.lightSwitchOn": "\u706F\u5149\uFF1A{name}\uFF08\u5DF2\u5F00\u542F\uFF09",
+        "notice.lightSwitch": "\u706F\u5149\uFF1A{name}",
+        "notice.lightOff": "\u706F\u5149\u5DF2\u5173\u95ED",
+        "notice.lightTheme": "\u706F\u5149\u4E3B\u9898\uFF1A{name}",
+        "notice.typingFeel": "\u6253\u5B57\u624B\u611F\uFF1A{name}"
+      },
+      "en": {
+        "brand.tagline": '"Writing by lamplight, while light breathes on paper."',
+        "badge.beta": "Beta",
+        "section.paper": "Paper, Ink & Filter",
+        "section.paperHint": "Paper, ink, and filters",
+        "section.machine": "Typewriter & Layout",
+        "section.machineHint": "Model, cursor, and paper feed",
+        "section.lighting": "Lighting & Ambience",
+        "section.lightingHint": "Light mode, brightness, themes, and dust",
+        "section.audio": "Audio & Telegraph",
+        "section.audioHint": "Voice, volume, margin bell, and WPM",
+        "section.motion": "Motion & Feel",
+        "section.motionHint": "Feel, sway, LED, and transitions",
+        "section.beta": "Experimental",
+        "section.betaHint": "Theater curtains & desk (locked)",
+        "section.commands": "Commands & Hotkeys",
+        "section.commandsHint": "Commands available for hotkeys",
+        "setting.enabled.name": "Enable Typewriter Environment",
+        "setting.enabled.desc": "Enable paper surface, bottom typewriter, and dynamic lighting.",
+        "setting.displayMode.name": "Display Mode",
+        "setting.displayMode.desc": "Choose how the page looks: Native, Paper, or E-Ink. Keeps the typewriter, audio, and ink intact.",
+        "opt.displayMode.native": "Native",
+        "opt.displayMode.paper": "Paper",
+        "opt.displayMode.kindle": "E-Ink",
+        "setting.lampOffPaperStyle.name": "Lamp-Off Paper Finish",
+        "setting.lampOffPaperStyle.desc": "Unlit paper look: Enhanced adds an even warm tone; Original keeps the raw sheet.",
+        "opt.lampOffPaperStyle.enhanced": "Enhanced (Warm Tone)",
+        "opt.lampOffPaperStyle.original": "Original",
+        "setting.kindleLighting.name": "E-Ink Frontlight",
+        "setting.kindleLighting.desc": "Toggle the even E-Ink frontlight; turn off for a natural unlit e-paper look.",
+        "setting.kindleDarkMode.name": "E-Ink Dark Mode",
+        "setting.kindleDarkMode.desc": "Switch between light and dark e-paper. Each remembers its own brightness.",
+        "setting.kindleBrightness.name": "Frontlight Brightness (0\u201324)",
+        "setting.kindleBrightness.desc": "Adjust frontlight brightness for the current E-Ink mode (synced with the lamp menu).",
+        "setting.kindleWarmth.name": "Frontlight Warmth (0\u201324)",
+        "setting.kindleWarmth.desc": "Shift frontlight tone from cool white (0) to warm amber (24).",
+        "setting.pureEditMode.name": "Pure Edit Mode",
+        "setting.pureEditMode.desc": "Editing view only: hide the typewriter, paper feed, auto-scroll, and carriage spotlight while keeping paper, lamps, ink, and sound.",
+        "setting.uiLanguage.name": "\u754C\u9762\u8BED\u8A00 / Interface language",
+        "setting.uiLanguage.desc": "\u5207\u6362\u8BBE\u7F6E\u9762\u677F\u3001\u72B6\u6001\u680F\u4E0E\u63D0\u793A\u8BED\u8A00\u3002 / Language for settings, status bar, and notices.",
+        "setting.letterpressInk.name": "Letterpress Ink",
+        "setting.letterpressInk.desc": "Deepen ink on light papers with subtle ink absorption and impression (skips code and math).",
+        "setting.paper.name": "Paper Stock",
+        "setting.paper.desc": "Choose paper tone and texture\u2014grain, fibers, laid lines, or weave.",
+        "setting.ink.name": "Ink Color",
+        "setting.ink.desc": "Applies only to newly typed text and the caret. You can also switch it directly on the machine.",
+        "setting.filterStyle.name": "Paper Filter",
+        "setting.filterStyle.desc": "Clean keeps natural paper tones; Hokkaido Blue Hour adds a cool twilight tint to the sheet only.",
+        "setting.boldInkOverride.name": "Unify Colored Text to Ink",
+        "setting.boldInkOverride.desc": "Use the crimson or blue ink below for bold, italic, links, tags, highlights, and footnotes instead of theme accents (keeps code syntax and manual ink marks).",
+        "setting.boldInkColor.name": "Unified Accent Ink",
+        "setting.boldInkColor.desc": "Choose Victorian Crimson or International Klein Blue for unified accent text.",
+        "setting.filterStrength.name": "Lit-Mode Filter Strength",
+        "setting.filterStrength.desc": "Adjust filter depth when the lamp is on; does not affect lamp-off mode.",
+        "setting.lampOffPaperBrightness.name": "Lamp-Off Brightness",
+        "setting.lampOffPaperBrightness.desc": "Adjust unlit paper brightness independently (55%\u2013100%, default 100%).",
+        "setting.machineStyle.name": "Typewriter Style",
+        "setting.machineStyle.desc": "Switch the bottom 3D typewriter model and finish.",
+        "setting.renderMachine.name": "Render Typewriter & Rail",
+        "setting.renderMachine.desc": "Turn off to hide the 3D machine, free GPU memory, and extend paper to the bottom.",
+        "setting.printheadStyle.name": "Printhead Assembly",
+        "setting.printheadStyle.desc": "Swap the Braun 3D striking printhead style live.",
+        "setting.cursorPosition.name": "Fixed Cursor Height",
+        "setting.cursorPosition.desc": "Set the vertical typing line position while staying clear of the machine.",
+        "setting.physicalPaperFeed.name": "Physical Paper Feed",
+        "setting.physicalPaperFeed.desc": "Feed paper upward from the platen with synced top-edge and texture scrolling.",
+        "setting.deferEditWakeUntilClick.name": "Defer Wake on Reading-to-Edit",
+        "setting.deferEditWakeUntilClick.desc": "Hold cursor recentering and machine entrance until you click inside the editor.",
+        "setting.paperBackdrop.name": "Top Margin Backdrop",
+        "setting.paperBackdrop.desc": "Scene shown above the top sheet edge during paper feed; pauses automatically once covered.",
+        "setting.lighting.name": "Paper Lighting",
+        "setting.lighting.desc": "Enable spotlight tracking, paper vignette, and rail highlights.",
+        "setting.lightSource.name": "Light Mode",
+        "setting.lightSource.desc": "Shared across edit and reading views (follows pointer in reading mode), synced with the lamp menu.",
+        "setting.deskLampFinish.name": "Desk Lamp Finish",
+        "setting.deskLampFinish.desc": "Auto matches the active typewriter (Classic -> Matte Black, Braun -> Braun White, Hermes -> Seafoam); manual picks persist across switches.",
+        "setting.lightIntensity.name": "Light Intensity",
+        "setting.lightIntensity.desc": "Global brightness for all light modes, synced with the lamp menu.",
+        "setting.lightQuality.name": "Lighting Clarity",
+        "setting.lightQuality.desc": "Eye-Care HD removes foreground haze for crisp text and images; Classic keeps the soft glow.",
+        "setting.braunLightSet.name": "Lighting Preset Group",
+        "setting.braunLightSet.desc": "Choose the lighting color set; Auto follows the active typewriter.",
+        "setting.room.name": "Lighting Theme",
+        "setting.room.desc": "Sets light tint and rail tone, synced with the lamp menu.",
+        "setting.dust.name": "Dust Motes",
+        "setting.dust.desc": "Add subtle drifting dust motes in the light beam.",
+        "setting.sound.name": "Typewriter Sound",
+        "setting.sound.desc": "Locally synthesized keystrokes, carriage return, margin bell, and switch clicks.",
+        "setting.voice.name": "Sound Voice",
+        "setting.voice.desc": "Choose Mechanical, Braun, Hermes, or Morse Telegraph sound.",
+        "setting.volume.name": "Volume",
+        "setting.volume.desc": "Master volume for typewriter audio.",
+        "setting.marginBell.name": "Margin Bell",
+        "setting.marginBell.desc": "Ring near the line end or on soft wrap without affecting other sounds.",
+        "setting.pageTurnSound.name": "Page-Turn Sound",
+        "setting.pageTurnSound.desc": "Play a soft paper rustle on page transitions (requires Typewriter Sound).",
+        "setting.telegraphWpm.name": "Telegraph Speed (WPM)",
+        "setting.telegraphWpm.desc": "Applies only to the Telegraph voice (12\u201340 WPM).",
+        "setting.telegraphInterrupt.name": "Interrupt Telegraph on Keypress",
+        "setting.telegraphInterrupt.desc": "Cut off unfinished Morse code on the next keypress; off queues characters in order.",
+        "setting.typingFeel.name": "Typing Feel",
+        "setting.typingFeel.desc": "Cursor and scroll response: Native (zero lag), Damped (mechanical inertia), or Silky (smooth glide).",
+        "setting.headMotionIntensity.name": "Printhead Sway",
+        "setting.headMotionIntensity.desc": "Adjust carriage recoil and sway on keypress (0 = still).",
+        "setting.braunLedBreath.name": "LED Breathing Rate",
+        "setting.braunLedBreath.desc": "Pulse speed for the Braun indicator LED (0 = steady on).",
+        "setting.pageTurnAnimation.name": "Page-Turn Animation",
+        "setting.pageTurnAnimation.desc": "Horizontal stacked-sheet transition when switching notes; off when Reduce Motion is enabled.",
+        "setting.reducedMotion.name": "Reduce Motion",
+        "setting.reducedMotion.desc": "Disable pulse, dust, and page-turn animations while keeping the rail and audio.",
+        "setting.renderBackground.name": "Render Backgrounds",
+        "setting.renderBackground.desc": "Experimental (locked off): theater curtains and desk shown beside the page.",
+        "setting.theaterCurtain.name": "Theater Curtain Palette",
+        "setting.theaterCurtain.desc": "Requires Render Backgrounds; currently locked.",
+        "setting.reset.name": "Reset to Defaults",
+        "setting.reset.desc": "Restore paper, lighting, audio, and layout settings to defaults.",
+        "setting.reset.btn": "Reset All",
+        "commands.footnote": "Bind hotkeys to these commands in Obsidian -> Settings -> Hotkeys.",
+        "opt.paper.onionskin": "Onionskin",
+        "opt.paper.cotton": "Cotton",
+        "opt.paper.laid": "Laid",
+        "opt.paper.linen": "Linen",
+        "opt.paper.parchment": "Parchment",
+        "opt.paper.night": "Night",
+        "opt.ink.default": "Classic Carbon",
+        "opt.ink.victorian-red": "Victorian Crimson",
+        "opt.ink.klein-blue": "International Klein Blue",
+        "opt.filter.clean": "Clean",
+        "opt.filter.hokkaido-blue-hour": "Hokkaido Blue Hour",
+        "opt.machine.classic": "Classic Mechanical",
+        "opt.machine.braun": "Braun Industrial",
+        "opt.machine.hermes": "Hermes",
+        "opt.printhead.precision-needle": "Precision Needle",
+        "opt.printhead.standard-block": "Standard Block",
+        "opt.lightSet.auto": "Auto (Match Machine)",
+        "opt.lightSet.braun": "Braun Light Set",
+        "opt.lightSet.classic": "Classic Light Set",
+        "opt.room.paper-and-ink": "Paper & Ink",
+        "opt.room.midnight-study": "Midnight Study",
+        "opt.room.moonlit-poetry": "Moonlit Poetry",
+        "opt.room.braun-cobalt": "Cobalt Glow",
+        "opt.room.braun-mercury": "Mercury Electric",
+        "opt.room.braun-amber-orange": "Amber Orange",
+        "opt.backdrop.aquarium": "Submarine at Night",
+        "opt.backdrop.cyberpunk": "Cyberpunk",
+        "opt.backdrop.elden-ring": "Elden Ring",
+        "opt.backdrop.starry-night": "Starry Night",
+        "opt.backdrop.pentiment": "Pentiment",
+        "opt.backdrop.coastal-town": "Coastal Town",
+        "opt.backdrop.none": "Off (Solid Margin)",
+        "opt.curtain.burgundy": "Victorian Burgundy Velvet",
+        "opt.curtain.emerald": "Peacock Emerald Velvet",
+        "opt.curtain.peacock": "Peacock Emerald Velvet",
+        "opt.lightSource.carriage": "Carriage Focus",
+        "opt.lightSource.desk-lamp": "Desk Lamp",
+        "opt.lightSource.moonlight": "Moonlight / Window",
+        "opt.lightQuality.eyecare-hd": "Eye-Care HD (Recommended)",
+        "opt.lightQuality.classic": "Classic",
+        "opt.deskLampFinish.auto": "Auto (Match Machine)",
+        "opt.deskLampFinish.matte-black": "Matte Black",
+        "opt.deskLampFinish.braun-white": "Braun White",
+        "opt.deskLampFinish.hermes-seafoam": "Hermes Seafoam",
+        "opt.deskLampFinish.brass": "Vintage Brass",
+        "opt.voice.standard": "Standard",
+        "opt.voice.braun": "Braun",
+        "opt.voice.hermes": "Hermes",
+        "opt.voice.telegraph": "Telegraph",
+        "opt.typingFeel.native": "Native (No Damping)",
+        "opt.typingFeel.damped": "Damped (Mechanical)",
+        "opt.typingFeel.silky": "Silky (Smooth)",
+        "ribbon.toggle": "Toggle Typewriter Prelude",
+        "status.on": "\u2726 Typewriter: On",
+        "status.kindle": "\u2726 E-Ink: On",
+        "status.native": "\u2726 Typewriter (Native)",
+        "status.off": "Typewriter: Off",
+        "cmd.toggleMode": "Toggle Typewriter Mode",
+        "cmd.togglePureEditMode": "Toggle Pure Edit Mode",
+        "cmd.toggleLamp": "Toggle Dynamic Lighting",
+        "cmd.toggleSound": "Toggle Typewriter Sound",
+        "cmd.toggleBackground": "Toggle Rendered Backgrounds (Locked)",
+        "cmd.recenterCursor": "Recenter Cursor to Typing Line",
+        "cmd.repairInk": "Repair Ink Marks in Current Note",
+        "cmd.cycleInk": "Cycle Ink Color",
+        "cmd.cycleTypingFeel": "Cycle Typing Feel (Native / Damped / Silky)",
+        "action.switchMachine": "Switch Typewriter Style",
+        "action.switchToClassic": "Switch to Classic Mechanical",
+        "action.switchToBraun": "Switch to Braun Industrial",
+        "action.switchToHermes": "Switch to Hermes",
+        "action.turnOnLamp": "Turn On Lighting",
+        "lamp.brightness": "Light Intensity",
+        "lamp.kindleTitle": "E-Ink Frontlight",
+        "lamp.kindleLight": "Light",
+        "lamp.kindleDark": "Dark",
+        "lamp.kindleToggleTheme": "Toggle Light / Dark E-Ink (separate brightness memory)",
+        "lamp.kindleBrightness": "Brightness",
+        "lamp.kindleWarmth": "Warmth",
+        "lamp.qualityEyecare": "Eye-Care HD (click for Classic)",
+        "lamp.qualityClassic": "Classic (click for Eye-Care HD)",
+        "lamp.qualityBadgeHd": "HD",
+        "lamp.qualityBadgeClassic": "STD",
+        "lamp.deskLampHidden": "Desk Lamp (3D lamp hidden, click to show)",
+        "lamp.deskLampVisible": "Desk Lamp (click to hide 3D lamp, keep light)",
+        "lamp.switchToDeskLamp": "Switch to Desk Lamp",
+        "lamp.carriageDisabledInPureEdit": "Carriage Focus (disabled in Pure Edit)",
+        "lamp.finishLabel": "Lamp Finish: {name}",
+        "notice.reset": "Settings restored to defaults",
+        "notice.modeOn": "Typewriter Prelude enabled",
+        "notice.modeOff": "Typewriter Prelude disabled",
+        "notice.pureEditOn": "Pure Edit Mode enabled",
+        "notice.pureEditOff": "Pure Edit Mode disabled",
+        "notice.machineSwitched": "Switched typewriter: {name}",
+        "notice.soundOn": "Typewriter sound enabled",
+        "notice.soundOff": "Typewriter sound disabled",
+        "notice.betaBackgroundLocked": "Render Backgrounds is currently locked.",
+        "notice.inkNeedFile": "Ink Repair: open a note first",
+        "notice.inkNeedEdit": "Ink Repair: use in editing view",
+        "notice.inkRepaired": "Ink Repair: restored {count} span(s)",
+        "notice.inkNoRecord": "Ink Repair: no recoverable records",
+        "notice.inkFailed": "Ink Repair failed; check the console",
+        "notice.lightSwitchOn": "Lighting: {name} (On)",
+        "notice.lightSwitch": "Lighting: {name}",
+        "notice.lightOff": "Lighting off",
+        "notice.lightTheme": "Lighting theme: {name}",
+        "notice.typingFeel": "Typing feel: {name}"
+      }
+    };
+    var LANGUAGES = [
+      { id: "zh", label: "\u4E2D\u6587", option: "\u4E2D\u6587 (Chinese)" },
+      { id: "en", label: "English", option: "English (\u82F1\u6587)" }
+    ];
+    function normalizeLang2(lang) {
+      return LANGUAGES.some((item) => item.id === lang) ? lang : "zh";
+    }
+    function lookupText(lang, key) {
+      for (const dict of [DICT[lang], DICT.en, DICT.zh]) {
+        if (dict && Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+      }
+      return void 0;
+    }
+    function hasKey(lang, key) {
+      return lookupText(normalizeLang2(lang), key) !== void 0;
+    }
+    function t(lang, key, params = null, fallback = null) {
+      let text = lookupText(normalizeLang2(lang), key);
+      if (text === void 0) text = fallback !== null ? fallback : key;
+      if (params && typeof text === "string") {
+        for (const [k, v] of Object.entries(params)) {
+          text = text.split("{" + k + "}").join(String(v));
+        }
+      }
+      return text;
+    }
+    module2.exports = { DICT, LANGUAGES, normalizeLang: normalizeLang2, hasKey, t };
+  }
+});
+
 // src/presets.js
 var require_presets = __commonJS({
   "src/presets.js"(exports2, module2) {
     "use strict";
+    var { normalizeLang: normalizeLang2 } = require_i18n();
     var DEFAULT_SETTINGS2 = {
       printheadStyle: "standard-block",
       enabled: true,
@@ -8879,7 +9366,7 @@ var require_presets = __commonJS({
     function normalizeSettings2(savedSettings) {
       const raw = savedSettings && typeof savedSettings === "object" ? savedSettings : {};
       const s = Object.assign({}, DEFAULT_SETTINGS2, raw);
-      s.uiLanguage = s.uiLanguage === "en" ? "en" : "zh";
+      s.uiLanguage = normalizeLang2(s.uiLanguage);
       s.enabled = typeof s.enabled === "boolean" ? s.enabled : DEFAULT_SETTINGS2.enabled;
       if (VALID_DISPLAY_MODES.has(raw.displayMode)) {
         s.displayMode = raw.displayMode;
@@ -9444,490 +9931,6 @@ var require_light_controller = __commonJS({
       ReadingFocusTracker: ReadingFocusTracker2,
       normalizeLightSource
     };
-  }
-});
-
-// src/i18n.js
-var require_i18n = __commonJS({
-  "src/i18n.js"(exports2, module2) {
-    "use strict";
-    var DICT = {
-      "zh": {
-        "brand.tagline": "\u201C\u6211\u5728\u706F\u4E0B\u5199\u5B57\uFF0C\u5149\u5728\u7EB8\u4E0A\u547C\u5438\u3002\u201D",
-        "badge.beta": "Beta",
-        "section.paper": "\u7EB8\u5F20\u3001\u58A8\u6C34\u4E0E\u6EE4\u955C",
-        "section.paperHint": "\u7EB8\u9762\u6750\u8D28\u3001\u58A8\u6C34\u4E0E\u6EE4\u955C",
-        "section.machine": "\u6253\u5B57\u673A\u4E0E\u6392\u7248",
-        "section.machineHint": "\u673A\u578B\u3001\u5149\u6807\u4E0E\u51FA\u7EB8",
-        "section.lighting": "\u706F\u5149\u4E0E\u6C1B\u56F4",
-        "section.lightingHint": "\u5149\u6E90\u3001\u4EAE\u5EA6\u3001\u706F\u7EC4\u4E0E\u6D6E\u5C18",
-        "section.audio": "\u673A\u68B0\u97F3\u6548\u4E0E\u7535\u62A5",
-        "section.audioHint": "\u97F3\u8272\u3001\u97F3\u91CF\u3001\u8FB9\u94C3\u4E0E\u7801\u901F",
-        "section.motion": "\u52A8\u6548\u4E0E\u5FAE\u8C03",
-        "section.motionHint": "\u624B\u611F\u3001\u6643\u52A8\u3001\u6307\u793A\u706F\u4E0E\u52A8\u753B",
-        "section.beta": "\u5B9E\u9A8C\u6027\u529F\u80FD",
-        "section.betaHint": "\u5267\u9662\u5E55\u5E03\u4E0E\u684C\u9762\uFF08\u6682\u672A\u5F00\u653E\uFF09",
-        "section.commands": "\u547D\u4EE4\u4E0E\u5FEB\u6377\u952E",
-        "section.commandsHint": "\u53EF\u7ED1\u5B9A\u5FEB\u6377\u952E\u7684\u547D\u4EE4",
-        "setting.enabled.name": "\u542F\u7528\u6253\u5B57\u673A\u73AF\u5883",
-        "setting.enabled.desc": "\u5F00\u542F\u7EB8\u5F20\u80CC\u666F\u3001\u5E95\u90E8\u6253\u5B57\u673A\u548C\u52A8\u6001\u706F\u5149\u3002",
-        "setting.displayMode.name": "\u663E\u793A\u6A21\u5F0F",
-        "setting.displayMode.desc": "\u5207\u6362\u9875\u9762\u5448\u73B0\uFF1A\u539F\u751F\u9875\u9762\u3001\u7EB8\u9762\u706F\u5149\u6216\u58A8\u6C34\u5C4F\uFF0C\u4E0D\u5F71\u54CD\u6253\u5B57\u673A\u3001\u97F3\u6548\u548C\u58A8\u6C34\u3002",
-        "opt.displayMode.native": "\u539F\u751F",
-        "opt.displayMode.paper": "\u7EB8\u9762",
-        "opt.displayMode.kindle": "\u58A8\u6C34\u5C4F",
-        "setting.lampOffPaperStyle.name": "\u5173\u706F\u7EB8\u9762\u8D28\u611F",
-        "setting.lampOffPaperStyle.desc": "\u5173\u706F\u540E\u7684\u7EB8\u9762\u98CE\u683C\uFF1A\u7F8E\u5316\u7248\u5E26\u5747\u5300\u6696\u8C03\uFF0C\u539F\u8272\u4FDD\u7559\u7D20\u7EB8\u672C\u8272\u3002",
-        "opt.lampOffPaperStyle.enhanced": "\u7F8E\u5316\uFF08\u5747\u5300\u6696\u8C03\uFF09",
-        "opt.lampOffPaperStyle.original": "\u539F\u8272",
-        "setting.kindleLighting.name": "\u58A8\u6C34\u5C4F\u524D\u5149",
-        "setting.kindleLighting.desc": "\u5F00\u5173\u58A8\u6C34\u5C4F\u5747\u5300\u524D\u5149\uFF1B\u5173\u95ED\u540E\u5448\u73B0\u65E0\u80CC\u5149\u7684\u81EA\u7136\u7535\u5B50\u7EB8\u8D28\u611F\u3002",
-        "setting.kindleDarkMode.name": "\u58A8\u6C34\u5C4F\u6DF1\u8272\u6A21\u5F0F",
-        "setting.kindleDarkMode.desc": "\u5207\u6362\u6D45\u8272\u4E0E\u6DF1\u8272\u7535\u5B50\u7EB8\uFF0C\u4E24\u79CD\u6A21\u5F0F\u5404\u81EA\u8BB0\u4F4F\u524D\u5149\u4EAE\u5EA6\u3002",
-        "setting.kindleBrightness.name": "\u524D\u5149\u4EAE\u5EA6\uFF080\u201324\uFF09",
-        "setting.kindleBrightness.desc": "\u8C03\u8282\u5F53\u524D\u58A8\u6C34\u5C4F\u6A21\u5F0F\u7684\u524D\u5149\u4EAE\u5EA6\uFF0C\u4E0E\u53F3\u4E0A\u89D2\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
-        "setting.kindleWarmth.name": "\u6696\u5149\u8272\u6E29\uFF080\u201324\uFF09",
-        "setting.kindleWarmth.desc": "\u4ECE\u51B7\u767D\uFF080\uFF09\u8FC7\u6E21\u5230\u67D4\u548C\u6696\u9EC4\uFF0824\uFF09\u3002",
-        "setting.pureEditMode.name": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F",
-        "setting.pureEditMode.desc": "\u7F16\u8F91\u89C6\u56FE\u4E0B\u9690\u85CF\u6253\u5B57\u673A\uFF0C\u5173\u95ED\u7269\u7406\u51FA\u7EB8\u3001\u81EA\u52A8\u5C45\u4E2D\u6EDA\u5C4F\u548C\u6587\u5B57\u805A\u7126\u706F\u5149\uFF0C\u4EC5\u4FDD\u7559\u7EB8\u9762\u3001\u53F0\u706F\u3001\u58A8\u6C34\u548C\u97F3\u6548\u3002",
-        "setting.uiLanguage.name": "\u754C\u9762\u8BED\u8A00",
-        "setting.uiLanguage.desc": "\u5207\u6362\u8BBE\u7F6E\u9762\u677F\u3001\u72B6\u6001\u680F\u4E0E\u63D0\u793A\u8BED\u8A00\u3002",
-        "setting.letterpressInk.name": "\u6D3B\u5B57\u538B\u5370\u4E0E\u6C89\u58A8",
-        "setting.letterpressInk.desc": "\u52A0\u6DF1\u6D45\u8272\u7EB8\u58A8\u8272\u5E76\u6DFB\u4E00\u70B9\u5FAE\u5F31\u538B\u75D5\uFF0C\u8BA9\u5B57\u66F4\u8D34\u5408\u7EB8\u9762\uFF08\u4E0D\u5F71\u54CD\u4EE3\u7801\u548C\u516C\u5F0F\uFF09\u3002",
-        "setting.paper.name": "\u7EB8\u5F20\u6750\u8D28",
-        "setting.paper.desc": "\u9009\u62E9\u7EB8\u9762\u5E95\u8272\u4E0E\u808C\u7406\uFF0C\u4E0D\u540C\u7EB8\u5F20\u5404\u6709\u9897\u7C92\u3001\u7EA4\u7EF4\u6216\u7EC7\u7EB9\u3002",
-        "setting.ink.name": "\u58A8\u6C34\u989C\u8272",
-        "setting.ink.desc": "\u4EC5\u5BF9\u65B0\u8F93\u5165\u7684\u6587\u5B57\u751F\u6548\uFF0C\u5149\u6807\u540C\u6B65\u53D8\u8272\u3002\u4E5F\u53EF\u76F4\u63A5\u5728\u673A\u8EAB\u4E0A\u62E8\u6746\u6216\u65CB\u94AE\u5207\u6362\u3002",
-        "setting.filterStyle.name": "\u7EB8\u9762\u6EE4\u955C",
-        "setting.filterStyle.desc": "\u7EAF\u51C0\u4FDD\u7559\u81EA\u7136\u7EB8\u8272\uFF1B\u5317\u6D77\u9053\u84DD\u8C03\u4E3A\u7EB8\u9762\u6DFB\u4E00\u5C42\u51B7\u84DD\u66AE\u8272\uFF0C\u4E0D\u5F71\u54CD\u673A\u8EAB\u3002",
-        "setting.boldInkOverride.name": "\u5F69\u8272\u6587\u5B57\u7EDF\u4E00\u7EA2\u84DD\u58A8\u6C34",
-        "setting.boldInkOverride.desc": "\u8BA9\u52A0\u7C97\u3001\u659C\u4F53\u3001\u94FE\u63A5\u3001\u6807\u7B7E\u3001\u9AD8\u4EAE\u548C\u811A\u6CE8\u7EDF\u4E00\u4F7F\u7528\u4E0B\u65B9\u7EA2/\u84DD\u58A8\u6C34\uFF0C\u4E0D\u8DDF\u4E3B\u9898\u8272\u8D70\uFF08\u4FDD\u7559\u4EE3\u7801\u9AD8\u4EAE\u548C\u624B\u52A8\u58A8\u6C34\uFF09\u3002",
-        "setting.boldInkColor.name": "\u7EDF\u4E00\u58A8\u6C34\u989C\u8272",
-        "setting.boldInkColor.desc": "\u5728\u7EF4\u591A\u5229\u4E9A\u7EA2\u4E0E\u514B\u83B1\u56E0\u84DD\u4E4B\u95F4\u9009\u62E9\u7EDF\u4E00\u58A8\u6C34\u8272\u3002",
-        "setting.filterStrength.name": "\u5F00\u706F\u6EE4\u955C\u5F3A\u5EA6",
-        "setting.filterStrength.desc": "\u8C03\u8282\u5F00\u706F\u65F6\u7EB8\u9762\u6EE4\u955C\u7684\u6DF1\u6D45\uFF0C\u4E0D\u5F71\u54CD\u5173\u706F\u6548\u679C\u3002",
-        "setting.lampOffPaperBrightness.name": "\u5173\u706F\u7EB8\u9762\u4EAE\u5EA6",
-        "setting.lampOffPaperBrightness.desc": "\u5355\u72EC\u8C03\u8282\u5173\u706F\u65F6\u7684\u7EB8\u9762\u4EAE\u5EA6\uFF0855%\u2013100%\uFF09\uFF0C\u9ED8\u8BA4 100%\u3002",
-        "setting.machineStyle.name": "\u6253\u5B57\u673A\u6837\u5F0F",
-        "setting.machineStyle.desc": "\u5207\u6362\u5E95\u90E8 3D \u6253\u5B57\u673A\u578B\u53F7\u4E0E\u6750\u8D28\u3002",
-        "setting.renderMachine.name": "\u6E32\u67D3\u6253\u5B57\u673A\u4E0E\u5BFC\u8F68",
-        "setting.renderMachine.desc": "\u5173\u95ED\u540E\u9690\u85CF 3D \u673A\u8EAB\u5E76\u91CA\u653E\u663E\u5B58\uFF0C\u7EB8\u5F20\u76F4\u63A5\u94FA\u6EE1\u5230\u5E95\u90E8\u3002",
-        "setting.printheadStyle.name": "\u6253\u5B57\u9488\u5934\u96F6\u4EF6",
-        "setting.printheadStyle.desc": "\u5207\u6362\u535A\u6717\u673A\u578B\u7684 3D \u649E\u9488\u6837\u5F0F\uFF0C\u5B9E\u65F6\u751F\u6548\u3002",
-        "setting.cursorPosition.name": "\u5149\u6807\u56FA\u5B9A\u9AD8\u5EA6",
-        "setting.cursorPosition.desc": "\u8C03\u8282\u8F93\u5165\u884C\u5728\u9875\u9762\u4E2D\u7684\u7EB5\u5411\u4F4D\u7F6E\uFF0C\u9ED8\u8BA4\u8D34\u8FD1\u6253\u5B57\u7EBF\u5E76\u907F\u5F00\u906E\u6321\u3002",
-        "setting.physicalPaperFeed.name": "\u7269\u7406\u51FA\u7EB8\u6A21\u5F0F",
-        "setting.physicalPaperFeed.desc": "\u6A21\u62DF\u7EB8\u5F20\u4ECE\u6EDA\u7B52\u5411\u4E0A\u9001\u7EB8\uFF0C\u7EB8\u9876\u4E0E\u7EB9\u7406\u968F\u6EDA\u52A8\u540C\u6B65\u4E0A\u79FB\u3002",
-        "setting.deferEditWakeUntilClick.name": "\u9605\u8BFB\u5207\u7F16\u8F91\u5EF6\u8FDF\u5524\u9192",
-        "setting.deferEditWakeUntilClick.desc": "\u4ECE\u9605\u8BFB\u5207\u56DE\u7F16\u8F91\u65F6\uFF0C\u5148\u4E0D\u8DF3\u5149\u6807\u4E5F\u4E0D\u5347\u8D77\u673A\u8EAB\uFF0C\u7B49\u4F60\u70B9\u51FB\u843D\u4F4D\u540E\u518D\u54CD\u5E94\u3002",
-        "setting.paperBackdrop.name": "\u9876\u90E8\u7559\u767D\u80CC\u666F",
-        "setting.paperBackdrop.desc": "\u7269\u7406\u51FA\u7EB8\u65F6\u7EB8\u5F20\u9876\u8FB9\u4E0A\u65B9\u9732\u51FA\u7684\u573A\u666F\uFF0C\u7EB8\u5F20\u94FA\u6EE1\u540E\u81EA\u52A8\u4F11\u7720\u3002",
-        "setting.lighting.name": "\u7EB8\u9762\u706F\u5149",
-        "setting.lighting.desc": "\u5F00\u542F\u8DDF\u968F\u5149\u6807\u6216\u6307\u9488\u7684\u805A\u5149\u3001\u7EB8\u9762\u6E10\u6655\u548C\u6ED1\u8F68\u53CD\u5149\u3002",
-        "setting.lightSource.name": "\u706F\u5149\u6A21\u5F0F",
-        "setting.lightSource.desc": "\u7F16\u8F91\u4E0E\u9605\u8BFB\u89C6\u56FE\u5171\u7528\uFF08\u9605\u8BFB\u4E0B\u6587\u5B57\u805A\u7126\u81EA\u52A8\u8DDF\u968F\u9F20\u6807\uFF09\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
-        "setting.deskLampFinish.name": "\u53F0\u706F\u6D82\u88C5",
-        "setting.deskLampFinish.desc": "\u81EA\u52A8\u6A21\u5F0F\u4E0B\u8DDF\u968F\u673A\u578B\u914D\u8272\uFF08\u590D\u53E4\u673A\u68B0\u2192\u54D1\u5149\u9ED1\u3001\u535A\u6717\u2192\u535A\u6717\u767D\u3001Hermes\u2192\u6D77\u6CAB\u7EFF\uFF09\uFF1B\u624B\u52A8\u9009\u5B9A\u540E\u4FDD\u6301\u4E0D\u53D8\u3002",
-        "setting.lightIntensity.name": "\u706F\u5149\u4EAE\u5EA6",
-        "setting.lightIntensity.desc": "\u7EDF\u4E00\u8C03\u8282\u6240\u6709\u706F\u5149\u6A21\u5F0F\u7684\u4EAE\u5EA6\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
-        "setting.lightQuality.name": "\u706F\u5149\u753B\u8D28",
-        "setting.lightQuality.desc": "\u62A4\u773C\u9AD8\u6E05\u53BB\u6389\u524D\u666F\u5149\u96FE\uFF0C\u6587\u5B57\u548C\u56FE\u7247\u66F4\u9510\u5229\uFF1B\u539F\u7248\u4FDD\u7559\u67D4\u548C\u5149\u6655\u3002",
-        "setting.braunLightSet.name": "\u914D\u5957\u706F\u6548\u7EC4",
-        "setting.braunLightSet.desc": "\u9009\u62E9\u706F\u5149\u914D\u8272\u7EC4\uFF1B\u81EA\u52A8\u6A21\u5F0F\u6309\u5F53\u524D\u673A\u578B\u5339\u914D\u3002",
-        "setting.room.name": "\u706F\u5149\u4E3B\u9898",
-        "setting.room.desc": "\u63A7\u5236\u7EB8\u9762\u5149\u8272\u548C\u6ED1\u8F68\u8272\u8C03\uFF0C\u4E0E\u706F\u6CE1\u5F39\u7A97\u540C\u6B65\u3002",
-        "setting.dust.name": "\u6D6E\u5C18\u7C92\u5B50",
-        "setting.dust.desc": "\u5728\u5149\u675F\u91CC\u52A0\u5165\u5FAE\u5F31\u6F02\u6D6E\u7684\u5C18\u57C3\u3002",
-        "setting.sound.name": "\u673A\u68B0\u6253\u5B57\u97F3\u6548",
-        "setting.sound.desc": "\u672C\u5730\u5408\u6210\u6572\u952E\u3001\u56DE\u8F66\u3001\u8FB9\u94C3\u548C\u5F00\u5173\u706F\u58F0\u97F3\u3002",
-        "setting.voice.name": "\u6253\u5B57\u673A\u97F3\u8272",
-        "setting.voice.desc": "\u5728\u673A\u68B0\u3001\u535A\u6717\u3001Hermes \u548C\u83AB\u5C14\u65AF\u7535\u62A5\u4E4B\u95F4\u5207\u6362\u97F3\u8272\u3002",
-        "setting.volume.name": "\u97F3\u91CF",
-        "setting.volume.desc": "\u8C03\u8282\u6253\u5B57\u673A\u97F3\u6548\u7684\u4E3B\u97F3\u91CF\u3002",
-        "setting.marginBell.name": "\u884C\u672B\u632F\u94C3",
-        "setting.marginBell.desc": "\u63A5\u8FD1\u884C\u672B\u6216\u81EA\u52A8\u6362\u884C\u65F6\u54CD\u4E00\u58F0\u8FB9\u94C3\uFF0C\u4E0D\u5F71\u54CD\u5176\u4ED6\u97F3\u6548\u3002",
-        "setting.pageTurnSound.name": "\u6362\u9875\u7EB8\u5F20\u58F0",
-        "setting.pageTurnSound.desc": "\u5207\u9875\u52A8\u753B\u65F6\u4F34\u968F\u4E00\u58F0\u8F7B\u67D4\u7FFB\u7EB8\u58F0\uFF08\u9700\u5F00\u542F\u6253\u5B57\u97F3\u6548\uFF09\u3002",
-        "setting.telegraphWpm.name": "\u7535\u62A5\u7801\u901F\uFF08WPM\uFF09",
-        "setting.telegraphWpm.desc": "\u4EC5\u5728\u9009\u62E9\u300C\u7535\u62A5\u673A\u300D\u97F3\u8272\u65F6\u751F\u6548\uFF0812\u201340 WPM\uFF09\u3002",
-        "setting.telegraphInterrupt.name": "\u8FDE\u7EED\u8F93\u5165\u6253\u65AD\u7535\u62A5\u97F3",
-        "setting.telegraphInterrupt.desc": "\u5F00\u542F\u540E\u65B0\u6309\u952E\u7ACB\u5373\u5207\u5230\u5F53\u524D\u7801\u58F0\uFF1B\u5173\u95ED\u5219\u6309\u987A\u5E8F\u64AD\u5B8C\u3002",
-        "setting.typingFeel.name": "\u6253\u5B57\u624B\u611F",
-        "setting.typingFeel.desc": "\u5149\u6807\u4E0E\u6EDA\u52A8\u7684\u8DDF\u624B\u7A0B\u5EA6\uFF1A\u539F\u751F\u96F6\u5EF6\u8FDF\uFF0C\u963B\u5C3C\u5E26\u673A\u68B0\u60EF\u6027\uFF0C\u4E1D\u6ED1\u66F4\u987A\u624B\u3002",
-        "setting.headMotionIntensity.name": "\u6253\u5B57\u9488\u6643\u52A8\u5E45\u5EA6",
-        "setting.headMotionIntensity.desc": "\u8C03\u8282\u6572\u952E\u65F6\u7684\u5B57\u67B6\u56DE\u5F39\u4E0E\u6643\u52A8\uFF0C0 \u4E3A\u5B8C\u5168\u9759\u6B62\u3002",
-        "setting.braunLedBreath.name": "\u6307\u793A\u706F\u547C\u5438\u901F\u5EA6",
-        "setting.braunLedBreath.desc": "\u8C03\u8282\u535A\u6717\u673A\u8EAB\u6307\u793A\u706F\u7684\u547C\u5438\u5FEB\u6162\uFF0C0 \u4E3A\u5E38\u4EAE\u3002",
-        "setting.pageTurnAnimation.name": "\u6362\u9875\u52A8\u753B",
-        "setting.pageTurnAnimation.desc": "\u5207\u6362\u7B14\u8BB0\u65F6\u7684\u6A2A\u5411\u53E0\u9875\u8FC7\u6E21\uFF1B\u5F00\u542F\u300C\u51CF\u5C11\u52A8\u753B\u300D\u65F6\u81EA\u52A8\u5173\u95ED\u3002",
-        "setting.reducedMotion.name": "\u51CF\u5C11\u52A8\u753B",
-        "setting.reducedMotion.desc": "\u5173\u95ED\u6ED1\u5757\u8109\u51B2\u3001\u6D6E\u5C18\u548C\u6362\u9875\u52A8\u753B\uFF0C\u4FDD\u7559\u9759\u6001\u6ED1\u8F68\u4E0E\u58F0\u97F3\u3002",
-        "setting.renderBackground.name": "\u6E32\u67D3\u80CC\u666F",
-        "setting.renderBackground.desc": "\u5B9E\u9A8C\u529F\u80FD\uFF08\u6682\u672A\u5F00\u653E\uFF09\uFF1A\u4FA7\u680F\u6536\u8D77\u540E\u9732\u51FA\u7684\u5267\u9662\u5E55\u5E03\u4E0E\u684C\u9762\u3002",
-        "setting.theaterCurtain.name": "\u5267\u9662\u5E55\u5E03\u914D\u8272",
-        "setting.theaterCurtain.desc": "\u9700\u5148\u5F00\u653E\u300C\u6E32\u67D3\u80CC\u666F\u300D\uFF0C\u5F53\u524D\u4E0D\u53EF\u8C03\u6574\u3002",
-        "setting.reset.name": "\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
-        "setting.reset.desc": "\u5C06\u7EB8\u5F20\u3001\u706F\u5149\u3001\u97F3\u6548\u4E0E\u6392\u7248\u8BBE\u7F6E\u6062\u590D\u4E3A\u521D\u59CB\u503C\u3002",
-        "setting.reset.btn": "\u4E00\u952E\u8FD8\u539F",
-        "commands.footnote": "\u53EF\u5728 Obsidian \u2192 \u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u4E2D\u4E3A\u8FD9\u4E9B\u547D\u4EE4\u7ED1\u5B9A\u6309\u952E\u3002",
-        "opt.paper.onionskin": "\u8471\u76AE\u7EB8",
-        "opt.paper.cotton": "\u68C9\u7EB8",
-        "opt.paper.laid": "\u6761\u7EB9\u7EB8",
-        "opt.paper.linen": "\u4E9A\u9EBB\u7EB8",
-        "opt.paper.parchment": "\u7F8A\u76AE\u7EB8",
-        "opt.paper.night": "\u591C\u95F4\u7EB8",
-        "opt.ink.default": "\u7ECF\u5178\u78B3\u58A8",
-        "opt.ink.victorian-red": "\u7EF4\u591A\u5229\u4E9A\u7EA2\u58A8\u6C34",
-        "opt.ink.klein-blue": "\u514B\u83B1\u56E0\u84DD\u58A8\u6C34",
-        "opt.filter.clean": "\u7EAF\u51C0\u6EE4\u955C",
-        "opt.filter.hokkaido-blue-hour": "\u5317\u6D77\u9053\u84DD\u8C03",
-        "opt.machine.classic": "\u590D\u53E4\u673A\u68B0",
-        "opt.machine.braun": "\u535A\u6717\u7535\u5668",
-        "opt.machine.hermes": "Hermes",
-        "opt.printhead.precision-needle": "\u7CBE\u5BC6\u649E\u9488",
-        "opt.printhead.standard-block": "\u6807\u51C6\u4EEA\u5668",
-        "opt.lightSet.auto": "\u8DDF\u968F\u673A\u578B",
-        "opt.lightSet.braun": "\u535A\u6717\u706F\u7EC4",
-        "opt.lightSet.classic": "\u7ECF\u5178\u706F\u7EC4",
-        "opt.room.paper-and-ink": "\u7EB8\u4E0E\u58A8\u6C34",
-        "opt.room.midnight-study": "\u5348\u591C\u4E66\u623F",
-        "opt.room.moonlit-poetry": "\u6708\u4E0B\u8BD7\u7B3A",
-        "opt.room.braun-cobalt": "\u94B4\u84DD\u5149\u6655",
-        "opt.room.braun-mercury": "\u6C34\u94F6\u7535\u6C14",
-        "opt.room.braun-amber-orange": "\u7425\u73C0\u6A58\u9EC4",
-        "opt.backdrop.aquarium": "\u591C\u665A\u7684\u6F5C\u6C34\u8247",
-        "opt.backdrop.cyberpunk": "\u8D5B\u535A\u670B\u514B",
-        "opt.backdrop.elden-ring": "\u827E\u5C14\u767B\u6CD5\u73AF",
-        "opt.backdrop.starry-night": "\u68B5\u9AD8\u661F\u7A7A",
-        "opt.backdrop.pentiment": "\u9690\u8FF9\u6E10\u73B0",
-        "opt.backdrop.coastal-town": "\u6EE8\u6D77\u5C0F\u57CE",
-        "opt.backdrop.none": "\u5173\u95ED\uFF08\u7EAF\u8272\u7559\u767D\uFF09",
-        "opt.curtain.burgundy": "\u52C3\u826E\u7B2C\u9152\u7EA2\u4E1D\u7ED2",
-        "opt.curtain.emerald": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
-        "opt.curtain.peacock": "\u5B54\u96C0\u58A8\u7EFF\u4E1D\u7ED2",
-        "opt.lightSource.carriage": "\u6587\u5B57\u805A\u7126",
-        "opt.lightSource.desk-lamp": "\u590D\u53E4\u53F0\u706F",
-        "opt.lightSource.moonlight": "\u7A97\u683C\u65E5\u5F71",
-        "opt.lightQuality.eyecare-hd": "\u62A4\u773C\u9AD8\u6E05\uFF08\u63A8\u8350\uFF09",
-        "opt.lightQuality.classic": "\u539F\u7248\u6C1B\u56F4",
-        "opt.deskLampFinish.auto": "\u8DDF\u968F\u673A\u578B\uFF08\u9ED8\u8BA4\uFF09",
-        "opt.deskLampFinish.matte-black": "\u54D1\u5149\u9ED1\u6F06",
-        "opt.deskLampFinish.braun-white": "\u535A\u6717\u767D",
-        "opt.deskLampFinish.hermes-seafoam": "\u6D77\u6CAB\u7EFF\u70E4\u6F06",
-        "opt.deskLampFinish.brass": "\u590D\u53E4\u9EC4\u94DC",
-        "opt.voice.standard": "\u6807\u51C6\u673A\u68B0",
-        "opt.voice.braun": "\u535A\u6717\u673A\u5668",
-        "opt.voice.hermes": "Hermes",
-        "opt.voice.telegraph": "\u7535\u62A5\u673A",
-        "opt.typingFeel.native": "\u539F\u751F\uFF08\u96F6\u5EF6\u8FDF\uFF09",
-        "opt.typingFeel.damped": "\u963B\u5C3C\uFF08\u673A\u68B0\u60EF\u6027\uFF09",
-        "opt.typingFeel.silky": "\u4E1D\u6ED1\uFF08\u987A\u624B\uFF09",
-        "ribbon.toggle": "\u5207\u6362 Typewriter Prelude",
-        "status.on": "\u2726 \u6253\u5B57\u673A\uFF1A\u5F00\u542F",
-        "status.kindle": "\u2726 \u58A8\u6C34\u5C4F\uFF1A\u5F00\u542F",
-        "status.native": "\u2726 \u6253\u5B57\u673A\uFF08\u539F\u751F\uFF09",
-        "status.off": "\u6253\u5B57\u673A\uFF1A\u5173\u95ED",
-        "cmd.toggleMode": "\u5207\u6362\u6253\u5B57\u673A\u5199\u4F5C\u6A21\u5F0F",
-        "cmd.togglePureEditMode": "\u5207\u6362\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F",
-        "cmd.toggleLamp": "\u5207\u6362\u52A8\u6001\u706F\u5149",
-        "cmd.toggleSound": "\u5207\u6362\u6253\u5B57\u97F3\u6548",
-        "cmd.toggleBackground": "\u5207\u6362\u6E32\u67D3\u80CC\u666F\uFF08\u6682\u672A\u5F00\u653E\uFF09",
-        "cmd.recenterCursor": "\u5C06\u5149\u6807\u79FB\u56DE\u6253\u5B57\u7EBF",
-        "cmd.repairInk": "\u4FEE\u590D\u5F53\u524D\u7B14\u8BB0\u7684\u58A8\u6C34\u989C\u8272",
-        "cmd.cycleInk": "\u5207\u6362\u58A8\u6C34\u989C\u8272",
-        "cmd.cycleTypingFeel": "\u5207\u6362\u6253\u5B57\u624B\u611F\uFF08\u539F\u751F / \u963B\u5C3C / \u4E1D\u6ED1\uFF09",
-        "action.switchMachine": "\u5207\u6362\u6253\u5B57\u673A\u6837\u5F0F",
-        "action.switchToClassic": "\u5207\u6362\u4E3A\u590D\u53E4\u673A\u68B0\u6253\u5B57\u673A",
-        "action.switchToBraun": "\u5207\u6362\u4E3A\u535A\u6717\u7535\u5668\u6253\u5B57\u673A",
-        "action.switchToHermes": "\u5207\u6362\u4E3A Hermes \u6253\u5B57\u673A",
-        "action.turnOnLamp": "\u5F00\u542F\u706F\u5149",
-        "lamp.brightness": "\u706F\u5149\u4EAE\u5EA6",
-        "lamp.kindleTitle": "\u58A8\u6C34\u5C4F\u524D\u5149",
-        "lamp.kindleLight": "\u6D45\u8272",
-        "lamp.kindleDark": "\u6DF1\u8272",
-        "lamp.kindleToggleTheme": "\u5207\u6362\u6D45\u8272 / \u6DF1\u8272\u58A8\u6C34\u5C4F\uFF08\u5404\u81EA\u8BB0\u4F4F\u4EAE\u5EA6\uFF09",
-        "lamp.kindleBrightness": "\u524D\u5149\u4EAE\u5EA6",
-        "lamp.kindleWarmth": "\u6696\u5149\u8272\u6E29",
-        "lamp.qualityEyecare": "\u5F53\u524D\uFF1A\u62A4\u773C\u9AD8\u6E05\uFF08\u70B9\u51FB\u5207\u56DE\u539F\u7248\uFF09",
-        "lamp.qualityClassic": "\u5F53\u524D\uFF1A\u539F\u7248\u6C1B\u56F4\uFF08\u70B9\u51FB\u5207\u81F3\u62A4\u773C\u9AD8\u6E05\uFF09",
-        "lamp.qualityBadgeHd": "\u9AD8\u6E05",
-        "lamp.qualityBadgeClassic": "\u539F\u7248",
-        "lamp.deskLampHidden": "\u590D\u53E4\u53F0\u706F\uFF08\u673A\u8EAB\u5DF2\u9690\u85CF\uFF0C\u70B9\u51FB\u6062\u590D\uFF09",
-        "lamp.deskLampVisible": "\u590D\u53E4\u53F0\u706F\uFF08\u70B9\u51FB\u9690\u85CF\u673A\u8EAB\uFF0C\u4FDD\u7559\u706F\u5149\uFF09",
-        "lamp.switchToDeskLamp": "\u5207\u81F3\u590D\u53E4\u53F0\u706F",
-        "lamp.carriageDisabledInPureEdit": "\u6587\u5B57\u805A\u7126\uFF08\u7EAF\u51C0\u7F16\u8F91\u4E0B\u4E0D\u53EF\u7528\uFF09",
-        "lamp.finishLabel": "\u53F0\u706F\u6D82\u88C5\uFF1A{name}",
-        "notice.reset": "\u5DF2\u8FD8\u539F\u9ED8\u8BA4\u914D\u7F6E",
-        "notice.modeOn": "Typewriter Prelude \u5DF2\u5F00\u542F",
-        "notice.modeOff": "Typewriter Prelude \u5DF2\u5173\u95ED",
-        "notice.pureEditOn": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F\u5DF2\u5F00\u542F",
-        "notice.pureEditOff": "\u7EAF\u51C0\u7F16\u8F91\u6A21\u5F0F\u5DF2\u5173\u95ED",
-        "notice.machineSwitched": "\u5DF2\u5207\u6362\u6253\u5B57\u673A\uFF1A{name}",
-        "notice.soundOn": "\u6253\u5B57\u97F3\u6548\u5DF2\u5F00\u542F",
-        "notice.soundOff": "\u6253\u5B57\u97F3\u6548\u5DF2\u5173\u95ED",
-        "notice.betaBackgroundLocked": "\u6E32\u67D3\u80CC\u666F\u6682\u672A\u5F00\u653E",
-        "notice.inkNeedFile": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5148\u6253\u5F00\u4E00\u7BC7\u7B14\u8BB0",
-        "notice.inkNeedEdit": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u8BF7\u5728\u7F16\u8F91\u89C6\u56FE\u4E0B\u4F7F\u7528",
-        "notice.inkRepaired": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u5DF2\u6062\u590D {count} \u6BB5",
-        "notice.inkNoRecord": "\u58A8\u6C34\u4FEE\u590D\uFF1A\u6CA1\u6709\u53EF\u6062\u590D\u7684\u8BB0\u5F55",
-        "notice.inkFailed": "\u58A8\u6C34\u4FEE\u590D\u5931\u8D25\uFF0C\u8BF7\u67E5\u770B\u63A7\u5236\u53F0",
-        "notice.lightSwitchOn": "\u706F\u5149\uFF1A{name}\uFF08\u5DF2\u5F00\u542F\uFF09",
-        "notice.lightSwitch": "\u706F\u5149\uFF1A{name}",
-        "notice.lightOff": "\u706F\u5149\u5DF2\u5173\u95ED",
-        "notice.lightTheme": "\u706F\u5149\u4E3B\u9898\uFF1A{name}",
-        "notice.typingFeel": "\u6253\u5B57\u624B\u611F\uFF1A{name}"
-      },
-      "en": {
-        "brand.tagline": '"Writing by lamplight, while light breathes on paper."',
-        "badge.beta": "Beta",
-        "section.paper": "Paper, Ink & Filter",
-        "section.paperHint": "Paper, ink, and filters",
-        "section.machine": "Typewriter & Layout",
-        "section.machineHint": "Model, cursor, and paper feed",
-        "section.lighting": "Lighting & Ambience",
-        "section.lightingHint": "Light mode, brightness, themes, and dust",
-        "section.audio": "Audio & Telegraph",
-        "section.audioHint": "Voice, volume, margin bell, and WPM",
-        "section.motion": "Motion & Feel",
-        "section.motionHint": "Feel, sway, LED, and transitions",
-        "section.beta": "Experimental",
-        "section.betaHint": "Theater curtains & desk (locked)",
-        "section.commands": "Commands & Hotkeys",
-        "section.commandsHint": "Commands available for hotkeys",
-        "setting.enabled.name": "Enable Typewriter Environment",
-        "setting.enabled.desc": "Enable paper surface, bottom typewriter, and dynamic lighting.",
-        "setting.displayMode.name": "Display Mode",
-        "setting.displayMode.desc": "Choose how the page looks: Native, Paper, or E-Ink. Keeps the typewriter, audio, and ink intact.",
-        "opt.displayMode.native": "Native",
-        "opt.displayMode.paper": "Paper",
-        "opt.displayMode.kindle": "E-Ink",
-        "setting.lampOffPaperStyle.name": "Lamp-Off Paper Finish",
-        "setting.lampOffPaperStyle.desc": "Unlit paper look: Enhanced adds an even warm tone; Original keeps the raw sheet.",
-        "opt.lampOffPaperStyle.enhanced": "Enhanced (Warm Tone)",
-        "opt.lampOffPaperStyle.original": "Original",
-        "setting.kindleLighting.name": "E-Ink Frontlight",
-        "setting.kindleLighting.desc": "Toggle the even E-Ink frontlight; turn off for a natural unlit e-paper look.",
-        "setting.kindleDarkMode.name": "E-Ink Dark Mode",
-        "setting.kindleDarkMode.desc": "Switch between light and dark e-paper. Each remembers its own brightness.",
-        "setting.kindleBrightness.name": "Frontlight Brightness (0\u201324)",
-        "setting.kindleBrightness.desc": "Adjust frontlight brightness for the current E-Ink mode (synced with the lamp menu).",
-        "setting.kindleWarmth.name": "Frontlight Warmth (0\u201324)",
-        "setting.kindleWarmth.desc": "Shift frontlight tone from cool white (0) to warm amber (24).",
-        "setting.pureEditMode.name": "Pure Edit Mode",
-        "setting.pureEditMode.desc": "Editing view only: hide the typewriter, paper feed, auto-scroll, and carriage spotlight while keeping paper, lamps, ink, and sound.",
-        "setting.uiLanguage.name": "Interface Language",
-        "setting.uiLanguage.desc": "Language for settings, status bar, and notices.",
-        "setting.letterpressInk.name": "Letterpress Ink",
-        "setting.letterpressInk.desc": "Deepen ink on light papers with subtle ink absorption and impression (skips code and math).",
-        "setting.paper.name": "Paper Stock",
-        "setting.paper.desc": "Choose paper tone and texture\u2014grain, fibers, laid lines, or weave.",
-        "setting.ink.name": "Ink Color",
-        "setting.ink.desc": "Applies only to newly typed text and the caret. You can also switch it directly on the machine.",
-        "setting.filterStyle.name": "Paper Filter",
-        "setting.filterStyle.desc": "Clean keeps natural paper tones; Hokkaido Blue Hour adds a cool twilight tint to the sheet only.",
-        "setting.boldInkOverride.name": "Unify Colored Text to Ink",
-        "setting.boldInkOverride.desc": "Use the crimson or blue ink below for bold, italic, links, tags, highlights, and footnotes instead of theme accents (keeps code syntax and manual ink marks).",
-        "setting.boldInkColor.name": "Unified Accent Ink",
-        "setting.boldInkColor.desc": "Choose Victorian Crimson or International Klein Blue for unified accent text.",
-        "setting.filterStrength.name": "Lit-Mode Filter Strength",
-        "setting.filterStrength.desc": "Adjust filter depth when the lamp is on; does not affect lamp-off mode.",
-        "setting.lampOffPaperBrightness.name": "Lamp-Off Brightness",
-        "setting.lampOffPaperBrightness.desc": "Adjust unlit paper brightness independently (55%\u2013100%, default 100%).",
-        "setting.machineStyle.name": "Typewriter Style",
-        "setting.machineStyle.desc": "Switch the bottom 3D typewriter model and finish.",
-        "setting.renderMachine.name": "Render Typewriter & Rail",
-        "setting.renderMachine.desc": "Turn off to hide the 3D machine, free GPU memory, and extend paper to the bottom.",
-        "setting.printheadStyle.name": "Printhead Assembly",
-        "setting.printheadStyle.desc": "Swap the Braun 3D striking printhead style live.",
-        "setting.cursorPosition.name": "Fixed Cursor Height",
-        "setting.cursorPosition.desc": "Set the vertical typing line position while staying clear of the machine.",
-        "setting.physicalPaperFeed.name": "Physical Paper Feed",
-        "setting.physicalPaperFeed.desc": "Feed paper upward from the platen with synced top-edge and texture scrolling.",
-        "setting.deferEditWakeUntilClick.name": "Defer Wake on Reading-to-Edit",
-        "setting.deferEditWakeUntilClick.desc": "Hold cursor recentering and machine entrance until you click inside the editor.",
-        "setting.paperBackdrop.name": "Top Margin Backdrop",
-        "setting.paperBackdrop.desc": "Scene shown above the top sheet edge during paper feed; pauses automatically once covered.",
-        "setting.lighting.name": "Paper Lighting",
-        "setting.lighting.desc": "Enable spotlight tracking, paper vignette, and rail highlights.",
-        "setting.lightSource.name": "Light Mode",
-        "setting.lightSource.desc": "Shared across edit and reading views (follows pointer in reading mode), synced with the lamp menu.",
-        "setting.deskLampFinish.name": "Desk Lamp Finish",
-        "setting.deskLampFinish.desc": "Auto matches the active typewriter (Classic -> Matte Black, Braun -> Braun White, Hermes -> Seafoam); manual picks persist across switches.",
-        "setting.lightIntensity.name": "Light Intensity",
-        "setting.lightIntensity.desc": "Global brightness for all light modes, synced with the lamp menu.",
-        "setting.lightQuality.name": "Lighting Clarity",
-        "setting.lightQuality.desc": "Eye-Care HD removes foreground haze for crisp text and images; Classic keeps the soft glow.",
-        "setting.braunLightSet.name": "Lighting Preset Group",
-        "setting.braunLightSet.desc": "Choose the lighting color set; Auto follows the active typewriter.",
-        "setting.room.name": "Lighting Theme",
-        "setting.room.desc": "Sets light tint and rail tone, synced with the lamp menu.",
-        "setting.dust.name": "Dust Motes",
-        "setting.dust.desc": "Add subtle drifting dust motes in the light beam.",
-        "setting.sound.name": "Typewriter Sound",
-        "setting.sound.desc": "Locally synthesized keystrokes, carriage return, margin bell, and switch clicks.",
-        "setting.voice.name": "Sound Voice",
-        "setting.voice.desc": "Choose Mechanical, Braun, Hermes, or Morse Telegraph sound.",
-        "setting.volume.name": "Volume",
-        "setting.volume.desc": "Master volume for typewriter audio.",
-        "setting.marginBell.name": "Margin Bell",
-        "setting.marginBell.desc": "Ring near the line end or on soft wrap without affecting other sounds.",
-        "setting.pageTurnSound.name": "Page-Turn Sound",
-        "setting.pageTurnSound.desc": "Play a soft paper rustle on page transitions (requires Typewriter Sound).",
-        "setting.telegraphWpm.name": "Telegraph Speed (WPM)",
-        "setting.telegraphWpm.desc": "Applies only to the Telegraph voice (12\u201340 WPM).",
-        "setting.telegraphInterrupt.name": "Interrupt Telegraph on Keypress",
-        "setting.telegraphInterrupt.desc": "Cut off unfinished Morse code on the next keypress; off queues characters in order.",
-        "setting.typingFeel.name": "Typing Feel",
-        "setting.typingFeel.desc": "Cursor and scroll response: Native (zero lag), Damped (mechanical inertia), or Silky (smooth glide).",
-        "setting.headMotionIntensity.name": "Printhead Sway",
-        "setting.headMotionIntensity.desc": "Adjust carriage recoil and sway on keypress (0 = still).",
-        "setting.braunLedBreath.name": "LED Breathing Rate",
-        "setting.braunLedBreath.desc": "Pulse speed for the Braun indicator LED (0 = steady on).",
-        "setting.pageTurnAnimation.name": "Page-Turn Animation",
-        "setting.pageTurnAnimation.desc": "Horizontal stacked-sheet transition when switching notes; off when Reduce Motion is enabled.",
-        "setting.reducedMotion.name": "Reduce Motion",
-        "setting.reducedMotion.desc": "Disable pulse, dust, and page-turn animations while keeping the rail and audio.",
-        "setting.renderBackground.name": "Render Backgrounds",
-        "setting.renderBackground.desc": "Experimental (locked off): theater curtains and desk shown beside the page.",
-        "setting.theaterCurtain.name": "Theater Curtain Palette",
-        "setting.theaterCurtain.desc": "Requires Render Backgrounds; currently locked.",
-        "setting.reset.name": "Reset to Defaults",
-        "setting.reset.desc": "Restore paper, lighting, audio, and layout settings to defaults.",
-        "setting.reset.btn": "Reset All",
-        "commands.footnote": "Bind hotkeys to these commands in Obsidian -> Settings -> Hotkeys.",
-        "opt.paper.onionskin": "Onionskin",
-        "opt.paper.cotton": "Cotton",
-        "opt.paper.laid": "Laid",
-        "opt.paper.linen": "Linen",
-        "opt.paper.parchment": "Parchment",
-        "opt.paper.night": "Night",
-        "opt.ink.default": "Classic Carbon",
-        "opt.ink.victorian-red": "Victorian Crimson",
-        "opt.ink.klein-blue": "International Klein Blue",
-        "opt.filter.clean": "Clean",
-        "opt.filter.hokkaido-blue-hour": "Hokkaido Blue Hour",
-        "opt.machine.classic": "Classic Mechanical",
-        "opt.machine.braun": "Braun Industrial",
-        "opt.machine.hermes": "Hermes",
-        "opt.printhead.precision-needle": "Precision Needle",
-        "opt.printhead.standard-block": "Standard Block",
-        "opt.lightSet.auto": "Auto (Match Machine)",
-        "opt.lightSet.braun": "Braun Light Set",
-        "opt.lightSet.classic": "Classic Light Set",
-        "opt.room.paper-and-ink": "Paper & Ink",
-        "opt.room.midnight-study": "Midnight Study",
-        "opt.room.moonlit-poetry": "Moonlit Poetry",
-        "opt.room.braun-cobalt": "Cobalt Glow",
-        "opt.room.braun-mercury": "Mercury Electric",
-        "opt.room.braun-amber-orange": "Amber Orange",
-        "opt.backdrop.aquarium": "Submarine at Night",
-        "opt.backdrop.cyberpunk": "Cyberpunk",
-        "opt.backdrop.elden-ring": "Elden Ring",
-        "opt.backdrop.starry-night": "Starry Night",
-        "opt.backdrop.pentiment": "Pentiment",
-        "opt.backdrop.coastal-town": "Coastal Town",
-        "opt.backdrop.none": "Off (Solid Margin)",
-        "opt.curtain.burgundy": "Victorian Burgundy Velvet",
-        "opt.curtain.emerald": "Peacock Emerald Velvet",
-        "opt.curtain.peacock": "Peacock Emerald Velvet",
-        "opt.lightSource.carriage": "Carriage Focus",
-        "opt.lightSource.desk-lamp": "Desk Lamp",
-        "opt.lightSource.moonlight": "Moonlight / Window",
-        "opt.lightQuality.eyecare-hd": "Eye-Care HD (Recommended)",
-        "opt.lightQuality.classic": "Classic",
-        "opt.deskLampFinish.auto": "Auto (Match Machine)",
-        "opt.deskLampFinish.matte-black": "Matte Black",
-        "opt.deskLampFinish.braun-white": "Braun White",
-        "opt.deskLampFinish.hermes-seafoam": "Hermes Seafoam",
-        "opt.deskLampFinish.brass": "Vintage Brass",
-        "opt.voice.standard": "Standard",
-        "opt.voice.braun": "Braun",
-        "opt.voice.hermes": "Hermes",
-        "opt.voice.telegraph": "Telegraph",
-        "opt.typingFeel.native": "Native (No Damping)",
-        "opt.typingFeel.damped": "Damped (Mechanical)",
-        "opt.typingFeel.silky": "Silky (Smooth)",
-        "ribbon.toggle": "Toggle Typewriter Prelude",
-        "status.on": "\u2726 Typewriter: On",
-        "status.kindle": "\u2726 E-Ink: On",
-        "status.native": "\u2726 Typewriter (Native)",
-        "status.off": "Typewriter: Off",
-        "cmd.toggleMode": "Toggle Typewriter Mode",
-        "cmd.togglePureEditMode": "Toggle Pure Edit Mode",
-        "cmd.toggleLamp": "Toggle Dynamic Lighting",
-        "cmd.toggleSound": "Toggle Typewriter Sound",
-        "cmd.toggleBackground": "Toggle Rendered Backgrounds (Locked)",
-        "cmd.recenterCursor": "Recenter Cursor to Typing Line",
-        "cmd.repairInk": "Repair Ink Marks in Current Note",
-        "cmd.cycleInk": "Cycle Ink Color",
-        "cmd.cycleTypingFeel": "Cycle Typing Feel (Native / Damped / Silky)",
-        "action.switchMachine": "Switch Typewriter Style",
-        "action.switchToClassic": "Switch to Classic Mechanical",
-        "action.switchToBraun": "Switch to Braun Industrial",
-        "action.switchToHermes": "Switch to Hermes",
-        "action.turnOnLamp": "Turn On Lighting",
-        "lamp.brightness": "Light Intensity",
-        "lamp.kindleTitle": "E-Ink Frontlight",
-        "lamp.kindleLight": "Light",
-        "lamp.kindleDark": "Dark",
-        "lamp.kindleToggleTheme": "Toggle Light / Dark E-Ink (separate brightness memory)",
-        "lamp.kindleBrightness": "Brightness",
-        "lamp.kindleWarmth": "Warmth",
-        "lamp.qualityEyecare": "Eye-Care HD (click for Classic)",
-        "lamp.qualityClassic": "Classic (click for Eye-Care HD)",
-        "lamp.qualityBadgeHd": "HD",
-        "lamp.qualityBadgeClassic": "STD",
-        "lamp.deskLampHidden": "Desk Lamp (3D lamp hidden, click to show)",
-        "lamp.deskLampVisible": "Desk Lamp (click to hide 3D lamp, keep light)",
-        "lamp.switchToDeskLamp": "Switch to Desk Lamp",
-        "lamp.carriageDisabledInPureEdit": "Carriage Focus (disabled in Pure Edit)",
-        "lamp.finishLabel": "Lamp Finish: {name}",
-        "notice.reset": "Settings restored to defaults",
-        "notice.modeOn": "Typewriter Prelude enabled",
-        "notice.modeOff": "Typewriter Prelude disabled",
-        "notice.pureEditOn": "Pure Edit Mode enabled",
-        "notice.pureEditOff": "Pure Edit Mode disabled",
-        "notice.machineSwitched": "Switched typewriter: {name}",
-        "notice.soundOn": "Typewriter sound enabled",
-        "notice.soundOff": "Typewriter sound disabled",
-        "notice.betaBackgroundLocked": "Render Backgrounds is currently locked.",
-        "notice.inkNeedFile": "Ink Repair: open a note first",
-        "notice.inkNeedEdit": "Ink Repair: use in editing view",
-        "notice.inkRepaired": "Ink Repair: restored {count} span(s)",
-        "notice.inkNoRecord": "Ink Repair: no recoverable records",
-        "notice.inkFailed": "Ink Repair failed; check the console",
-        "notice.lightSwitchOn": "Lighting: {name} (On)",
-        "notice.lightSwitch": "Lighting: {name}",
-        "notice.lightOff": "Lighting off",
-        "notice.lightTheme": "Lighting theme: {name}",
-        "notice.typingFeel": "Typing feel: {name}"
-      }
-    };
-    function normalizeLang2(lang) {
-      return lang === "en" ? "en" : "zh";
-    }
-    function hasKey(lang, key) {
-      const l = normalizeLang2(lang);
-      return !!(DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key) || Object.prototype.hasOwnProperty.call(DICT.zh, key));
-    }
-    function t(lang, key, params = null, fallback = null) {
-      const l = normalizeLang2(lang);
-      let text;
-      if (DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key)) {
-        text = DICT[l][key];
-      } else if (Object.prototype.hasOwnProperty.call(DICT.zh, key)) {
-        text = DICT.zh[key];
-      } else {
-        text = fallback !== null ? fallback : key;
-      }
-      if (params && typeof text === "string") {
-        for (const [k, v] of Object.entries(params)) {
-          text = text.split("{" + k + "}").join(String(v));
-        }
-      }
-      return text;
-    }
-    module2.exports = { DICT, normalizeLang: normalizeLang2, hasKey, t };
   }
 });
 
@@ -10928,7 +10931,7 @@ var require_settings_tab = __commonJS({
     var { PAPERS: PAPERS2, ROOMS: ROOMS2 } = require_presets();
     var { CURTAIN_PALETTES } = require_theater_wings();
     var { INK_PRESETS } = require_ink_engine();
-    var { normalizeLang: normalizeLang2 } = require_i18n();
+    var { LANGUAGES, normalizeLang: normalizeLang2 } = require_i18n();
     var clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     function createChevronSvg() {
       const svgNs = "http://www.w3.org/2000/svg";
@@ -10986,6 +10989,35 @@ var require_settings_tab = __commonJS({
           text: this.plugin.t("badge.beta")
         });
       }
+      async setUiLanguage(lang) {
+        const p = this.plugin;
+        p.settings.uiLanguage = normalizeLang2(lang);
+        await p.saveData(p.settings);
+        p.onLanguageChanged();
+        this.display();
+      }
+      // 顶部语言按钮：始终同时显示中英文
+      renderLanguageSwitch(containerEl) {
+        const current = normalizeLang2(this.plugin.settings.uiLanguage);
+        const bar = containerEl.createDiv({ cls: "tn-lang-switch" });
+        bar.createDiv({
+          cls: "tn-lang-switch-label",
+          text: "\u754C\u9762\u8BED\u8A00 / Interface language"
+        });
+        const group = bar.createDiv({ cls: "tn-lang-switch-buttons" });
+        for (const { id, label } of LANGUAGES) {
+          const button = group.createEl("button", {
+            text: label,
+            cls: id === current ? "mod-cta" : "",
+            attr: { type: "button", "aria-pressed": String(id === current) }
+          });
+          button.addEventListener("click", async () => {
+            await this.setUiLanguage(id);
+            const active = containerEl.querySelector(".tn-lang-switch .mod-cta");
+            if (active) active.focus();
+          });
+        }
+      }
       display() {
         const c = this.containerEl;
         c.empty();
@@ -10994,6 +11026,7 @@ var require_settings_tab = __commonJS({
         const s = p.settings;
         const tr = (key, params, fallback) => p.t(key, params, fallback);
         const save = (channel = "all") => p.applyConfig(null, channel);
+        this.renderLanguageSwitch(c);
         const headerCard = c.createDiv({ cls: "tn-title-card" });
         headerCard.createEl("h2", {
           cls: "tn-title-heading",
@@ -11038,14 +11071,12 @@ var require_settings_tab = __commonJS({
             await save();
           })
         );
-        new Setting(c).setName(tr("setting.uiLanguage.name")).setDesc(tr("setting.uiLanguage.desc")).addDropdown(
-          (d) => d.addOption("zh", "\u4E2D\u6587").addOption("en", "English").setValue(normalizeLang2(s.uiLanguage)).onChange(async (v) => {
-            s.uiLanguage = normalizeLang2(v);
-            await p.saveData(s);
-            p.onLanguageChanged();
-            this.display();
-          })
-        );
+        new Setting(c).setName(tr("setting.uiLanguage.name")).setDesc(tr("setting.uiLanguage.desc")).addDropdown((d) => {
+          for (const { id, option } of LANGUAGES) d.addOption(id, option);
+          d.setValue(normalizeLang2(s.uiLanguage)).onChange(
+            (v) => this.setUiLanguage(v)
+          );
+        });
         const paperSec = this.createCollapsibleSection(
           c,
           "paper",
@@ -45379,54 +45410,52 @@ var TypewriterNocturnePlugin = class extends Plugin {
     if (Object.prototype.hasOwnProperty.call(this.settings, "inkColor")) {
       delete this.settings.inkColor;
     }
-    this.addRibbonIcon(
+    this.ribbonIcon = this.addRibbonIcon(
       "type",
       this.t("ribbon.toggle"),
       () => this.toggleMode()
     );
-    this.addCommand({
+    this.localizedCommands = [];
+    const addLocalizedCommand = (key, command) => {
+      this.localizedCommands.push([
+        key,
+        this.addCommand({ ...command, name: this.t(key) })
+      ]);
+    };
+    addLocalizedCommand("cmd.toggleMode", {
       id: "toggle-typewriter-nocturne",
-      name: this.t("cmd.toggleMode"),
       callback: () => this.toggleMode()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.togglePureEditMode", {
       id: "toggle-nocturne-pure-edit",
-      name: this.t("cmd.togglePureEditMode"),
       callback: () => this.togglePureEditMode()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleLamp", {
       id: "toggle-nocturne-lamp",
-      name: this.t("cmd.toggleLamp"),
       callback: () => this.toggleLamp()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleSound", {
       id: "toggle-nocturne-sound",
-      name: this.t("cmd.toggleSound"),
       callback: () => this.toggleSound()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleBackground", {
       id: "toggle-nocturne-background",
-      name: this.t("cmd.toggleBackground"),
       callback: () => this.toggleBackground()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.recenterCursor", {
       id: "nocturne-recenter-cursor",
-      name: this.t("cmd.recenterCursor"),
       callback: () => this.scheduleCursorSync(true)
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.repairInk", {
       id: "nocturne-repair-ink",
-      name: this.t("cmd.repairInk"),
       callback: () => this.repairInkMarks()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.cycleInk", {
       id: "nocturne-cycle-ink",
-      name: this.t("cmd.cycleInk"),
       callback: () => this.cycleInk()
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.cycleTypingFeel", {
       id: "nocturne-cycle-typing-feel",
-      name: this.t("cmd.cycleTypingFeel"),
       callback: () => this.cycleTypingFeel()
     });
     this.settingTab = new TypewriterSettingTab(this.app, this);
@@ -45649,7 +45678,15 @@ var TypewriterNocturnePlugin = class extends Plugin {
     const cfg = ROOMS[roomId];
     return this.t("opt.room." + roomId, null, cfg && cfg.name || roomId);
   }
+  // 命令名称与侧栏提示只在加载时写入一次，切换语言后需要同步
+  refreshLocalizedLabels() {
+    for (const [key, command] of this.localizedCommands) {
+      command.name = this.manifest.name + ": " + this.t(key);
+    }
+    this.ribbonIcon.setAttr("aria-label", this.t("ribbon.toggle"));
+  }
   onLanguageChanged() {
+    this.refreshLocalizedLabels();
     this.updateStatus();
     this.destroyLampHoverToolbar();
     if (!this.settings.enabled) return;

@@ -45207,7 +45207,8 @@ var require_prelude_core = __commonJS({
 var {
   Plugin,
   MarkdownView,
-  Notice
+  Notice,
+  getLanguage
 } = require("obsidian");
 function applyTypewriterOutlineIcon(el) {
   if (!el) return;
@@ -45340,10 +45341,16 @@ function machineLayout(width, height, readingMode = false, stageBox = null, hide
     }
   };
 }
+function detectObsidianLanguage() {
+  const code = typeof getLanguage === "function" ? getLanguage() : window.localStorage.getItem("language");
+  return String(code || "").startsWith("zh") ? "zh" : "en";
+}
 var TypewriterNocturnePlugin = class extends Plugin {
   async onload() {
     const savedSettings = await this.loadData();
-    this.settings = normalizeSettings(savedSettings);
+    this.settings = normalizeSettings(
+      savedSettings || { uiLanguage: detectObsidianLanguage() }
+    );
     this.core = new PreludeCore(this, {
       createStage: (leaf, source, editor, isReading, surface) => new NocturneStage(this, leaf, source, editor, isReading, surface),
       machineLayout

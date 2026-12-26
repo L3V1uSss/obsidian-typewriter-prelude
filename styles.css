@@ -220,11 +220,11 @@
   background-color: var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room))));
 }
 .workspace-leaf-content.tn-viewport-native > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
-  display: none !important;
+  display: none;
 }
 
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"]:not(.tn-view-active) > .view-content,
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active:not(:has(.tn-nocturne-active)) > .view-content,
+body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active:not(.tn-has-stage) > .view-content,
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-reading-view:not(.tn-nocturne-active),
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-source-view:not(.tn-nocturne-active) {
   background-color: var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) !important;
@@ -245,7 +245,7 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 }
 
 /* 当共享 paperCanvas 已渲染时，尚未挂载 .tn-nocturne-active 的目标模式视图也锁定原纸色，杜绝首次切换双重叠乘黑光 */
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready:not(:has(.tn-nocturne-active)) > .view-content,
+body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready:not(.tn-has-stage) > .view-content,
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-reading-view:not(.tn-nocturne-active),
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-source-view:not(.tn-nocturne-active) {
   background-image: linear-gradient(
@@ -261,7 +261,6 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"]:not(.tn-view-active) > .view-content :is(.markdown-source-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view),
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active :is(.markdown-source-view, .markdown-reading-view):not(.tn-nocturne-active) :is(.cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view) {
   background: transparent !important;
-  background-color: transparent !important;
   color: var(--tn-ink, var(--tn-global-ink, #29231d)) !important;
 }
 
@@ -272,17 +271,17 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 
 /* tn-patch:theater-transition-v2 */
 .workspace-leaf-content.tn-view-active > .view-content {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 /* tn-patch:stage2-modularize-and-css-v1 */
 /* === Physical Paper Feed, Wings & Backdrop Layers === */
 /* tn-patch:pure-edit-mode-v1 */
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-reading-mode):not(.tn-pure-edit) > .cm-editor > .cm-scroller > .cm-sizer {
-  padding-bottom: var(--tn-paper-feed-pad-bottom, 0px) !important;
+  padding-bottom: var(--tn-paper-feed-pad-bottom, 0px);
 }
 .tn-nocturne-active.tn-physical-feed:not(.tn-mode-off):not(.tn-reading-mode) > .cm-editor > .cm-scroller > .cm-sizer {
-  padding-top: var(--tn-paper-feed-pad-top, 0px) !important;
+  padding-top: var(--tn-paper-feed-pad-top, 0px);
 }
 .tn-backdrop-layer {
   position: absolute;
@@ -309,23 +308,19 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --blockquote-color: var(--tn-ink, #2b231c);
 }
 .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote {
-  background: rgba(42, 34, 26, 0.09) !important;
-  background-color: rgba(42, 34, 26, 0.09) !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  border-left-color: rgba(42, 34, 26, 0.36) !important;
+  background: rgba(42, 34, 26, 0.09);
+  backdrop-filter: none;
+  box-shadow: none;
+  border-left-color: rgba(42, 34, 26, 0.36);
   color: var(--tn-ink, #2b231c) !important;
 }
 .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote p {
-  background: transparent !important;
+  background: transparent;
   color: var(--tn-ink, #2b231c) !important;
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-table-widget :is(.table-cell-wrapper, .cm-editor, .cm-scroller, .cm-sizer, .cm-content, .cm-line, .cm-activeLine) {
   background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 /* === Light Paper High-Contrast Blocks (Math, Code, Bases, Tables, Metadata) === */
@@ -365,8 +360,7 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-math,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-math,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .math-block,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) mjx-container,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) mjx-math {
+.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .MathJax {
   color: #261f19 !important;
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math,
@@ -384,7 +378,7 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-inline-code {
   color: #2c1e16 !important;
-  background-color: rgba(42, 34, 26, 0.085) !important;
+  background-color: rgba(42, 34, 26, 0.085);
   border-radius: 3px;
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-comment { color: #665c52 !important; }
@@ -419,8 +413,8 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-base,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-dataview,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container {
-  background-color: rgba(42, 34, 26, 0.045) !important;
-  border-color: rgba(42, 34, 26, 0.2) !important;
+  background-color: rgba(42, 34, 26, 0.045);
+  border-color: rgba(42, 34, 26, 0.2);
   border-radius: 6px;
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view input,
@@ -433,12 +427,12 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block td,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-cell {
-  border-color: rgba(42, 34, 26, 0.22) !important;
+  border-color: rgba(42, 34, 26, 0.22);
   color: var(--tn-ink, #2b231c) !important;
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header {
-  background-color: rgba(42, 34, 26, 0.09) !important;
+  background-color: rgba(42, 34, 26, 0.09);
   font-weight: 600;
 }
 /* === Kindle Paperwhite 2026 (Carta 1300) Light & Dark Chrome === */
@@ -464,9 +458,8 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --blockquote-border-color: rgba(20, 25, 23, 0.36);
 }
 .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-light"] .markdown-preview-view blockquote {
-  background: rgba(20, 25, 23, 0.07) !important;
-  background-color: rgba(20, 25, 23, 0.07) !important;
-  border-left-color: var(--blockquote-border-color, rgba(20, 25, 23, 0.36)) !important;
+  background: rgba(20, 25, 23, 0.07);
+  border-left-color: var(--blockquote-border-color, rgba(20, 25, 23, 0.36));
   color: var(--tn-ink, #14171a) !important;
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-paper="kindle-dark"] {
@@ -487,9 +480,8 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --background-modifier-hover: rgba(242, 244, 240, 0.08);
 }
 .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-dark"] .markdown-preview-view blockquote {
-  background: rgba(242, 244, 240, 0.065) !important;
-  background-color: rgba(242, 244, 240, 0.065) !important;
-  border-left-color: var(--blockquote-border-color, rgba(242, 244, 240, 0.34)) !important;
+  background: rgba(242, 244, 240, 0.065);
+  border-left-color: var(--blockquote-border-color, rgba(242, 244, 240, 0.34));
   color: var(--tn-ink, #f2f4f0) !important;
 }
 
@@ -597,11 +589,11 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .cm-highlight:not(.cm-formatting):not(.tn-ink-mark):not(.tn-ink-mark *),
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view mark:not(.tn-ink-mark):not(.tn-ink-mark *) {
-  background-color: var(--text-highlight-bg) !important;
+  background-color: var(--text-highlight-bg);
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:not(.tn-ink-mark):not(.tn-ink-mark *) {
-  background-color: var(--tag-background) !important;
-  border-color: var(--tag-border-color) !important;
+  background-color: var(--tag-background);
+  border-color: var(--tag-border-color);
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:hover:not(.tn-ink-mark):not(.tn-ink-mark *) {
   background-color: var(--tag-background-hover) !important;
@@ -1120,17 +1112,15 @@ body.tn-lamp-popover-open .tooltip {
 
 /* 彻底隔离外部主题挂在 .workspace-leaf / .workspace-leaf-content / .view-content 上的底色、毛玻璃与边框 */
 .tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc) {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  border: none !important;
-  outline: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  filter: none !important;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border: none;
+  outline: none;
+  margin: 0;
+  padding: 0;
+  filter: none;
 }
 
 .tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc)::before,
@@ -1141,18 +1131,13 @@ body.tn-lamp-popover-open .tooltip {
 
 .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-sizer) {
   background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
   box-shadow: none !important;
 }
 
 /* 插件本体防第三方滚动条 CSS 片段护盾：以高权重清除舞台克隆体滚动条与槽位 */
 body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view) {
-  overflow: hidden !important;
-  overflow-x: hidden !important;
-  overflow-y: hidden !important;
-  scrollbar-gutter: auto !important;
-  scrollbar-width: none !important;
+  overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view)::-webkit-scrollbar {
@@ -1170,9 +1155,7 @@ body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scro
 .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active,
 .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view) {
   background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  pointer-events: none !important;
+  pointer-events: none;
 }
 
 .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view)::after,
@@ -1187,7 +1170,7 @@ body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scro
 
 body:not(.tn-env-active) :is(.tn-group-transition-stage, .tn-group-header-freeze),
 body.tn-viewport-native-active :is(.tn-group-transition-stage, .tn-group-header-freeze, .tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
-  display: none !important;
+  display: none;
 }
 /* === TabGroup Shared 3D Machine Overlay (z-index 24: above cold shield 20, below shared desk lamp 26) === */
 .tn-group-machine-overlay {
@@ -1239,6 +1222,6 @@ body:not(.tn-env-active) .tn-group-machine-overlay {
 }
 
 /* 代码块、数学公式、Markdown 语法符号与组件控件豁免，保持绝对锐利 */
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active[data-letterpress-ink="on"]:not(.tn-mode-off):not(.tn-viewport-native):not(.tn-paper-dark):not([data-paper="kindle-light"]):not([data-paper="kindle-dark"]) :is(.cm-content .cm-line.HyperMD-codeblock, .cm-inline-code, code, pre, mjx-container, mjx-math, .cm-formatting, .cm-gutters, .metadata-container, .bases-view, button, input) {
+:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active[data-letterpress-ink="on"]:not(.tn-mode-off):not(.tn-viewport-native):not(.tn-paper-dark):not([data-paper="kindle-light"]):not([data-paper="kindle-dark"]) :is(.cm-content .cm-line.HyperMD-codeblock, .cm-inline-code, code, pre, .MathJax, .cm-formatting, .cm-gutters, .metadata-container, .bases-view, button, input) {
   text-shadow: none !important;
 }

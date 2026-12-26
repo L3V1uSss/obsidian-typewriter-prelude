@@ -12019,10 +12019,17 @@ var require_stage_state = __commonJS({
         allowAllRooms: isReading || isPureEdit
       };
     }
+    function syncStageHostClass(el) {
+      const host = el.closest(".workspace-leaf-content");
+      if (host) {
+        host.classList.toggle("tn-has-stage", !!host.querySelector(".tn-nocturne-active"));
+      }
+    }
     function applyStageThemeAttrs2(el, { settings, room, paper, caps, inkColor = "default", boldInk = "" }) {
       if (!el || !settings || !room || !paper) return;
       const c = caps || deriveStageCaps2(settings);
       el.classList.add("tn-nocturne-active");
+      syncStageHostClass(el);
       el.classList.toggle("tn-reading-mode", !!c.isReading);
       el.classList.toggle("tn-pure-edit", !!c.isPureEdit);
       el.classList.toggle("tn-mode-off", !c.enabled);
@@ -12137,6 +12144,7 @@ var require_stage_state = __commonJS({
     function clearStageElementState2(el) {
       if (!el) return;
       el.classList.remove(...STAGE_CLASSES);
+      syncStageHostClass(el);
       delete el.dataset.paper;
       delete el.dataset.displayMode;
       delete el.dataset.room;

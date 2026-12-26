@@ -29,10 +29,13 @@
   --tn-light-color: #ffd29a;
 }
 
+/* 以 :root:not(#tn) 开头的规则靠提高选择器权重覆盖 Obsidian 与第三方主题，无需 !important */
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) {
   z-index: 2;
-  background: transparent !important;
-  color: var(--tn-ink) !important;
+}
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) {
+  background: transparent;
+  color: var(--tn-ink);
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-paper-ready) {
@@ -48,6 +51,9 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
+  overflow: visible;
+}
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) :is(.cm-editor, .markdown-preview-view) {
   background: linear-gradient(
     to right,
     transparent 0,
@@ -55,9 +61,8 @@
     var(--tn-paper-fill, var(--tn-paper)) var(--tn-editor-paper-left, var(--tn-global-paper-left, 0px)),
     var(--tn-paper-fill, var(--tn-paper)) var(--tn-editor-paper-right, var(--tn-global-paper-right, 100%)),
     transparent var(--tn-editor-paper-right, var(--tn-global-paper-right, 100%))
-  ) !important;
-  color: var(--tn-ink) !important;
-  overflow: visible;
+  );
+  color: var(--tn-ink);
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) :is(.cm-editor, .markdown-preview-view)::after {
@@ -84,40 +89,47 @@
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-scroller {
   position: relative;
-  background: transparent !important;
   scrollbar-color: color-mix(in srgb, var(--tn-ink) 30%, transparent) transparent;
 }
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-scroller {
+  background: transparent;
+}
 
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content,
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-gutters,
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-line {
-  background: transparent !important;
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content,
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-gutters,
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-line {
+  background: transparent;
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off) .cm-content {
   padding-bottom: max(2.5rem, calc(var(--tn-machine-height, 0px) + 1rem)) !important;
 }
 
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content {
-  color: var(--tn-ink) !important;
-  caret-color: var(--tn-ink) !important;
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content {
+  color: var(--tn-ink);
+  caret-color: var(--tn-ink);
 }
 
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-gutters {
-  color: color-mix(in srgb, var(--tn-ink) 48%, transparent) !important;
-  border-right: 1px solid color-mix(in srgb, var(--tn-ink) 13%, transparent) !important;
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-gutters {
+  color: color-mix(in srgb, var(--tn-ink) 48%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--tn-ink) 13%, transparent);
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-activeLine {
-  background: color-mix(in srgb, var(--tn-accent) 7%, transparent) !important;
   border-radius: 2px;
+}
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-activeLine {
+  background: color-mix(in srgb, var(--tn-accent) 7%, transparent);
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-cursor,
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-dropCursor {
-  border-left: 2px solid var(--tn-ink) !important;
   margin-left: -1px;
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--tn-ink) 38%, transparent));
+}
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-cursor,
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-dropCursor {
+  border-left: 2px solid var(--tn-ink);
 }
 
 :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-cursor {
@@ -137,9 +149,9 @@
   transform: rotate(12deg);
 }
 
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-selectionBackground,
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content ::selection {
-  background: color-mix(in srgb, var(--tn-accent) 22%, transparent) !important;
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-selectionBackground,
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-content ::selection {
+  background: color-mix(in srgb, var(--tn-accent) 22%, transparent);
 }
 
 /* Paper lighting multiplies the rendered page; the separate glow layer adds restrained light. */
@@ -173,7 +185,9 @@
 }
 :is(.markdown-source-view, .markdown-reading-view).tn-focus-line:not(.tn-mode-off) .cm-content > .cm-line.cm-activeLine {
   opacity: 1;
-  background: color-mix(in srgb, var(--tn-accent) 10%, transparent) !important;
+}
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-focus-line:not(.tn-mode-off) .cm-content > .cm-line.cm-activeLine {
+  background: color-mix(in srgb, var(--tn-accent) 10%, transparent);
 }
 
 /* Paper palettes. */
@@ -191,7 +205,7 @@
 .tn-settings-intro, .tn-settings-footnote { color: var(--text-muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.markdown-source-view, .markdown-reading-view).tn-focus-line .cm-content > .cm-line { transition: none !important; }
+  :root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-focus-line .cm-content > .cm-line { transition: none; }
 }
 
 /* === Reading Mode & Lamp Action === */
@@ -199,14 +213,14 @@
   color: var(--interactive-accent);
 }
 
-.markdown-reading-view.tn-reading-mode:not(.tn-viewport-native) .markdown-preview-view {
-  background: transparent !important;
-  overflow-y: auto !important;
+:root:not(#tn) .markdown-reading-view.tn-reading-mode:not(.tn-viewport-native) .markdown-preview-view {
+  background: transparent;
+  overflow-y: auto;
 }
 
-.markdown-reading-view.tn-reading-mode .tn-rail-layer,
-.markdown-reading-view.tn-reading-mode .tn-machine-layer {
-  display: none !important;
+:root:not(#tn) .markdown-reading-view.tn-reading-mode .tn-rail-layer,
+:root:not(#tn) .markdown-reading-view.tn-reading-mode .tn-machine-layer {
+  display: none;
 }
 
 /* tn-patch:shared-surface-no-flash-v2 */
@@ -219,7 +233,7 @@
 .tn-view-active:not(.tn-viewport-native) .view-content {
   background-color: var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room))));
 }
-.workspace-leaf-content.tn-viewport-native > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
+:root:not(#tn) .workspace-leaf-content.tn-viewport-native > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
   display: none;
 }
 
@@ -227,7 +241,17 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active:not(.tn-has-stage) > .view-content,
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-reading-view:not(.tn-nocturne-active),
 body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-source-view:not(.tn-nocturne-active) {
-  background-color: var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) !important;
+  --text-normal: var(--tn-ink, var(--tn-global-ink, #29231d));
+  --h1-color: var(--tn-ink, var(--tn-global-ink, #29231d));
+  --h2-color: var(--tn-ink, var(--tn-global-ink, #29231d));
+  --h3-color: var(--tn-ink, var(--tn-global-ink, #29231d));
+  --inline-title-color: var(--tn-ink, var(--tn-global-ink, #29231d));
+}
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"]:not(.tn-view-active) > .view-content,
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active:not(.tn-has-stage) > .view-content,
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-reading-view:not(.tn-nocturne-active),
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active .markdown-source-view:not(.tn-nocturne-active) {
+  background-color: var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412)))));
   background-image: linear-gradient(
     to right,
     var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) 0,
@@ -235,19 +259,14 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
     var(--tn-paper-shaded, var(--tn-global-paper-shaded, var(--tn-paper, var(--tn-global-paper, #f2f1ea)))) var(--tn-global-paper-left, 0px),
     var(--tn-paper-shaded, var(--tn-global-paper-shaded, var(--tn-paper, var(--tn-global-paper, #f2f1ea)))) var(--tn-global-paper-right, 100%),
     var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) var(--tn-global-paper-right, 100%)
-  ) !important;
-  color: var(--tn-ink, var(--tn-global-ink, #29231d)) !important;
-  --text-normal: var(--tn-ink, var(--tn-global-ink, #29231d));
-  --h1-color: var(--tn-ink, var(--tn-global-ink, #29231d));
-  --h2-color: var(--tn-ink, var(--tn-global-ink, #29231d));
-  --h3-color: var(--tn-ink, var(--tn-global-ink, #29231d));
-  --inline-title-color: var(--tn-ink, var(--tn-global-ink, #29231d));
+  );
+  color: var(--tn-ink, var(--tn-global-ink, #29231d));
 }
 
 /* 当共享 paperCanvas 已渲染时，尚未挂载 .tn-nocturne-active 的目标模式视图也锁定原纸色，杜绝首次切换双重叠乘黑光 */
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready:not(.tn-has-stage) > .view-content,
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-reading-view:not(.tn-nocturne-active),
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-source-view:not(.tn-nocturne-active) {
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready:not(.tn-has-stage) > .view-content,
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-reading-view:not(.tn-nocturne-active),
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active.tn-surface-paper-ready .markdown-source-view:not(.tn-nocturne-active) {
   background-image: linear-gradient(
     to right,
     var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) 0,
@@ -255,32 +274,32 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
     var(--tn-paper, var(--tn-global-paper, #f2f1ea)) var(--tn-global-paper-left, 0px),
     var(--tn-paper, var(--tn-global-paper, #f2f1ea)) var(--tn-global-paper-right, 100%),
     var(--tn-frame-bg, var(--tn-global-stage-bg, var(--background-primary, var(--tn-room, var(--tn-global-room, #161412))))) var(--tn-global-paper-right, 100%)
-  ) !important;
+  );
 }
 
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"]:not(.tn-view-active) > .view-content :is(.markdown-source-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view),
-body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active :is(.markdown-source-view, .markdown-reading-view):not(.tn-nocturne-active) :is(.cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view) {
-  background: transparent !important;
-  color: var(--tn-ink, var(--tn-global-ink, #29231d)) !important;
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"]:not(.tn-view-active) > .view-content :is(.markdown-source-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view),
+:root:not(#tn) body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .workspace-leaf-content.tn-view-active :is(.markdown-source-view, .markdown-reading-view):not(.tn-nocturne-active) :is(.cm-editor, .cm-scroller, .cm-content, .cm-gutters, .cm-line, .markdown-preview-view) {
+  background: transparent;
+  color: var(--tn-ink, var(--tn-global-ink, #29231d));
 }
 
 /* tn-patch:theater-wings-v1 */
-.workspace-leaf-content:not(.tn-view-active) > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer, .tn-rail-layer, .tn-machine-layer) {
-  display: none !important;
+:root:not(#tn) .workspace-leaf-content:not(.tn-view-active) > .view-content > :is(.tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer, .tn-rail-layer, .tn-machine-layer) {
+  display: none;
 }
 
 /* tn-patch:theater-transition-v2 */
-.workspace-leaf-content.tn-view-active > .view-content {
+:root:not(#tn) .workspace-leaf-content.tn-view-active > .view-content {
   overflow: hidden;
 }
 
 /* tn-patch:stage2-modularize-and-css-v1 */
 /* === Physical Paper Feed, Wings & Backdrop Layers === */
 /* tn-patch:pure-edit-mode-v1 */
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-reading-mode):not(.tn-pure-edit) > .cm-editor > .cm-scroller > .cm-sizer {
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-reading-mode):not(.tn-pure-edit) > .cm-editor > .cm-scroller > .cm-sizer {
   padding-bottom: var(--tn-paper-feed-pad-bottom, 0px);
 }
-.tn-nocturne-active.tn-physical-feed:not(.tn-mode-off):not(.tn-reading-mode) > .cm-editor > .cm-scroller > .cm-sizer {
+:root:not(#tn) .tn-nocturne-active.tn-physical-feed:not(.tn-mode-off):not(.tn-reading-mode) > .cm-editor > .cm-scroller > .cm-sizer {
   padding-top: var(--tn-paper-feed-pad-top, 0px);
 }
 .tn-backdrop-layer {
@@ -295,10 +314,10 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   display: none;
   overflow: hidden;
 }
-.tn-nocturne-active.tn-has-left-wing:not(.tn-mode-off) > .cm-editor,
-.tn-nocturne-active.tn-reading-mode.tn-has-left-wing:not(.tn-mode-off) > .markdown-preview-view {
-  padding-left: var(--tn-wing-left, 0px) !important;
-  box-sizing: border-box !important;
+:root:not(#tn) .tn-nocturne-active.tn-has-left-wing:not(.tn-mode-off) > .cm-editor,
+:root:not(#tn) .tn-nocturne-active.tn-reading-mode.tn-has-left-wing:not(.tn-mode-off) > .markdown-preview-view {
+  padding-left: var(--tn-wing-left, 0px);
+  box-sizing: border-box;
 }
 
 /* === Reading Mode Blockquote & Table Cell Edit === */
@@ -307,19 +326,19 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --blockquote-border-color: rgba(42, 34, 26, 0.36);
   --blockquote-color: var(--tn-ink, #2b231c);
 }
-.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote {
+:root:not(#tn) .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote {
   background: rgba(42, 34, 26, 0.09);
   backdrop-filter: none;
   box-shadow: none;
   border-left-color: rgba(42, 34, 26, 0.36);
-  color: var(--tn-ink, #2b231c) !important;
+  color: var(--tn-ink, #2b231c);
 }
-.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote p {
+:root:not(#tn) .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view blockquote p {
   background: transparent;
-  color: var(--tn-ink, #2b231c) !important;
+  color: var(--tn-ink, #2b231c);
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-table-widget :is(.table-cell-wrapper, .cm-editor, .cm-scroller, .cm-sizer, .cm-content, .cm-line, .cm-activeLine) {
-  background: transparent !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native) .cm-table-widget :is(.table-cell-wrapper, .cm-editor, .cm-scroller, .cm-sizer, .cm-content, .cm-line, .cm-activeLine) {
+  background: transparent;
   box-shadow: none;
 }
 
@@ -357,83 +376,93 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --background-modifier-border: rgba(42, 34, 26, 0.2);
   --background-modifier-hover: rgba(42, 34, 26, 0.08);
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-math,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-math,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .math-block,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .MathJax {
-  color: #261f19 !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-math,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-math,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .math-block,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .MathJax {
+  color: #261f19;
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math-begin,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math-end {
-  color: #6b4b32 !important;
-  opacity: 0.92 !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math-begin,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-formatting-math-end {
+  color: #6b4b32;
+  opacity: 0.92;
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-hmd-codeblock {
-  color: #241e18 !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-hmd-codeblock {
+  color: #241e18;
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock {
-  background-color: rgba(42, 34, 26, 0.055) !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock {
+  background-color: rgba(42, 34, 26, 0.055);
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-inline-code {
-  color: #2c1e16 !important;
-  background-color: rgba(42, 34, 26, 0.085);
   border-radius: 3px;
+  color: #2c1e16 !important;
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-comment { color: #665c52 !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-keyword,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-tag { color: #8b2c1a !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-string,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-string-2 { color: #285b2c !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-def,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-variable-2,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-type { color: #1d4e78 !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-property,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-attribute { color: #1d575c !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-number,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-atom { color: #5f378d !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-operator,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-bracket,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-meta { color: #4f443a !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-formatting-code-block { color: #6b4b32 !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-cell,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-cards-item,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .dataview,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-dataview,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-base,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .callout,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) table { color: var(--tn-ink, #2b231c) !important; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-inline-code {
+  background-color: rgba(42, 34, 26, 0.085);
+}
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-comment { color: #665c52; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-keyword,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-tag { color: #8b2c1a; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-string,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-string-2 { color: #285b2c; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-def,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-variable-2,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-type { color: #1d4e78; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-property,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-attribute { color: #1d575c; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-number,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-atom { color: #5f378d; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-operator,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-bracket,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-meta { color: #4f443a; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .HyperMD-codeblock .cm-formatting-code-block { color: #6b4b32; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-cell,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-cards-item,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .dataview,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-dataview,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-base,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .callout,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) table { color: var(--tn-ink, #2b231c); }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-base,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-dataview,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container {
-  background-color: rgba(42, 34, 26, 0.045);
-  border-color: rgba(42, 34, 26, 0.2);
   border-radius: 6px;
 }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view input,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view button,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view .bases-toolbar,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container input,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-property-key,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-property-value { color: var(--tn-ink, #2b231c) !important; }
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block td,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header,
-.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-cell {
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-base,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .block-language-dataview,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container {
+  background-color: rgba(42, 34, 26, 0.045);
+  border-color: rgba(42, 34, 26, 0.2);
+}
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view input,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view button,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-view .bases-toolbar,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-container input,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-property-key,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .metadata-property-value { color: var(--tn-ink, #2b231c); }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block td,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-cell {
   border-color: rgba(42, 34, 26, 0.22);
-  color: var(--tn-ink, #2b231c) !important;
+  color: var(--tn-ink, #2b231c);
 }
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th,
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header {
-  background-color: rgba(42, 34, 26, 0.09);
   font-weight: 600;
+}
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .bases-table-header {
+  background-color: rgba(42, 34, 26, 0.09);
 }
 /* === Kindle Paperwhite 2026 (Carta 1300) Light & Dark Chrome === */
 .tn-nocturne-active:not(.tn-mode-off)[data-paper="kindle-light"] {
@@ -457,10 +486,10 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --blockquote-background-color: rgba(20, 25, 23, 0.07);
   --blockquote-border-color: rgba(20, 25, 23, 0.36);
 }
-.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-light"] .markdown-preview-view blockquote {
+:root:not(#tn) .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-light"] .markdown-preview-view blockquote {
   background: rgba(20, 25, 23, 0.07);
   border-left-color: var(--blockquote-border-color, rgba(20, 25, 23, 0.36));
-  color: var(--tn-ink, #14171a) !important;
+  color: var(--tn-ink, #14171a);
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-paper="kindle-dark"] {
   --text-normal: #f2f4f0;
@@ -479,10 +508,10 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
   --background-modifier-border: rgba(242, 244, 240, 0.2);
   --background-modifier-hover: rgba(242, 244, 240, 0.08);
 }
-.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-dark"] .markdown-preview-view blockquote {
+:root:not(#tn) .tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-dark"] .markdown-preview-view blockquote {
   background: rgba(242, 244, 240, 0.065);
   border-left-color: var(--blockquote-border-color, rgba(242, 244, 240, 0.34));
-  color: var(--tn-ink, #f2f4f0) !important;
+  color: var(--tn-ink, #f2f4f0);
 }
 
 /* tn-patch:unified-accent-ink-v1 */
@@ -567,6 +596,21 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view font[color]:not(.tn-ink-mark):not(.tn-ink-mark *) {
   color: var(--tn-accent-ink) !important;
 }
+/* 笔记里的行内样式只能用 !important 覆盖 */
+.tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark [style*="color" i] {
+  color: inherit !important;
+}
+.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) :is(table, .cm-embed-block :is(th, td))[style*="color" i],
+.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .markdown-preview-view :is(blockquote, blockquote p)[style*="color" i],
+.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off)[data-paper="kindle-dark"] .markdown-preview-view blockquote[style*="color" i] {
+  color: var(--tn-ink) !important;
+}
+.tn-nocturne-active:not(.tn-mode-off):not(.tn-paper-dark):not(.tn-viewport-native) .cm-embed-block th[style*="background" i] {
+  background: rgba(42, 34, 26, 0.09) !important;
+}
+.tn-nocturne-active.tn-reading-mode:not(.tn-mode-off):is(:not(.tn-paper-dark):not(.tn-viewport-native), [data-paper^="kindle"]) .markdown-preview-view blockquote[style*="background" i] {
+  background: var(--blockquote-background-color) !important;
+}
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .cm-hmd-internal-link .cm-underline:not(.tn-ink-mark):not(.tn-ink-mark *),
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .cm-link .cm-underline:not(.tn-ink-mark):not(.tn-ink-mark *),
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .cm-url .cm-underline:not(.tn-ink-mark):not(.tn-ink-mark *),
@@ -589,40 +633,40 @@ body.tn-env-active:not(.tn-viewport-native-active) .workspace-split.mod-root .wo
 }
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .cm-highlight:not(.cm-formatting):not(.tn-ink-mark):not(.tn-ink-mark *),
 .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view mark:not(.tn-ink-mark):not(.tn-ink-mark *) {
-  background-color: var(--text-highlight-bg);
+  background-color: var(--text-highlight-bg) !important;
 }
-.tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:not(.tn-ink-mark):not(.tn-ink-mark *) {
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:not(.tn-ink-mark):not(.tn-ink-mark *) {
   background-color: var(--tag-background);
   border-color: var(--tag-border-color);
 }
-.tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:hover:not(.tn-ink-mark):not(.tn-ink-mark *) {
-  background-color: var(--tag-background-hover) !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-bold-ink] .markdown-preview-view a.tag:hover:not(.tn-ink-mark):not(.tn-ink-mark *) {
+  background-color: var(--tag-background-hover);
 }
-.tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
-.tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #8c1d24 !important; }
-.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
-.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #eb7c82 !important; }
-.tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
-.tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #002fa7 !important; }
-.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
-.tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #6694ff !important; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #8c1d24; }
+:root:not(#tn) .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
+:root:not(#tn) .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #eb7c82; }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #002fa7; }
+:root:not(#tn) .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
+:root:not(#tn) .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #6694ff; }
 .tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] { --tn-active-ink: #8c1d24; }
 .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink="victorian-red"] { --tn-active-ink: #eb7c82; }
 .tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] { --tn-active-ink: #002fa7; }
 .tn-nocturne-active.tn-paper-dark:not(.tn-mode-off)[data-ink="klein-blue"] { --tn-active-ink: #6694ff; }
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-content,
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-content { caret-color: var(--tn-active-ink) !important; }
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor,
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-dropCursor,
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor,
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-dropCursor {
-  border-left-color: var(--tn-active-ink) !important;
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--tn-active-ink) 48%, transparent)) !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-content,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-content { caret-color: var(--tn-active-ink); }
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-dropCursor,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-dropCursor {
+  border-left-color: var(--tn-active-ink);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--tn-active-ink) 48%, transparent));
 }
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor::after,
-.tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor::after {
-  background: var(--tn-active-ink) !important;
-  box-shadow: 0 0 2px color-mix(in srgb, var(--tn-active-ink) 52%, transparent) !important;
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="victorian-red"] .cm-cursor::after,
+:root:not(#tn) .tn-nocturne-active:not(.tn-mode-off)[data-ink="klein-blue"] .cm-cursor::after {
+  background: var(--tn-active-ink);
+  box-shadow: 0 0 2px color-mix(in srgb, var(--tn-active-ink) 52%, transparent);
 }
 
 .tn-nocturne-active:not(.tn-mode-off):not(.tn-viewport-native)[data-bold-ink] {
@@ -643,10 +687,10 @@ body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off)[data-bo
   --tn-accent-ink: #6694ff;
   --tn-accent-ink-hover: #8fb1ff;
 }
-body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
-body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #eb7c82 !important; }
-body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
-body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #6694ff !important; }
+:root:not(#tn) body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red,
+:root:not(#tn) body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-victorian-red * { color: #eb7c82; }
+:root:not(#tn) body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue,
+:root:not(#tn) body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off) .tn-ink-mark.tn-ink-klein-blue * { color: #6694ff; }
 body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off)[data-ink="victorian-red"] { --tn-active-ink: #eb7c82; }
 body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off)[data-ink="klein-blue"] { --tn-active-ink: #6694ff; }
 /* === Lamp Hover Popover Toolbar === */
@@ -878,10 +922,8 @@ body.theme-dark .tn-nocturne-active.tn-viewport-native:not(.tn-mode-off)[data-in
 .tn-lamp-warmth-range {
   background: linear-gradient(90deg, #f0a854 var(--tn-pct, 33%), rgba(255, 255, 255, 0.16) var(--tn-pct, 33%));
 }
-body.tn-lamp-popover-open .tooltip {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
+:root:not(#tn) body.tn-lamp-popover-open .tooltip {
+  display: none;
 }
 
 /* === Settings Panel UI === */
@@ -995,8 +1037,11 @@ body.tn-lamp-popover-open .tooltip {
 }
 .tn-settings-root .tn-setting-locked .checkbox-container,
 .tn-settings-root .tn-setting-locked select {
-  cursor: not-allowed !important;
   pointer-events: none;
+}
+:root:not(#tn) .tn-settings-root .tn-setting-locked .checkbox-container,
+:root:not(#tn) .tn-settings-root .tn-setting-locked select {
+  cursor: not-allowed;
 }
 .tn-settings-root .tn-commands-list {
   margin: 8px 0 10px;
@@ -1111,7 +1156,7 @@ body.tn-lamp-popover-open .tooltip {
 }
 
 /* 彻底隔离外部主题挂在 .workspace-leaf / .workspace-leaf-content / .view-content 上的底色、毛玻璃与边框 */
-.tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc) {
+:root:not(#tn) .tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc) {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1123,53 +1168,50 @@ body.tn-lamp-popover-open .tooltip {
   filter: none;
 }
 
-.tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc)::before,
-.tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc)::after {
-  display: none !important;
-  content: none !important;
+:root:not(#tn) .tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc)::before,
+:root:not(#tn) .tn-group-transition-stage .tn-stage-card :is(.tn-stage-ancestor-root, .tn-stage-ancestor-leaf, .tn-stage-ancestor-vc)::after {
+  display: none;
 }
 
-.tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-sizer) {
-  background: transparent !important;
-  box-shadow: none !important;
+:root:not(#tn) .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-sizer) {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* 插件本体防第三方滚动条 CSS 片段护盾：以高权重清除舞台克隆体滚动条与槽位 */
-body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view) {
+:root:not(#tn) body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view) {
   overflow: hidden;
   scrollbar-gutter: auto;
 }
 
-body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view)::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+:root:not(#tn) body .tn-group-transition-stage .tn-stage-card .tn-stage-clone-root :is(.cm-scroller, .markdown-preview-view)::-webkit-scrollbar {
+  display: none;
 }
 
-.tn-stage-clone-root,
-.tn-stage-clone-root * {
-  animation: none !important;
-  transition: none !important;
+:root:not(#tn) .tn-stage-clone-root,
+:root:not(#tn) .tn-stage-clone-root * {
+  animation: none;
+  transition: none;
 }
 
-.tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active,
-.tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view) {
-  background: transparent !important;
+:root:not(#tn) .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active,
+:root:not(#tn) .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view) {
+  background: transparent;
   pointer-events: none;
 }
 
-.tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view)::after,
-.tn-stage-card .tn-stage-clone-root :is(.cm-cursorLayer, .cm-selectionLayer) {
-  display: none !important;
+:root:not(#tn) .tn-stage-card .tn-stage-clone-root:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active :is(.cm-editor, .markdown-preview-view)::after,
+:root:not(#tn) .tn-stage-card .tn-stage-clone-root :is(.cm-cursorLayer, .cm-selectionLayer) {
+  display: none;
 }
 
 /* 3D 机身尚未落位显影期间（如阅读切编辑待升起），保持隐藏 ::after 避免底端文字在机身升起前闪灭 */
-.markdown-source-view.tn-nocturne-active.tn-paper-extend-bottom:not(.tn-mode-off) .cm-editor::after {
-  display: none !important;
+:root:not(#tn) .markdown-source-view.tn-nocturne-active.tn-paper-extend-bottom:not(.tn-mode-off) .cm-editor::after {
+  display: none;
 }
 
-body:not(.tn-env-active) :is(.tn-group-transition-stage, .tn-group-header-freeze),
-body.tn-viewport-native-active :is(.tn-group-transition-stage, .tn-group-header-freeze, .tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
+:root:not(#tn) body:not(.tn-env-active) :is(.tn-group-transition-stage, .tn-group-header-freeze),
+:root:not(#tn) body.tn-viewport-native-active :is(.tn-group-transition-stage, .tn-group-header-freeze, .tn-wings-layer, .tn-backdrop-layer, .tn-paper-layer, .tn-light-layer) {
   display: none;
 }
 /* === TabGroup Shared 3D Machine Overlay (z-index 24: above cold shield 20, below shared desk lamp 26) === */
@@ -1190,8 +1232,8 @@ body.tn-viewport-native-active :is(.tn-group-transition-stage, .tn-group-header-
   z-index: 2;
 }
 
-body:not(.tn-env-active) .tn-group-machine-overlay {
-  display: none !important;
+:root:not(#tn) body:not(.tn-env-active) .tn-group-machine-overlay {
+  display: none;
 }
 
 /* tn-patch:letterpress-ink-toggle-v2 */
@@ -1222,6 +1264,6 @@ body:not(.tn-env-active) .tn-group-machine-overlay {
 }
 
 /* 代码块、数学公式、Markdown 语法符号与组件控件豁免，保持绝对锐利 */
-:is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active[data-letterpress-ink="on"]:not(.tn-mode-off):not(.tn-viewport-native):not(.tn-paper-dark):not([data-paper="kindle-light"]):not([data-paper="kindle-dark"]) :is(.cm-content .cm-line.HyperMD-codeblock, .cm-inline-code, code, pre, .MathJax, .cm-formatting, .cm-gutters, .metadata-container, .bases-view, button, input) {
-  text-shadow: none !important;
+:root:not(#tn) :is(.markdown-source-view, .markdown-reading-view).tn-nocturne-active[data-letterpress-ink="on"]:not(.tn-mode-off):not(.tn-viewport-native):not(.tn-paper-dark):not([data-paper="kindle-light"]):not([data-paper="kindle-dark"]) :is(.cm-content .cm-line.HyperMD-codeblock, .cm-inline-code, code, pre, .MathJax, .cm-formatting, .cm-gutters, .metadata-container, .bases-view, button, input) {
+  text-shadow: none;
 }

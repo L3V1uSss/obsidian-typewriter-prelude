@@ -240,52 +240,50 @@ class TypewriterNocturnePlugin extends Plugin {
     if (Object.prototype.hasOwnProperty.call(this.settings, "inkColor")) {
       delete this.settings.inkColor;
     }
-    this.addRibbonIcon("type", this.t("ribbon.toggle"), () =>
+    this.ribbonIcon = this.addRibbonIcon("type", this.t("ribbon.toggle"), () =>
       this.toggleMode(),
     );
-    this.addCommand({
+    this.localizedCommands = [];
+    const addLocalizedCommand = (key, command) => {
+      this.localizedCommands.push([
+        key,
+        this.addCommand({ ...command, name: this.t(key) }),
+      ]);
+    };
+    addLocalizedCommand("cmd.toggleMode", {
       id: "toggle-typewriter-nocturne",
-      name: this.t("cmd.toggleMode"),
       callback: () => this.toggleMode(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.togglePureEditMode", {
       id: "toggle-nocturne-pure-edit",
-      name: this.t("cmd.togglePureEditMode"),
       callback: () => this.togglePureEditMode(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleLamp", {
       id: "toggle-nocturne-lamp",
-      name: this.t("cmd.toggleLamp"),
       callback: () => this.toggleLamp(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleSound", {
       id: "toggle-nocturne-sound",
-      name: this.t("cmd.toggleSound"),
       callback: () => this.toggleSound(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.toggleBackground", {
       id: "toggle-nocturne-background",
-      name: this.t("cmd.toggleBackground"),
       callback: () => this.toggleBackground(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.recenterCursor", {
       id: "nocturne-recenter-cursor",
-      name: this.t("cmd.recenterCursor"),
       callback: () => this.scheduleCursorSync(true),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.repairInk", {
       id: "nocturne-repair-ink",
-      name: this.t("cmd.repairInk"),
       callback: () => this.repairInkMarks(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.cycleInk", {
       id: "nocturne-cycle-ink",
-      name: this.t("cmd.cycleInk"),
       callback: () => this.cycleInk(),
     });
-    this.addCommand({
+    addLocalizedCommand("cmd.cycleTypingFeel", {
       id: "nocturne-cycle-typing-feel",
-      name: this.t("cmd.cycleTypingFeel"),
       callback: () => this.cycleTypingFeel(),
     });
     this.settingTab = new TypewriterSettingTab(this.app, this);
@@ -530,7 +528,16 @@ class TypewriterNocturnePlugin extends Plugin {
     return this.t("opt.room." + roomId, null, (cfg && cfg.name) || roomId);
   }
 
+  // 命令名称与侧栏提示只在加载时写入一次，切换语言后需要同步
+  refreshLocalizedLabels() {
+    for (const [key, command] of this.localizedCommands) {
+      command.name = this.manifest.name + ": " + this.t(key);
+    }
+    this.ribbonIcon.setAttr("aria-label", this.t("ribbon.toggle"));
+  }
+
   onLanguageChanged() {
+    this.refreshLocalizedLabels();
     this.updateStatus();
     this.destroyLampHoverToolbar();
     if (!this.settings.enabled) return;

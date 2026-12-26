@@ -26,7 +26,7 @@ const { PluginSettingTab, Setting } = require("obsidian");
 const { PAPERS, ROOMS } = require("./presets.js");
 const { CURTAIN_PALETTES } = require("./theater-wings.js");
 const { INK_PRESETS } = require("./ink-engine.js");
-const { normalizeLang } = require("./i18n.js");
+const { LANGUAGES, normalizeLang } = require("./i18n.js");
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -90,6 +90,37 @@ class TypewriterSettingTab extends PluginSettingTab {
     });
   }
 
+  async setUiLanguage(lang) {
+    const p = this.plugin;
+    p.settings.uiLanguage = normalizeLang(lang);
+    await p.saveData(p.settings);
+    p.onLanguageChanged();
+    this.display();
+  }
+
+  // 顶部语言按钮：始终同时显示中英文
+  renderLanguageSwitch(containerEl) {
+    const current = normalizeLang(this.plugin.settings.uiLanguage);
+    const bar = containerEl.createDiv({ cls: "tn-lang-switch" });
+    bar.createDiv({
+      cls: "tn-lang-switch-label",
+      text: "界面语言 / Interface language",
+    });
+    const group = bar.createDiv({ cls: "tn-lang-switch-buttons" });
+    for (const { id, label } of LANGUAGES) {
+      const button = group.createEl("button", {
+        text: label,
+        cls: id === current ? "mod-cta" : "",
+        attr: { type: "button", "aria-pressed": String(id === current) },
+      });
+      button.addEventListener("click", async () => {
+        await this.setUiLanguage(id);
+        const active = containerEl.querySelector(".tn-lang-switch .mod-cta");
+        if (active) active.focus();
+      });
+    }
+  }
+
   display() {
     const c = this.containerEl;
     c.empty();
@@ -98,6 +129,8 @@ class TypewriterSettingTab extends PluginSettingTab {
     const s = p.settings;
     const tr = (key, params, fallback) => p.t(key, params, fallback);
     const save = (channel = "all") => p.applyConfig(null, channel);
+
+    this.renderLanguageSwitch(c);
 
     // 顶部品牌卡片
     const headerCard = c.createDiv({ cls: "tn-title-card" });
@@ -168,18 +201,12 @@ class TypewriterSettingTab extends PluginSettingTab {
     new Setting(c)
       .setName(tr("setting.uiLanguage.name"))
       .setDesc(tr("setting.uiLanguage.desc"))
-      .addDropdown((d) =>
-        d
-          .addOption("zh", "中文")
-          .addOption("en", "English")
-          .setValue(normalizeLang(s.uiLanguage))
-          .onChange(async (v) => {
-            s.uiLanguage = normalizeLang(v);
-            await p.saveData(s);
-            p.onLanguageChanged();
-            this.display();
-          }),
-      );
+      .addDropdown((d) => {
+        for (const { id, option } of LANGUAGES) d.addOption(id, option);
+        d.setValue(normalizeLang(s.uiLanguage)).onChange((v) =>
+          this.setUiLanguage(v),
+        );
+      });
 
     // 1. 纸张、墨水与滤镜（默认展开，可折叠）
     const paperSec = this.createCollapsibleSection(

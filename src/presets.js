@@ -22,6 +22,8 @@
 /* tn-patch:stage2-modularize-and-css-v1 */
 "use strict";
 
+const { normalizeLang } = require("./i18n.js");
+
 const DEFAULT_SETTINGS = {
   printheadStyle: "standard-block",
   enabled: true,
@@ -429,7 +431,7 @@ function normalizeSettings(savedSettings) {
   const raw = savedSettings && typeof savedSettings === "object" ? savedSettings : {};
   const s = Object.assign({}, DEFAULT_SETTINGS, raw);
 
-  s.uiLanguage = s.uiLanguage === "en" ? "en" : "zh";
+  s.uiLanguage = normalizeLang(s.uiLanguage);
   s.enabled = typeof s.enabled === "boolean" ? s.enabled : DEFAULT_SETTINGS.enabled;
   if (VALID_DISPLAY_MODES.has(raw.displayMode)) {
     s.displayMode = raw.displayMode;

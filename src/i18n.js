@@ -66,8 +66,8 @@ const DICT = {
     "setting.kindleWarmth.desc": "从冷白（0）过渡到柔和暖黄（24）。",
     "setting.pureEditMode.name": "纯净编辑模式",
     "setting.pureEditMode.desc": "编辑视图下隐藏打字机，关闭物理出纸、自动居中滚屏和文字聚焦灯光，仅保留纸面、台灯、墨水和音效。",
-    "setting.uiLanguage.name": "界面语言",
-    "setting.uiLanguage.desc": "切换设置面板、状态栏与提示语言。",
+    "setting.uiLanguage.name": "界面语言 / Interface language",
+    "setting.uiLanguage.desc": "切换设置面板、状态栏与提示语言。 / Language for settings, status bar, and notices.",
     "setting.letterpressInk.name": "活字压印与沉墨",
     "setting.letterpressInk.desc": "加深浅色纸墨色并添一点微弱压痕，让字更贴合纸面（不影响代码和公式）。",
     "setting.paper.name": "纸张材质",
@@ -291,8 +291,8 @@ const DICT = {
     "setting.kindleWarmth.desc": "Shift frontlight tone from cool white (0) to warm amber (24).",
     "setting.pureEditMode.name": "Pure Edit Mode",
     "setting.pureEditMode.desc": "Editing view only: hide the typewriter, paper feed, auto-scroll, and carriage spotlight while keeping paper, lamps, ink, and sound.",
-    "setting.uiLanguage.name": "Interface Language",
-    "setting.uiLanguage.desc": "Language for settings, status bar, and notices.",
+    "setting.uiLanguage.name": "界面语言 / Interface language",
+    "setting.uiLanguage.desc": "切换设置面板、状态栏与提示语言。 / Language for settings, status bar, and notices.",
     "setting.letterpressInk.name": "Letterpress Ink",
     "setting.letterpressInk.desc": "Deepen ink on light papers with subtle ink absorption and impression (skips code and math).",
     "setting.paper.name": "Paper Stock",
@@ -480,28 +480,31 @@ const DICT = {
   }
 };
 
+// 新增语言：在此登记，并在 DICT 中加入对应词条
+const LANGUAGES = [
+  { id: "zh", label: "中文", option: "中文 (Chinese)" },
+  { id: "en", label: "English", option: "English (英文)" },
+];
+
 function normalizeLang(lang) {
-  return lang === "en" ? "en" : "zh";
+  return LANGUAGES.some((item) => item.id === lang) ? lang : "zh";
+}
+
+// 缺少词条时先回退到英文，再回退到中文
+function lookupText(lang, key) {
+  for (const dict of [DICT[lang], DICT.en, DICT.zh]) {
+    if (dict && Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+  }
+  return undefined;
 }
 
 function hasKey(lang, key) {
-  const l = normalizeLang(lang);
-  return !!(
-    (DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key)) ||
-    Object.prototype.hasOwnProperty.call(DICT.zh, key)
-  );
+  return lookupText(normalizeLang(lang), key) !== undefined;
 }
 
 function t(lang, key, params = null, fallback = null) {
-  const l = normalizeLang(lang);
-  let text;
-  if (DICT[l] && Object.prototype.hasOwnProperty.call(DICT[l], key)) {
-    text = DICT[l][key];
-  } else if (Object.prototype.hasOwnProperty.call(DICT.zh, key)) {
-    text = DICT.zh[key];
-  } else {
-    text = fallback !== null ? fallback : key;
-  }
+  let text = lookupText(normalizeLang(lang), key);
+  if (text === undefined) text = fallback !== null ? fallback : key;
   if (params && typeof text === "string") {
     for (const [k, v] of Object.entries(params)) {
       text = text.split("{" + k + "}").join(String(v));
@@ -510,4 +513,4 @@ function t(lang, key, params = null, fallback = null) {
   return text;
 }
 
-module.exports = { DICT, normalizeLang, hasKey, t };
+module.exports = { DICT, LANGUAGES, normalizeLang, hasKey, t };

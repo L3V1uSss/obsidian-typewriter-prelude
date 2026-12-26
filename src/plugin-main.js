@@ -42,6 +42,7 @@ const {
   Plugin,
   MarkdownView,
   Notice,
+  getLanguage,
 } = require("obsidian");
 
 function applyTypewriterOutlineIcon(el) {
@@ -200,10 +201,22 @@ function machineLayout(width, height, readingMode = false, stageBox = null, hide
     },
   };
 }
+// getLanguage() 自 Obsidian 1.8.7 起提供，旧版本从 localStorage 读取
+function detectObsidianLanguage() {
+  const code =
+    typeof getLanguage === "function"
+      ? getLanguage()
+      : window.localStorage.getItem("language");
+  return String(code || "").startsWith("zh") ? "zh" : "en";
+}
+
 class TypewriterNocturnePlugin extends Plugin {
   async onload() {
     const savedSettings = await this.loadData();
-    this.settings = normalizeSettings(savedSettings);
+    // 首次安装（没有已保存的设置）时跟随 Obsidian 的界面语言
+    this.settings = normalizeSettings(
+      savedSettings || { uiLanguage: detectObsidianLanguage() },
+    );
     this.core = new PreludeCore(this, {
       createStage: (leaf, source, editor, isReading, surface) =>
         new NocturneStage(this, leaf, source, editor, isReading, surface),

@@ -83,6 +83,14 @@ function deriveStageCaps(settings, ctx = {}) {
   };
 }
 
+// 宿主内只要还有激活的舞台，就保留 tn-has-stage（编辑视图与阅读视图可能同时存在）
+function syncStageHostClass(el) {
+  const host = el.closest(".workspace-leaf-content");
+  if (host) {
+    host.classList.toggle("tn-has-stage", !!host.querySelector(".tn-nocturne-active"));
+  }
+}
+
 function applyStageThemeAttrs(
   el,
   { settings, room, paper, caps, inkColor = "default", boldInk = "" },
@@ -90,6 +98,7 @@ function applyStageThemeAttrs(
   if (!el || !settings || !room || !paper) return;
   const c = caps || deriveStageCaps(settings);
   el.classList.add("tn-nocturne-active");
+  syncStageHostClass(el);
   el.classList.toggle("tn-reading-mode", !!c.isReading);
   el.classList.toggle("tn-pure-edit", !!c.isPureEdit);
   el.classList.toggle("tn-mode-off", !c.enabled);
@@ -224,6 +233,7 @@ function projectStageLayout(
 function clearStageElementState(el) {
   if (!el) return;
   el.classList.remove(...STAGE_CLASSES);
+  syncStageHostClass(el);
   delete el.dataset.paper;
   delete el.dataset.displayMode;
   delete el.dataset.room;
